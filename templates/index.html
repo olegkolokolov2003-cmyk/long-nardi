@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#10100e">
+<title>LONG NARDI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at top, #30251b 0%, #11100e 65%);
+    color: #f3e5c8;
+    font-family: Georgia, serif;
+}
+
+header {
+    text-align: center;
+    padding: 45px 15px 20px;
+}
+
+.logo {
+    color: #e5bd78;
+    font-size: 38px;
+    letter-spacing: 5px;
+    font-weight: bold;
+    text-shadow: 0 3px 15px #000;
+}
+
+.subtitle {
+    color: #a89578;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 5px;
+    margin-top: 9px;
+}
+
+main {
+    width: min(92%, 430px);
+    margin: 35px auto;
+}
+
+.panel {
+    padding: 25px 20px;
+    border: 1px solid #80613a;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #292018, #171411);
+    box-shadow: 0 15px 45px #0009;
+}
+
+h2 {
+    text-align: center;
+    font-size: 23px;
+    font-weight: normal;
+    margin: 0 0 10px;
+}
+
+.description {
+    color: #aa9a80;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+button {
+    display: block;
+    width: 100%;
+    border: 1px solid #e6c181;
+    border-radius: 9px;
+    padding: 16px;
+    margin-top: 13px;
+    background: linear-gradient(135deg, #d6ad6c, #9d713e);
+    color: #21180e;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button.secondary {
+    background: #28221a;
+    color: #e7c58e;
+}
+
+.status {
+    text-align: center;
+    color: #998a73;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+footer {
+    text-align: center;
+    color: #695b48;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">LONG NARDI</div>
+    <div class="subtitle">CLASSIC BOARD GAME</div>
+</header>
+
+<main>
+    <section class="panel">
+        <h2>Добро пожаловать</h2>
+
+        <div class="description">
+            Классические длинные нарды.<br>
+            Стратегия, удача и мастерство.
+        </div>
+
+        <button onclick="startGame()">
+            НОВАЯ ИГРА
+        </button>
+
+        <button class="secondary" onclick="inviteFriend()">
+            ПРИГЛАСИТЬ ДРУГА
+        </button>
+
+        <div class="status" id="status">
+            Игровой стол готовится...
+        </div>
+    </section>
+</main>
+
+<footer>
+    LONG NARDI · VERSION 0.1
+</footer>
+
+<script>
+function startGame() {
+    document.getElementById("status").textContent =
+        "Игровой стол скоро появится.";
+}
+
+function inviteFriend() {
+    if (navigator.share) {
+        navigator.share({
+            title: "LONG NARDI",
+            text: "Давай сыграем в длинные нарды!"
+        });
+    } else {
+        document.getElementById("status").textContent =
+            "Приглашения появятся после подключения Telegram.";
+    }
+}
+</script>
+
+</body>
+</html>
