@@ -1,10 +1,10 @@
 
 function startGame() {
-    const board = document.createElement("div");
-    board.className = "game-screen";
+    const screen = document.createElement("main");
+    screen.className = "game-screen";
 
-    board.innerHTML = `
-        <div class="game-header">
+    screen.innerHTML = `
+        <header class="game-header">
             <div>
                 <div class="game-title">LONG NARDI</div>
                 <small>CLASSIC BACKGAMMON</small>
@@ -12,124 +12,165 @@ function startGame() {
             <div class="player-info">
                 ВАШ ХОД<br><strong>Белые</strong>
             </div>
+        </header>
+
+        <div class="player-info" style="margin-bottom:12px">
+            СОПЕРНИК · ЧЁРНЫЕ
         </div>
 
-        <div class="player-info">Чёрные — соперник</div>
-
-        <div class="board">
+        <section class="board">
             <div class="board-inner" id="top-points"></div>
             <div class="board-center"></div>
             <div class="board-inner" id="bottom-points"></div>
-        </div>
+        </section>
 
         <div class="dice-area">
-            <div class="die" id="die1">⚄</div>
-            <div class="die" id="die2">⚂</div>
+            <div class="die" id="die1"></div>
+            <div class="die" id="die2"></div>
         </div>
 
         <button id="roll-button">БРОСИТЬ КУБИКИ</button>
-
-        <div class="status" id="game-status">
-            Выберите шашку
-        </div>
+        <div class="status" id="game-status">Бросьте кубики</div>
 
         <button class="secondary" onclick="location.reload()">
             ВЕРНУТЬСЯ В МЕНЮ
         </button>
     `;
 
-    document.body.replaceChildren(board);
+    document.body.replaceChildren(screen);
 
     const top = document.getElementById("top-points");
     const bottom = document.getElementById("bottom-points");
 
-    const position = Array.from({ length: 24 }, () => ({
+    const board = Array.from({ length: 24 }, () => ({
         white: 0,
         black: 0
     }));
 
-    // Начальная расстановка длинных нард.
-    position[11].white = 15;
-    position[23].black = 15;
+    // Визуальная начальная расстановка.
+    board[11].white = 15;
+    board[23].black = 15;
 
-    let selectedPoint = null;
     let dice = [];
 
-    function drawBoard() {
-        top.innerHTML = "";
-        bottom.innerHTML = "";
+    function createDie(value) {
+        const patterns = {
+            1: [5],
+            2: [1, 9],
+            3: [1, 5, 9],
+            4: [1, 3, 7, 9],
+            5: [1, 3, 5, 7, 9],
+            6: [1, 3, 4, 6, 7, 9]
+        };
 
-        for (let i = 0; i < 12; i++) {
-            createPoint(top, 12 - i, true);
-            createPoint(bottom, 13 + i, false);
-        }
+        return `
+            <div style="
+                width:100%;
+                height:100%;
+                padding:9px;
+                display:grid;
+                grid-template-columns:repeat(3,1fr);
+                grid-template-rows:repeat(3,1fr);
+                gap:3px;
+            ">
+                ${Array.from({length:9}, (_,i) => `
+                    <span style="
+                        display:grid;
+                        place-items:center;
+                        grid-column:${i % 3 + 1};
+                        grid-row:${Math.floor(i / 3) + 1};
+                    ">
+                        ${patterns[value].includes(i + 1)
+                            ? '<span style="width:9px;height:9px;border-radius:50%;background:#302015;box-shadow:inset 0 1px 2px #0008"></span>'
+                            : ''}
+                    </span>
+                `).join("")}
+            </div>
+        `;
     }
 
-    function createPoint(container, number, upper) {
-        const point = document.createElement("div");
-        point.className = upper ? "point" : "point bottom";
-
+    function drawPoint(container, number, isBottom) {
         const index = number - 1;
-        const color = position[index].white > 0 ? "white" :
-                      position[index].black > 0 ? "black" : null;
+        const point = document.createElement("div");
+
+        point.className = "point" + (isBottom ? " bottom" : "");
+        point.dataset.point = number;
+
+        const color = board[index].white > 0 ? "white" :
+                      board[index].black > 0 ? "black" : null;
 
         if (color) {
-            const count = position[index][color];
-
+            const count = board[index][color];
             const stack = document.createElement("div");
+
             stack.className = "checker-stack";
 
             for (let i = 0; i < Math.min(count, 5); i++) {
                 const checker = document.createElement("div");
                 checker.className = `checker ${color}`;
-                checker.style.position = "relative";
-                checker.style.marginTop = i === 0 ? "0" : "-12px";
                 stack.appendChild(checker);
             }
 
             point.appendChild(stack);
 
-            const label = document.createElement("span");
-            label.textContent = count;
-            label.className = "checker-count";
-            point.appendChild(label);
+            if (count > 5) {
+                const label = document.createElement("span");
+                label.className = "checker-count";
+                label.textContent = count;
+                point.appendChild(label);
+            }
         }
 
-        const numberLabel = document.createElement("small");
-        numberLabel.textContent = number;
-        numberLabel.className = "point-number";
-        point.appendChild(numberLabel);
-
-        point.addEventListener("click", () => {
-            if (position[index].white > 0) {
-                selectedPoint = index;
-                document.getElementById("game-status").textContent =
-                    `Выбрана белая шашка на пункте ${number}`;
-                drawBoard();
-                return;
-            }
-
-            if (selectedPoint !== null && dice.length > 0) {
-                document.getElementById("game-status").textContent =
-                    "Проверка ходов будет подключена следующим этапом.";
-            }
-        });
+        const label = document.createElement("span");
+        label.className = "point-number";
+        label.textContent = number;
+        point.appendChild(label);
 
         container.appendChild(point);
     }
 
+    function drawBoard() {
+        top.innerHTML = "";
+        bottom.innerHTML = "";
+
+        // Верхний ряд: пункты 13–24.
+        for (let n = 13; n <= 24; n++) {
+            drawPoint(top, n, false);
+        }
+
+        // Нижний ряд: пункты 12–1.
+        for (let n = 12; n >= 1; n--) {
+            drawPoint(bottom, n, true);
+        }
+    }
+
     document.getElementById("roll-button").addEventListener("click", () => {
-        const a = Math.floor(Math.random() * 6) + 1;
-        const b = Math.floor(Math.random() * 6) + 1;
+        const first = Math.floor(Math.random() * 6) + 1;
+        const second = Math.floor(Math.random() * 6) + 1;
 
-        dice = a === b ? [a, a, a, a] : [a, b];
+        dice = first === second
+            ? [first, first, first, first]
+            : [first, second];
 
-        document.getElementById("die1").textContent = a;
-        document.getElementById("die2").textContent = b;
+        const die1 = document.getElementById("die1");
+        const die2 = document.getElementById("die2");
+
+        die1.innerHTML = createDie(first);
+        die2.innerHTML = createDie(second);
+
+        die1.classList.remove("rolling");
+        die2.classList.remove("rolling");
+
+        void die1.offsetWidth;
+
+        die1.classList.add("rolling");
+        die2.classList.add("rolling");
 
         document.getElementById("game-status").textContent =
-            `Выпало: ${a} и ${b}. Выберите шашку.`;
+            `Выпало ${first} и ${second}`;
     });
 
     drawBoard();
 }
+
+
