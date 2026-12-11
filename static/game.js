@@ -578,66 +578,74 @@ drawPoint(graphics, point) {
                 showMessage("Отправляем ход...");
             }
 
-            drawChecker(position, y, color, selected, index) {
-                const g = this.add.graphics();
+            
+drawChecker(position, y, color, selected, index) {
+    const g = this.add.graphics();
 
-                const isWhite = color === "white";
+    const isWhite = color === "white";
 
-                const fill = isWhite ? C.cream : C.black;
-                const edge = isWhite ? 0xb79a6c : 0x777e7d;
+    const fill = isWhite ? 0xf0dfbb : 0x292e30;
+    const edge = isWhite ? 0x987b50 : 0x101415;
+    const highlight = isWhite ? 0xfff4dc : 0x596061;
 
-                // Мягкая тень.
-                g.fillStyle(0x000000, 0.34);
-                g.fillCircle(position.x + 3, y + 5, 22);
+    // Мягкая тень на сукне.
+    g.fillStyle(0x000000, 0.34);
+    g.fillEllipse(position.x + 3, y + 7, 45, 17);
 
-                // Нижний металлический ободок.
-                g.fillStyle(isWhite ? 0x9d8054 : 0x111516);
-                g.fillCircle(position.x, y + 2, 22);
+    // Нижний металлический ободок.
+    g.fillStyle(edge);
+    g.fillCircle(position.x, y + 2, 22);
 
-                // Корпус шашки.
-                g.fillStyle(fill);
-                g.fillCircle(position.x, y, 21);
+    // Основная поверхность шашки.
+    g.fillStyle(fill);
+    g.fillCircle(position.x, y, 21);
 
-                // Световой верхний слой.
-                g.fillStyle(
-                    isWhite ? 0xfff5dc : 0x42494a,
-                    0.9
-                );
-                g.fillCircle(position.x - 3, y - 4, 16);
+    // Внешний кант.
+    g.lineStyle(1.5, isWhite ? 0xffe6b8 : 0x929999, 0.95);
+    g.strokeCircle(position.x, y, 21);
 
-                // Внутренний круг.
-                g.lineStyle(2, edge, 0.85);
-                g.strokeCircle(position.x, y, 17);
+    // Внутренний ободок.
+    g.lineStyle(2, isWhite ? 0xb69a6b : 0x555d5e, 0.9);
+    g.strokeCircle(position.x, y, 17);
 
-                // Внешний кант.
-                g.lineStyle(1.5, isWhite ? 0xffe4ad : 0x929999, 0.85);
-                g.strokeCircle(position.x, y, 21);
+    // Объёмная верхняя поверхность.
+    g.fillStyle(highlight, 0.24);
+    g.fillEllipse(position.x - 3, y - 5, 29, 21);
 
-                // Маленький блик.
-                g.fillStyle(0xffffff, isWhite ? 0.42 : 0.16);
-                g.fillEllipse(position.x - 7, y - 9, 9, 4);
+    // Центральный декоративный круг.
+    g.lineStyle(1, isWhite ? 0xc3a77a : 0x737b7c, 0.55);
+    g.strokeCircle(position.x, y, 11);
 
-                // Подсветка выбранной шашки.
-                if (selected && index === 0) {
-                    g.lineStyle(3, C.selected, 1);
-                    g.strokeCircle(position.x, y, 26);
+    // Отражение света.
+    g.fillStyle(0xffffff, isWhite ? 0.48 : 0.2);
+    g.fillEllipse(position.x - 7, y - 10, 10, 4);
 
-                    g.fillStyle(C.selected, 0.1);
-                    g.fillCircle(position.x, y, 29);
-                }
+    g.fillStyle(0xffffff, 0.12);
+    g.fillCircle(position.x + 6, y + 5, 3);
 
-                this.addDynamic(g);
+    // Подсветка выбранной шашки.
+    if (selected && index === 0) {
+        g.lineStyle(3, C.selected, 1);
+        g.strokeCircle(position.x, y, 26);
 
-                if (selected && index === 0) {
-                    this.tweens.add({
-                        targets: g,
-                        alpha: { from: 0.65, to: 1 },
-                        duration: 650,
-                        yoyo: true,
-                        repeat: -1
-                    });
-                }
-            }
+        g.fillStyle(C.selected, 0.12);
+        g.fillCircle(position.x, y, 29);
+    }
+
+    this.addDynamic(g);
+
+    // Лёгкое пульсирование выбранной шашки.
+    if (selected && index === 0) {
+        this.tweens.add({
+            targets: g,
+            alpha: { from: 0.72, to: 1 },
+            duration: 700,
+            yoyo: true,
+            repeat: -1
+        });
+    }
+}
+
 
             drawCheckerStack(position, count, color, selected) {
                 if (!count) return;
