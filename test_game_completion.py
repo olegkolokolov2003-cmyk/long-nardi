@@ -1,6 +1,5 @@
 
 import unittest
-from unittest.mock import patch
 
 import game_engine as engine
 
@@ -28,13 +27,9 @@ class TestLongNardiGameCompletion(unittest.TestCase):
             engine.BLACK: 0
         }
 
-        game["board"][engine.HEADS[player] - 1][player] = 15
+        home_point = 13 if player == engine.WHITE else 1
+
         game["board"][engine.HEADS[opponent] - 1][opponent] = 15
-
-        game["board"][engine.HEADS[player] - 1][player] = 0
-
-        home_point = 1 if player == engine.WHITE else 13
-
         game["board"][home_point - 1][player] = 1
         game["off"][player] = 14
 
