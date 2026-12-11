@@ -9,6 +9,7 @@ from flask import Flask, render_template, request
 from flask_socketio import SocketIO, emit
 
 import game_engine as engine
+import storage
 
 
 app = Flask(__name__)
@@ -23,7 +24,9 @@ socketio = SocketIO(
     async_mode="threading"
 )
 
-rooms = {}
+storage.initialize_database()
+
+rooms = storage.load_rooms()
 sid_to_room = {}
 rooms_lock = threading.RLock()
 
