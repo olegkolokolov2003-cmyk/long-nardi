@@ -458,19 +458,6 @@
         }
     );
 
-    document.getElementById("roll-dice").addEventListener(
-        "click",
-        () => {
-            socket.emit("roll_dice");
-        }
-    );
-
-    document.getElementById("finish-turn").addEventListener(
-        "click",
-        () => {
-            socket.emit("finish_turn");
-        }
-    );
 
     socket.on("connect", () => {
         document.getElementById("connection-status").textContent =
