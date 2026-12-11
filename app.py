@@ -1,5 +1,6 @@
 
 import os
+import re
 import secrets
 import threading
 from copy import deepcopy
@@ -29,6 +30,8 @@ rooms_lock = threading.RLock()
 WHITE = engine.WHITE
 BLACK = engine.BLACK
 
+ROOM_CODE_PATTERN = re.compile(r"^[A-F0-9]{8}$")
+
 
 def send_error(message):
     emit("game_error", {"message": message})
@@ -38,6 +41,7 @@ def get_player(room, sid):
     for color, player_sid in room["players"].items():
         if player_sid == sid:
             return color
+
     return None
 
 
@@ -47,7 +51,28 @@ def get_room_code(payload):
     else:
         value = payload or ""
 
-    return str(value).strip().upper()
+    code = str(value).strip().upper()
+
+    if not ROOM_CODE_PATTERN.fullmatch(code):
+        return ""
+
+    return code
+
+
+def parse_integer(value):
+    if isinstance(value, bool):
+        return None
+
+    if isinstance(value, int):
+        return value
+
+    if isinstance(value, str):
+        value = value.strip()
+
+        if value.isdecimal():
+            return int(value)
+
+    return None
 
 
 def both_players_connected(room):
@@ -63,6 +88,7 @@ def normalize_move(move):
             "from",
             move.get("start", move.get("start_point"))
         )
+
         die = move.get(
             "die",
             move.get("dice", move.get("dice_value"))
@@ -74,13 +100,16 @@ def normalize_move(move):
     else:
         return None
 
-    try:
-        return {
-            "from": int(start),
-            "die": int(die)
-        }
-    except (TypeError, ValueError):
+    start = parse_integer(start)
+    die = parse_integer(die)
+
+    if start is None or die is None:
         return None
+
+    return {
+        "from": start,
+        "die": die
+    }
 
 
 def get_allowed_first_moves(game, player):
@@ -141,7 +170,10 @@ def broadcast_state(room_id):
             continue
 
         state = public_game_state(game)
-        state["legal_moves"] = get_allowed_first_moves(game, color)
+        state["legal_moves"] = get_allowed_first_moves(
+            game,
+            color
+        )
 
         socketio.emit(
             "game_state",
@@ -159,10 +191,10 @@ def broadcast_state(room_id):
 
 
 def create_room():
-    room_id = secrets.token_hex(3).upper()
+    room_id = secrets.token_hex(4).upper()
 
     while room_id in rooms:
-        room_id = secrets.token_hex(3).upper()
+        room_id = secrets.token_hex(4).upper()
 
     game = engine.new_game()
     game["status"] = "waiting"
@@ -173,8 +205,8 @@ def create_room():
             BLACK: None
         },
         "player_tokens": {
-            WHITE: secrets.token_urlsafe(24),
-            BLACK: secrets.token_urlsafe(24)
+            WHITE: secrets.token_urlsafe(32),
+            BLACK: secrets.token_urlsafe(32)
         },
         "game": game
     }
@@ -209,7 +241,7 @@ def remove_player_from_current_room(sid):
                 to=other_sid
             )
 
-    # Комнату не удаляем: игроки смогут вернуться по своим ключам.
+    # Комнату сохраняем для возвращения игроков.
     broadcast_state(old_room_id)
 
 
@@ -220,9 +252,14 @@ def index():
 
 @app.route("/invite/<room_id>")
 def invite(room_id):
+    room_id = str(room_id).strip().upper()
+
+    if not ROOM_CODE_PATTERN.fullmatch(room_id):
+        return "Неверный код приглашения", 404
+
     return render_template(
         "index.html",
-        invite_room=room_id.upper()
+        invite_room=room_id
     )
 
 
@@ -273,7 +310,7 @@ def on_create_game(data=None):
 
 
 @socketio.on("join_game")
-def on_join_game(data):
+def on_join_game(data=None):
     with rooms_lock:
         sid = request.sid
 
@@ -282,10 +319,23 @@ def on_join_game(data):
             return
 
         room_id = get_room_code(data)
+
+        if not room_id:
+            send_error("Неверный код комнаты.")
+            return
+
         room = rooms.get(room_id)
 
         if not room:
             send_error("Комната не найдена.")
+            return
+
+        # Обычное приглашение разрешено только до начала партии.
+        if room["game"].get("status") != "waiting":
+            send_error(
+                "Партия уже началась. "
+                "Для возвращения используй личный ключ игрока."
+            )
             return
 
         if room["players"][BLACK] is not None:
@@ -297,9 +347,15 @@ def on_join_game(data):
 
         player_token = room["player_tokens"][BLACK]
 
-        if room["game"].get("status") == "waiting":
+        try:
             game, opening = engine.start_game()
-            room["game"] = game
+        except (ValueError, KeyError) as error:
+            room["players"][BLACK] = None
+            sid_to_room.pop(sid, None)
+            send_error(str(error))
+            return
+
+        room["game"] = game
 
         emit(
             "game_joined",
@@ -326,12 +382,14 @@ def on_join_game(data):
 
 
 @socketio.on("reconnect_game")
-def on_reconnect_game(data):
+def on_reconnect_game(data=None):
     with rooms_lock:
         sid = request.sid
 
         if sid in sid_to_room:
-            send_error("Это соединение уже находится в комнате.")
+            send_error(
+                "Это соединение уже находится в комнате."
+            )
             return
 
         if not isinstance(data, dict):
@@ -339,7 +397,7 @@ def on_reconnect_game(data):
             return
 
         room_id = get_room_code(data)
-        player_token = str(data.get("player_token") or "")
+        player_token = str(data.get("player_token") or "").strip()
 
         if not room_id or not player_token:
             send_error("Не хватает данных для переподключения.")
@@ -370,11 +428,16 @@ def on_reconnect_game(data):
         old_sid = room["players"].get(player)
 
         if old_sid and old_sid != sid:
-            sid_to_room.pop(old_sid, None)
+            if sid_to_room.get(old_sid) == room_id:
+                sid_to_room.pop(old_sid, None)
 
             socketio.emit(
                 "session_replaced",
-                {"message": "Игрок подключился с другого соединения."},
+                {
+                    "message": (
+                        "Игрок подключился с другого соединения."
+                    )
+                },
                 to=old_sid
             )
 
@@ -429,7 +492,7 @@ def on_roll_dice(data=None):
 
         try:
             room["game"] = engine.begin_turn(game, player)
-        except ValueError as error:
+        except (ValueError, KeyError) as error:
             send_error(str(error))
             return
 
@@ -437,7 +500,7 @@ def on_roll_dice(data=None):
 
 
 @socketio.on("move_checker")
-def on_move_checker(data):
+def on_move_checker(data=None):
     with rooms_lock:
         sid = request.sid
         room_id = sid_to_room.get(sid)
@@ -461,11 +524,19 @@ def on_move_checker(data):
             send_error("Некорректные данные хода.")
             return
 
-        try:
-            start = int(data.get("from"))
-            die = int(data.get("die"))
-        except (TypeError, ValueError):
+        start = parse_integer(data.get("from"))
+        die = parse_integer(data.get("die"))
+
+        if start is None or die is None:
             send_error("Некорректный пункт или значение кости.")
+            return
+
+        if not 1 <= start <= engine.POINTS_COUNT:
+            send_error("Неверный пункт шашки.")
+            return
+
+        if not 1 <= die <= 6:
+            send_error("Неверное значение кубика.")
             return
 
         game = room["game"]
@@ -537,7 +608,7 @@ def on_finish_turn(data=None):
 
         try:
             room["game"] = engine.change_turn(game)
-        except ValueError as error:
+        except (ValueError, KeyError) as error:
             send_error(str(error))
             return
 
