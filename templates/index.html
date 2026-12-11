@@ -1,165 +1,424 @@
+
 <!DOCTYPE html>
 <html lang="ru">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">    
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#10100e">
-<title>LONG NARDI</title>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    >
+    <meta name="theme-color" content="#090d12">
 
-<style>
-* {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-}
-    
+    <title>LONG NARDI</title>
 
-body {
-    margin: 0;
-    min-height: 100vh;
-    background:
-        radial-gradient(ellipse at top, #30251b 0%, #11100e 65%);
-    color: #f3e5c8;
-    font-family: Georgia, serif;
-}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
 
-header {
-    text-align: center;
-    padding: 45px 15px 20px;
-}
-
-.logo {
-    color: #e5bd78;
-    font-size: 38px;
-    letter-spacing: 5px;
-    font-weight: bold;
-    text-shadow: 0 3px 15px #000;
-}
-
-.subtitle {
-    color: #a89578;
-    font-family: Arial, sans-serif;
-    font-size: 11px;
-    letter-spacing: 5px;
-    margin-top: 9px;
-}
-
-main {
-    width: min(92%, 430px);
-    margin: 35px auto;
-}
-
-.panel {
-    padding: 25px 20px;
-    border: 1px solid #80613a;
-    border-radius: 15px;
-    background: linear-gradient(145deg, #292018, #171411);
-    box-shadow: 0 15px 45px #0009;
-}
-
-h2 {
-    text-align: center;
-    font-size: 23px;
-    font-weight: normal;
-    margin: 0 0 10px;
-}
-
-.description {
-    color: #aa9a80;
-    text-align: center;
-    font-family: Arial, sans-serif;
-    font-size: 13px;
-    line-height: 1.6;
-    margin-bottom: 25px;
-}
-
-button {
-    display: block;
-    width: 100%;
-    border: 1px solid #e6c181;
-    border-radius: 9px;
-    padding: 16px;
-    margin-top: 13px;
-    background: linear-gradient(135deg, #d6ad6c, #9d713e);
-    color: #21180e;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button.secondary {
-    background: #28221a;
-    color: #e7c58e;
-}
-
-.status {
-    text-align: center;
-    color: #998a73;
-    font-family: Arial, sans-serif;
-    font-size: 12px;
-    margin-top: 25px;
-}
-
-footer {
-    text-align: center;
-    color: #695b48;
-    font-family: Arial, sans-serif;
-    font-size: 11px;
-    padding: 25px;
-}
-</style>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
 </head>
 
 <body>
 
-<header>
-    <div class="logo">LONG NARDI</div>
-    <div class="subtitle">CLASSIC BOARD GAME</div>
-</header>
+<div id="app">
 
-<main>
-    <section class="panel">
-        <h2>Добро пожаловать</h2>
+    <header class="topbar">
+        <a class="brand" href="/">
+            <span class="brand-mark">LN</span>
+            <span class="brand-name">LONG <b>NARDI</b></span>
+        </a>
 
-        <div class="description">
-            Классические длинные нарды.<br>
-            Стратегия, удача и мастерство.
+        <div class="online-indicator">
+            <span class="online-dot"></span>
+            <span id="connection-status">Подключение...</span>
         </div>
+    </header>
 
-        <button onclick="startGame()">
-            НОВАЯ ИГРА
-        </button>
+    <main>
 
-        <button class="secondary" onclick="inviteFriend()">
-            ПРИГЛАСИТЬ ДРУГА
-        </button>
+        <section id="menu-screen" class="screen active">
 
-        <div class="status" id="status">
-            Игровой стол готовится...
-        </div>
-    </section>
-</main>
+            <div class="hero">
+                <div class="hero-label">КЛАССИЧЕСКАЯ ИГРА</div>
 
-<footer>
-    LONG NARDI · VERSION 0.1
-</footer>
+                <h1>
+                    LONG<br>
+                    <span>NARDI</span>
+                </h1>
+
+                <p class="hero-description">
+                    Стратегия. Терпение. Победа.
+                </p>
+
+                <div class="menu-actions">
+                    <button
+                        id="create-game"
+                        class="primary-button"
+                        type="button"
+                    >
+                        <span>＋</span>
+                        Создать игру
+                    </button>
+
+                    <button
+                        id="join-game"
+                        class="secondary-button"
+                        type="button"
+                    >
+                        Присоединиться
+                    </button>
+                </div>
+
+                <div id="join-panel" class="join-panel hidden">
+                    <label for="room-code">Код приглашения</label>
+
+                    <input
+                        id="room-code"
+                        type="text"
+                        placeholder="Введите код комнаты"
+                        autocomplete="off"
+                    >
+
+                    <button
+                        id="join-confirm"
+                        class="primary-button"
+                        type="button"
+                    >
+                        Войти в игру
+                    </button>
+                </div>
+
+                <div id="menu-message" class="message"></div>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <span>01</span>
+                    <b>Классические правила</b>
+                    <small>Длинные нарды</small>
+                </div>
+
+                <div class="feature">
+                    <span>02</span>
+                    <b>Игра с другом</b>
+                    <small>По приглашению</small>
+                </div>
+
+                <div class="feature">
+                    <span>03</span>
+                    <b>Онлайн-партии</b>
+                    <small>В реальном времени</small>
+                </div>
+            </div>
+
+        </section>
+
+
+        <section id="game-screen" class="screen hidden">
+
+            <div class="game-header">
+                <button
+                    id="back-to-menu"
+                    class="back-button"
+                    type="button"
+                >
+                    ← Меню
+                </button>
+
+                <div class="room-info">
+                    <span>КОМНАТА</span>
+                    <b id="room-code-display">------</b>
+                </div>
+
+                <button
+                    id="copy-invite"
+                    class="secondary-button small-button"
+                    type="button"
+                >
+                    Пригласить
+                </button>
+            </div>
+
+            <div class="players-bar">
+
+                <div class="player-card opponent-card">
+                    <div class="player-avatar black-avatar">Ч</div>
+                    <div class="player-details">
+                        <b>Соперник</b>
+                        <small id="opponent-status">Ожидание игрока</small>
+                    </div>
+                    <span class="player-color black-color"></span>
+                </div>
+
+                <div class="versus">VS</div>
+
+                <div class="player-card self-card">
+                    <div class="player-avatar white-avatar">Я</div>
+                    <div class="player-details">
+                        <b>Вы</b>
+                        <small id="self-color">Ожидание партии</small>
+                    </div>
+                    <span class="player-color white-color"></span>
+                </div>
+
+            </div>
+
+            <div class="game-status">
+                <div>
+                    <span class="status-label">ТЕКУЩИЙ ХОД</span>
+                    <b id="turn-status">Ожидание начала</b>
+                </div>
+
+                <div>
+                    <span class="status-label">СТАТУС</span>
+                    <b id="game-state-status">Ожидание соперника</b>
+                </div>
+            </div>
+
+            <div id="game-stage" class="game-stage">
+                <div id="board-container"></div>
+            </div>
+
+            <div class="game-controls">
+
+                <div class="dice-area">
+                    <div id="dice-display" class="dice-display">
+                        <span>–</span>
+                        <span>–</span>
+                    </div>
+
+                    <button
+                        id="roll-dice"
+                        class="primary-button"
+                        type="button"
+                    >
+                        Бросить кости
+                    </button>
+                </div>
+
+                <button
+                    id="finish-turn"
+                    class="secondary-button"
+                    type="button"
+                >
+                    Завершить ход
+                </button>
+
+            </div>
+
+            <div id="game-message" class="message"></div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        LONG NARDI <span>•</span> CLASSIC ONLINE
+    </footer>
+
+</div>
+
 
 <script>
+    window.NARDI_CONFIG = {
+        inviteRoom: {{ invite_room | default('', true) | tojson }}
+    };
 
+    window.nardiSocket = io();
 
-function inviteFriend() {
-    if (navigator.share) {
-        navigator.share({
-            title: "LONG NARDI",
-            text: "Давай сыграем в длинные нарды!"
-        });
-    } else {
-        document.getElementById("status").textContent =
-            "Приглашения появятся после подключения Telegram.";
+    window.nardiState = {
+        roomId: null,
+        player: null,
+        game: null,
+        inviteUrl: null
+    };
+
+    const socket = window.nardiSocket;
+
+    const menuScreen = document.getElementById("menu-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const menuMessage = document.getElementById("menu-message");
+    const gameMessage = document.getElementById("game-message");
+
+    function showScreen(screen) {
+        menuScreen.classList.add("hidden");
+        gameScreen.classList.add("hidden");
+
+        screen.classList.remove("hidden");
+        screen.classList.add("active");
     }
-}
+
+    function showMenuMessage(message) {
+        menuMessage.textContent = message;
+    }
+
+    function showGameMessage(message) {
+        gameMessage.textContent = message;
+    }
+
+    function enterGame(data) {
+        window.nardiState.roomId = data.room_id;
+        window.nardiState.player = data.player;
+
+        document.getElementById("room-code-display").textContent =
+            data.room_id;
+
+        document.getElementById("self-color").textContent =
+            data.player === "white" ? "Белые шашки" : "Чёрные шашки";
+
+        showScreen(gameScreen);
+    }
+
+    document.getElementById("create-game").addEventListener("click", () => {
+        if (!socket.connected) {
+            showMenuMessage("Нет соединения с сервером.");
+            return;
+        }
+
+        showMenuMessage("Создаём игровую комнату...");
+        socket.emit("create_game");
+    });
+
+    document.getElementById("join-game").addEventListener("click", () => {
+        document.getElementById("join-panel").classList.toggle("hidden");
+    });
+
+    document.getElementById("join-confirm").addEventListener("click", () => {
+        const roomId = document
+            .getElementById("room-code")
+            .value.trim();
+
+        if (!roomId) {
+            showMenuMessage("Введи код приглашения.");
+            return;
+        }
+
+        socket.emit("join_game", {
+            room_id: roomId
+        });
+    });
+
+    document.getElementById("back-to-menu").addEventListener("click", () => {
+        showScreen(menuScreen);
+    });
+
+    document.getElementById("copy-invite").addEventListener("click", async () => {
+        const url = window.nardiState.inviteUrl;
+
+        if (!url) {
+            showGameMessage("Ссылка приглашения пока недоступна.");
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(url);
+            showGameMessage("Ссылка скопирована!");
+        } catch (error) {
+            showGameMessage("Не удалось скопировать ссылку.");
+        }
+    });
+
+    document.getElementById("roll-dice").addEventListener("click", () => {
+        socket.emit("roll_dice");
+    });
+
+    document.getElementById("finish-turn").addEventListener("click", () => {
+        socket.emit("finish_turn");
+    });
+
+    socket.on("connect", () => {
+        document.getElementById("connection-status").textContent =
+            "В сети";
+
+        if (window.NARDI_CONFIG.inviteRoom) {
+            socket.emit("join_game", {
+                room_id: window.NARDI_CONFIG.inviteRoom
+            });
+        }
+    });
+
+    socket.on("disconnect", () => {
+        document.getElementById("connection-status").textContent =
+            "Нет соединения";
+    });
+
+    socket.on("game_created", (data) => {
+        window.nardiState.inviteUrl = data.invite_url;
+
+        enterGame(data);
+
+        showGameMessage("Комната создана. Пригласи соперника.");
+    });
+
+    socket.on("game_joined", (data) => {
+        enterGame(data);
+
+        showGameMessage("Ты подключился к партии.");
+    });
+
+    socket.on("game_state", (data) => {
+        window.nardiState.roomId = data.room_id;
+        window.nardiState.player = data.player;
+        window.nardiState.game = data.game;
+
+        document.getElementById("room-code-display").textContent =
+            data.room_id;
+
+        const game = data.game;
+
+        document.getElementById("turn-status").textContent =
+            game.turn === "white" ? "Белые" : "Чёрные";
+
+        document.getElementById("game-state-status").textContent =
+            game.status === "finished" ? "Партия завершена" : "Игра идёт";
+
+        document.getElementById("opponent-status").textContent =
+            data.players[
+                data.player === "white" ? "black" : "white"
+            ] ? "В игре" : "Ожидание игрока";
+
+        const dice = game.dice || [];
+
+        document.getElementById("dice-display").innerHTML =
+            dice.length
+                ? dice.map(value => `<span>${value}</span>`).join("")
+                : "<span>–</span><span>–</span>";
+
+        if (game.status === "finished") {
+            showGameMessage(
+                game.winner === data.player
+                    ? "Поздравляем! Ты победил!"
+                    : "Партия завершена."
+            );
+        }
+    });
+
+    socket.on("opponent_joined", () => {
+        showGameMessage("Соперник подключился. Можно играть!");
+    });
+
+    socket.on("opponent_disconnected", () => {
+        showGameMessage("Соперник отключился.");
+    });
+
+    socket.on("game_error", (data) => {
+        const message = data && data.message
+            ? data.message
+            : "Произошла ошибка.";
+
+        showMenuMessage(message);
+        showGameMessage(message);
+    });
+
+    if (window.NARDI_CONFIG.inviteRoom) {
+        document.getElementById("room-code").value =
+            window.NARDI_CONFIG.inviteRoom;
+    }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
-<script src="{{ url_for('static', filename='game.js') }}" defer></script>
+
+<script src="{{ url_for('static', filename='game.js') }}"></script>
+
 </body>
 </html>
