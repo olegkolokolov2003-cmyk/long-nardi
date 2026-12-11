@@ -302,6 +302,8 @@ def on_join_game(data):
         room["players"][BLACK] = sid
         sid_to_room[sid] = room_id
 
+        player_token = room["player_tokens"][BLACK]
+
         # Начинаем партию только после подключения второго игрока.
         if room["game"].get("status") == "waiting":
             game, opening = engine.start_game()
