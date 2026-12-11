@@ -464,7 +464,7 @@ def on_finish_turn(data=None):
             return
 
         broadcast_state(room_id)
-
+@socketio.on("disconnect")
 def on_disconnect(reason=None):
     with rooms_lock:
         remove_player_from_current_room(request_sid())
