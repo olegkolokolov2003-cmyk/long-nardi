@@ -2,6 +2,7 @@
 import os
 import re
 import secrets
+import logging
 import threading
 from copy import deepcopy
 
@@ -12,17 +13,28 @@ import game_engine as engine
 import storage
 
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("long_nardi")
+
+
+SECRET_KEY = os.environ.get("SECRET_KEY")
+
+if not SECRET_KEY or len(SECRET_KEY) < 32:
+    raise RuntimeError(
+        "SECRET_KEY не настроен или слишком короткий. "
+        "Добавь секрет длиной не менее 32 символов."
+    )
+
+
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get(
-    "SECRET_KEY",
-    "long-nardi-development-key"
-)
+app.config["SECRET_KEY"] = SECRET_KEY
 
 socketio = SocketIO(
     app,
-    cors_allowed_origins="*",
+    cors_allowed_origins=None,
     async_mode="threading"
 )
+
 
 storage.initialize_database()
 
@@ -193,6 +205,19 @@ def broadcast_state(room_id):
         )
 
 
+def save_room_safely(room_id, room):
+    try:
+        storage.save_room(room_id, room)
+        return True
+
+    except Exception:
+        logger.exception(
+            "Не удалось сохранить комнату %s",
+            room_id
+        )
+        return False
+
+
 def create_room():
     room_id = secrets.token_hex(4).upper()
 
@@ -202,7 +227,7 @@ def create_room():
     game = engine.new_game()
     game["status"] = "waiting"
 
-    rooms[room_id] = {
+    room = {
         "players": {
             WHITE: None,
             BLACK: None
@@ -214,7 +239,11 @@ def create_room():
         "game": game
     }
 
-    storage.save_room(room_id, rooms[room_id])
+    rooms[room_id] = room
+
+    if not save_room_safely(room_id, room):
+        rooms.pop(room_id, None)
+        return None
 
     return room_id
 
@@ -246,7 +275,7 @@ def remove_player_from_current_room(sid):
                 to=other_sid
             )
 
-    # Комнату сохраняем для возвращения игроков.
+    # Игровая комната остаётся в базе для возвращения игроков.
     broadcast_state(old_room_id)
 
 
@@ -270,7 +299,16 @@ def invite(room_id):
 
 @app.route("/health")
 def health():
-    return {"status": "ok"}
+    if not storage.check_database():
+        return {
+            "status": "error",
+            "database": "unavailable"
+        }, 503
+
+    return {
+        "status": "ok",
+        "database": "ok"
+    }, 200
 
 
 @socketio.on("connect")
@@ -288,6 +326,14 @@ def on_create_game(data=None):
             return
 
         room_id = create_room()
+
+        if not room_id:
+            send_error(
+                "Не удалось создать комнату. "
+                "Попробуй ещё раз немного позже."
+            )
+            return
+
         room = rooms[room_id]
 
         room["players"][WHITE] = sid
@@ -335,7 +381,6 @@ def on_join_game(data=None):
             send_error("Комната не найдена.")
             return
 
-        # Обычное приглашение разрешено только до начала партии.
         if room["game"].get("status") != "waiting":
             send_error(
                 "Партия уже началась. "
@@ -347,21 +392,29 @@ def on_join_game(data=None):
             send_error("В этой комнате уже два игрока.")
             return
 
-        room["players"][BLACK] = sid
-        sid_to_room[sid] = room_id
-
-        player_token = room["player_tokens"][BLACK]
+        previous_room = deepcopy(room)
 
         try:
             game, opening = engine.start_game()
+            room["players"][BLACK] = sid
+            room["game"] = game
+
         except (ValueError, KeyError) as error:
-            room["players"][BLACK] = None
-            sid_to_room.pop(sid, None)
+            rooms[room_id] = previous_room
             send_error(str(error))
             return
 
-        room["game"] = game
-        storage.save_room(room_id, room)
+        if not save_room_safely(room_id, room):
+            rooms[room_id] = previous_room
+            send_error(
+                "Не удалось сохранить начало партии. "
+                "Попробуй подключиться ещё раз."
+            )
+            return
+
+        sid_to_room[sid] = room_id
+
+        player_token = room["player_tokens"][BLACK]
 
         emit(
             "game_joined",
@@ -431,7 +484,18 @@ def on_reconnect_game(data=None):
             send_error("Ключ игрока недействителен.")
             return
 
+        previous_room = deepcopy(room)
         old_sid = room["players"].get(player)
+
+        room["players"][player] = sid
+
+        if not save_room_safely(room_id, room):
+            rooms[room_id] = previous_room
+            send_error(
+                "Не удалось восстановить соединение. "
+                "Попробуй ещё раз."
+            )
+            return
 
         if old_sid and old_sid != sid:
             if sid_to_room.get(old_sid) == room_id:
@@ -447,9 +511,7 @@ def on_reconnect_game(data=None):
                 to=old_sid
             )
 
-        room["players"][player] = sid
         sid_to_room[sid] = room_id
-        storage.save_room(room_id, room)
 
         emit(
             "game_rejoined",
@@ -497,11 +559,21 @@ def on_roll_dice(data=None):
             send_error("Сначала заверши текущий ход.")
             return
 
+        previous_game = deepcopy(game)
+
         try:
             room["game"] = engine.begin_turn(game, player)
-            storage.save_room(room_id, room)
+
         except (ValueError, KeyError) as error:
             send_error(str(error))
+            return
+
+        if not save_room_safely(room_id, room):
+            room["game"] = previous_game
+            send_error(
+                "Не удалось сохранить бросок. "
+                "Попробуй ещё раз."
+            )
             return
 
         broadcast_state(room_id)
@@ -568,19 +640,28 @@ def on_move_checker(data=None):
             send_error("Этот ход сейчас запрещён правилами.")
             return
 
+        previous_game = deepcopy(game)
+
         try:
-            updated_game = engine.move_checker(
+            room["game"] = engine.move_checker(
                 game,
                 player,
                 start,
                 die
             )
+
         except (ValueError, KeyError, IndexError) as error:
             send_error(str(error))
             return
 
-        room["game"] = updated_game
-        storage.save_room(room_id, room)
+        if not save_room_safely(room_id, room):
+            room["game"] = previous_game
+            send_error(
+                "Не удалось сохранить ход. "
+                "Попробуй повторить его."
+            )
+            return
+
         broadcast_state(room_id)
 
 
@@ -615,11 +696,21 @@ def on_finish_turn(data=None):
             send_error("Сейчас ход соперника.")
             return
 
+        previous_game = deepcopy(game)
+
         try:
             room["game"] = engine.change_turn(game)
-            storage.save_room(room_id, room)
+
         except (ValueError, KeyError) as error:
             send_error(str(error))
+            return
+
+        if not save_room_safely(room_id, room):
+            room["game"] = previous_game
+            send_error(
+                "Не удалось сохранить завершение хода. "
+                "Попробуй ещё раз."
+            )
             return
 
         broadcast_state(room_id)
