@@ -353,8 +353,8 @@ def on_roll_dice(data=None):
             send_error("Сейчас ход соперника.")
             return
 
-        if game.get("dice"):
-            send_error("Сначала используй текущие кости.")
+        if game.get("dice") or game.get("used_dice"):
+            send_error("Сначала заверши текущий ход.")
             return
 
         room["game"] = engine.begin_turn(game, player)
