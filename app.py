@@ -615,6 +615,7 @@ def on_finish_turn(data=None):
 
         try:
             room["game"] = engine.change_turn(game)
+            storage.save_room(room_id, room)
         except (ValueError, KeyError) as error:
             send_error(str(error))
             return
