@@ -1,3 +1,4 @@
+
 import random
 
 WHITE = "white"
@@ -6,9 +7,12 @@ BLACK = "black"
 CHECKERS_PER_PLAYER = 15
 POINTS_COUNT = 24
 
+# Нумерация пунктов: от 1 до 24.
+# Белые начинают с пункта 12.
+# Чёрные начинают с пункта 24.
 HEADS = {
-    WHITE: 1,
-    BLACK: 13,
+    WHITE: 12,
+    BLACK: 24,
 }
 
 
@@ -18,8 +22,8 @@ def new_game():
         for _ in range(POINTS_COUNT)
     ]
 
-    board[0][WHITE] = 15
-    board[12][BLACK] = 15
+    board[HEADS[WHITE] - 1][WHITE] = 15
+    board[HEADS[BLACK] - 1][BLACK] = 15
 
     return {
         "board": board,
@@ -91,11 +95,9 @@ def get_destination(player, start_point, dice_value):
         raise ValueError("Неверный кубик")
 
     if player == WHITE:
-        destination = (start_point - 1 - dice_value) % 24
-
+        destination = (start_point - 1 + dice_value) % 24
     elif player == BLACK:
         destination = (start_point - 1 + dice_value) % 24
-
     else:
         raise ValueError("Неизвестный игрок")
 
@@ -115,13 +117,11 @@ def can_move(game, player, start_point, dice_value):
     if dice_value not in game["dice"]:
         return False
 
-    board = game["board"]
     start = start_point - 1
 
-    if board[start][player] <= 0:
+    if game["board"][start][player] <= 0:
         return False
 
-    # Проверяем ограничение выхода с головы.
     if start_point == HEADS[player]:
         if game["head_moves"] >= 1:
             return False
@@ -134,8 +134,7 @@ def can_move(game, player, start_point, dice_value):
 
     opponent = get_opponent(player)
 
-    # В длинных нардах нельзя занимать пункт соперника.
-    if board[destination][opponent] > 0:
+    if game["board"][destination][opponent] > 0:
         return False
 
     return True
