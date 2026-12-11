@@ -578,6 +578,7 @@ def on_move_checker(data=None):
             return
 
         room["game"] = updated_game
+        storage.save_room(room_id, room)
         broadcast_state(room_id)
 
 
