@@ -101,3 +101,92 @@ def get_initial_position():
             "checkers": 15,
         },
     }
+    def get_destination(player, start_point, dice_value):
+    """
+    Возвращает пункт назначения.
+    start_point — номер пункта от 1 до 24.
+    """
+
+    if not 1 <= start_point <= 24:
+        raise ValueError("Неверный номер пункта")
+
+    if not 1 <= dice_value <= 6:
+        raise ValueError("Неверное значение кубика")
+
+    if player == WHITE:
+        destination = (start_point - 1 - dice_value) % 24
+
+    elif player == BLACK:
+        destination = (start_point - 1 + dice_value) % 24
+
+    else:
+        raise ValueError("Неизвестный игрок")
+
+    return destination + 1
+
+
+def can_move(game, player, start_point, dice_value):
+    """Проверяет базовую возможность перемещения шашки."""
+
+    if player not in (WHITE, BLACK):
+        return False
+
+    if not 1 <= start_point <= 24:
+        return False
+
+    if dice_value not in game["dice"]:
+        return False
+
+    board = game["board"]
+    start = start_point - 1
+    opponent = get_opponent(player)
+
+    if board[start][player] <= 0:
+        return False
+
+    destination = get_destination(
+        player,
+        start_point,
+        dice_value
+    ) - 1
+
+    # Нельзя ставить шашку на пункт соперника.
+    if board[destination][opponent] > 0:
+        return False
+
+    return True
+
+
+def move_checker(game, player, start_point, dice_value):
+    """Выполняет базовый ход шашки."""
+
+    if game["turn"] != player:
+        raise ValueError("Сейчас не ваш ход")
+
+    if not can_move(game, player, start_point, dice_value):
+        raise ValueError("Недопустимый ход")
+
+    start = start_point - 1
+
+    destination = get_destination(
+        player,
+        start_point,
+        dice_value
+    ) - 1
+
+    game["board"][start][player] -= 1
+    game["board"][destination][player] += 1
+
+    game["dice"].remove(dice_value)
+
+    return game
+
+
+def change_turn(game):
+    """Передаёт ход другому игроку."""
+
+    game["turn"] = get_opponent(game["turn"])
+    game["dice"] = []
+    game["used_dice"] = []
+
+    return game
