@@ -964,6 +964,17 @@
         stopDiceAnimation();
         showMessage("Соперник отключился.");
     });
+    socket.on("session_replaced", data => {
+    pendingAction = true;
+    selectedPoint = null;
+    stopDiceAnimation();
+    updateControls();
+
+    showMessage(
+        data?.message ||
+        "Игра открыта в другом окне. Обнови страницу для продолжения."
+    );
+});
 
     // Бросок костей.
     if (rollButton) {
