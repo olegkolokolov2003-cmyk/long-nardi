@@ -20,12 +20,17 @@ function startGame() {
             font-family: Georgia, serif;
         }
 
-        .nardi-app {
-            min-height: 100vh;
-            padding: 18px;
-            background:
-                radial-gradient(ellipse at 50% 35%, #392318, #120c08 75%);
-        }
+     .nardi-app {
+    width: 100%;
+    height: 100dvh;
+    min-height: 600px;
+    padding: 10px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 35%, #392318, #120c08 75%);
+}
 
         .nardi-header {
             max-width: 1250px;
@@ -80,22 +85,35 @@ function startGame() {
         }
 
         .nardi-layout {
-            max-width: 1250px;
-            margin: auto;
-        }
+    width: 100%;
+    max-width: none;
+    flex: 1;
+    min-height: 0;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
 
-        #nardi-stage {
-            width: 100%;
-            aspect-ratio: 1672 / 941;
-            overflow: hidden;
-            border: 5px solid #704329;
-            border-radius: 12px;
-            background: #142c23;
-            box-shadow:
-                0 25px 65px #000c,
-                0 0 0 2px #c28b51,
-                inset 0 0 20px #000;
-        }
+#nardi-stage {
+    width: min(100%, calc((100dvh - 190px) * 1672 / 941));
+    max-height: calc(100dvh - 190px);
+    aspect-ratio: 1672 / 941;
+    overflow: hidden;
+    border: 5px solid #704329;
+    border-radius: 12px;
+    background: #142c23;
+    box-shadow:
+        0 25px 65px #000c,
+        0 0 0 2px #c28b51,
+        inset 0 0 20px #000;
+}
+
+#nardi-stage canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
 
         #nardi-stage canvas {
             display: block;
@@ -169,7 +187,21 @@ function startGame() {
         }
 
         @media(max-width:600px) {
-            .nardi-app { padding: 9px 5px; }
+            .nardi-app {
+    height: auto;
+    min-height: 100dvh;
+    overflow: auto;
+    padding: 9px 5px;
+}
+
+.nardi-layout {
+    flex: none;
+}
+
+#nardi-stage {
+    width: 100%;
+    max-height: none;
+}
             .nardi-brand { letter-spacing: 2px; }
             .nardi-sub { letter-spacing: 2px; font-size: 8px; }
             .nardi-turn { padding: 8px 10px; }
