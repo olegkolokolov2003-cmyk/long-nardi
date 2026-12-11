@@ -377,7 +377,9 @@ def on_move_checker(data):
         if not player:
             send_error("Игрок не найден.")
             return
-
+        if not both_players_connected(room):
+            send_error("Ожидаем подключения второго игрока.")
+            return
         if not isinstance(data, dict):
             send_error("Некорректные данные хода.")
             return
