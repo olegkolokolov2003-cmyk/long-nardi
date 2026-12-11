@@ -29,7 +29,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run engine tests
+      - name: Run engine and storage tests
         run: python -m unittest -v
 
       - name: Check Python syntax
@@ -37,3 +37,49 @@ jobs:
 
       - name: Check JavaScript syntax
         run: node --check static/game.js
+
+      - name: Check Neon PostgreSQL connection
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "DATABASE_URL is unavailable. Skipping database integration test."
+            exit 0
+          fi
+
+          python - <<'PY'
+          import secrets
+          import storage
+
+          room_id = "TEST_" + secrets.token_hex(4).upper()
+
+          try:
+              storage.initialize_database()
+
+              test_room = {
+                  "players": {"white": "test", "black": "test"},
+                  "player_tokens": {
+                      "white": "white-token",
+                      "black": "black-token"
+                  },
+                  "game": {
+                      "status": "playing",
+                      "dice": [3, 5]
+                  }
+              }
+
+              storage.save_room(room_id, test_room)
+
+              rooms = storage.load_rooms()
+
+              assert room_id in rooms
+              assert rooms[room_id]["game"]["dice"] == [3, 5]
+              assert rooms[room_id]["players"]["white"] is None
+
+              print("Neon PostgreSQL: save and load successful.")
+
+          finally:
+              storage.delete_room(room_id)
+
+          print("Neon PostgreSQL: delete successful.")
+          PY
