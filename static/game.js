@@ -209,12 +209,13 @@
 }
 
         if (finishButton) {
-            finishButton.disabled =
-                !myTurn ||
-                dice.length === 0 ||
-                moves.length > 0 ||
-                pendingAction;
-        }
+    finishButton.disabled =
+        !myTurn ||
+        !bothConnected ||
+        dice.length === 0 ||
+        moves.length > 0 ||
+        pendingAction;
+}
     }
 
     function createGame() {
