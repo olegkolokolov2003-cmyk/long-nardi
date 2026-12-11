@@ -303,7 +303,7 @@ class TestBlocking(unittest.TestCase):
             can_move(game, WHITE, 2, 1)
         )
 
-    def test_wrapped_block_is_allowed_if_opponent_has_passed(self):
+    def test_wrapped_block_is_not_allowed_if_opponent_is_before_it(self):
         game = empty_playing_game()
 
         # Блок после хода будет занимать пункты:
@@ -317,7 +317,7 @@ class TestBlocking(unittest.TestCase):
 
         # С пункта 5 на пункт 4.
         # Шашки соперника уже прошли этот блок.
-        self.assertTrue(
+        self.assertFalse(
             can_move(game, WHITE, 5, 1)
         )
 
