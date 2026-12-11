@@ -12,18 +12,23 @@
     const WIDTH = 1200;
     const HEIGHT = 680;
 
-    const COLORS = {
-        woodDark: 0x28150d,
-        wood: 0x674027,
-        woodLight: 0xa87543,
-        felt: 0x153b32,
-        cream: 0xf2e5ca,
-        gold: 0xd9b477,
-        white: 0xf4e7cd,
-        black: 0x242729,
-        selected: 0xffd36b,
-        legal: 0x55e6a5,
-        muted: 0x8d9996
+    const C = {
+        woodDark: 0x211109,
+        wood: 0x56331f,
+        woodMid: 0x80502f,
+        woodLight: 0xb47c48,
+        woodGold: 0xd0a66a,
+        felt: 0x15382f,
+        feltLight: 0x1d493b,
+        feltDark: 0x0c261f,
+        cream: 0xf3e5c8,
+        creamShade: 0xcbb58e,
+        black: 0x25292a,
+        blackLight: 0x505555,
+        gold: 0xe0bd7d,
+        selected: 0xffd77b,
+        legal: 0x73e2ad,
+        shadow: 0x000000
     };
 
     let gameInstance = null;
@@ -47,29 +52,35 @@
     container.style.aspectRatio = "1200 / 680";
 
     function pointPosition(point) {
-        let x;
-        let y;
-        let side;
-
         if (point >= 1 && point <= 6) {
-            x = 520 - (point - 1) * 65;
-            y = 625;
-            side = "bottom";
-        } else if (point >= 7 && point <= 12) {
-            x = 680 + (point - 7) * 65;
-            y = 625;
-            side = "bottom";
-        } else if (point >= 13 && point <= 18) {
-            x = 1010 - (point - 13) * 65;
-            y = 55;
-            side = "top";
-        } else {
-            x = 120 + (point - 19) * 65;
-            y = 55;
-            side = "top";
+            return {
+                x: 520 - (point - 1) * 65,
+                y: 625,
+                side: "bottom"
+            };
         }
 
-        return { x, y, side };
+        if (point >= 7 && point <= 12) {
+            return {
+                x: 680 + (point - 7) * 65,
+                y: 625,
+                side: "bottom"
+            };
+        }
+
+        if (point >= 13 && point <= 18) {
+            return {
+                x: 1010 - (point - 13) * 65,
+                y: 55,
+                side: "top"
+            };
+        }
+
+        return {
+            x: 120 + (point - 19) * 65,
+            y: 55,
+            side: "top"
+        };
     }
 
     function getDestination(start, die) {
@@ -116,11 +127,7 @@
         if (!allInHome(game, player)) return false;
         if (!isInHome(player, move.from)) return false;
 
-        const progress = getProgress(player, move.from);
-        const distance = 24 - progress;
-
-        // Список разрешённых ходов приходит с сервера.
-        // Поэтому проверка здесь определяет только тип хода.
+        const distance = 24 - getProgress(player, move.from);
         return move.die >= distance;
     }
 
@@ -185,75 +192,105 @@
                 }
             }
 
-            drawBoard() {
-                const graphics = this.add.graphics();
+            addDynamic(object) {
+                this.dynamicObjects.push(object);
+                return object;
+            }
 
-                // Тень и деревянная рама.
-                graphics.fillStyle(0x000000, 0.3);
-                graphics.fillRoundedRect(
-                    23, 24, WIDTH - 46, HEIGHT - 48, 18
-                );
-
-                graphics.fillStyle(COLORS.woodDark);
-                graphics.fillRoundedRect(
-                    18, 14, WIDTH - 36, HEIGHT - 42, 18
-                );
-
-                graphics.lineStyle(7, COLORS.woodLight, 0.9);
-                graphics.strokeRoundedRect(
-                    23, 19, WIDTH - 46, HEIGHT - 52, 14
-                );
-
-                // Игровое поле.
-                graphics.fillStyle(COLORS.felt);
-                graphics.fillRect(
-                    48, 42, WIDTH - 96, HEIGHT - 96
-                );
-
-                graphics.lineStyle(2, 0x0b241e, 0.9);
-                graphics.strokeRect(
-                    48, 42, WIDTH - 96, HEIGHT - 96
-                );
-
-                // Центральная планка.
-                graphics.fillStyle(COLORS.woodDark);
-                graphics.fillRect(
-                    552, 42, 96, HEIGHT - 96
-                );
-
-                graphics.fillStyle(COLORS.wood);
-                graphics.fillRect(
-                    560, 48, 80, HEIGHT - 108
-                );
-
-                graphics.lineStyle(2, COLORS.gold, 0.35);
-                graphics.strokeRect(
-                    560, 48, 80, HEIGHT - 108
-                );
-
-                graphics.lineStyle(2, COLORS.gold, 0.25);
-                graphics.lineBetween(48, 340, 1152, 340);
-
-                for (let point = 1; point <= 24; point++) {
-                    this.drawPoint(graphics, point);
+            clearDynamicObjects() {
+                for (const object of this.dynamicObjects) {
+                    if (object && object.active) {
+                        object.destroy();
+                    }
                 }
 
-                graphics.lineStyle(2, COLORS.gold, 0.55);
-                graphics.strokeRect(
-                    38, 32, WIDTH - 76, HEIGHT - 72
-                );
+                this.dynamicObjects = [];
+            }
 
-                this.add.text(600, 328, "LONG NARDI", {
-                    fontFamily: "Georgia",
+            drawBoard() {
+                const g = this.add.graphics();
+
+                // Глубокая тень под доской.
+                g.fillStyle(0x000000, 0.38);
+                g.fillRoundedRect(20, 25, 1160, 635, 22);
+
+                // Основной корпус из тёмного дерева.
+                g.fillStyle(C.woodDark);
+                g.fillRoundedRect(15, 12, 1170, 635, 20);
+
+                // Внешний деревянный кант.
+                g.fillStyle(C.wood);
+                g.fillRoundedRect(23, 20, 1154, 619, 17);
+
+                // Светлая внутренняя окантовка.
+                g.lineStyle(5, C.woodLight, 0.9);
+                g.strokeRoundedRect(27, 24, 1146, 611, 14);
+
+                g.lineStyle(2, C.woodGold, 0.55);
+                g.strokeRoundedRect(35, 32, 1130, 595, 10);
+
+                // Сукно.
+                g.fillStyle(C.felt);
+                g.fillRoundedRect(45, 42, 1110, 575, 5);
+
+                g.lineStyle(2, C.feltDark, 0.9);
+                g.strokeRoundedRect(45, 42, 1110, 575, 5);
+
+                // Декоративные полосы по краям сукна.
+                g.lineStyle(1, 0x8eaa8d, 0.12);
+                g.lineBetween(55, 55, 1145, 55);
+                g.lineBetween(55, 605, 1145, 605);
+
+                // Центральная планка.
+                g.fillStyle(C.woodDark);
+                g.fillRect(552, 42, 96, 575);
+
+                g.fillStyle(C.woodMid);
+                g.fillRect(559, 48, 82, 563);
+
+                g.fillStyle(C.wood);
+                g.fillRect(566, 48, 68, 563);
+
+                g.lineStyle(2, C.woodGold, 0.65);
+                g.strokeRect(559, 48, 82, 563);
+
+                g.lineStyle(1, 0x24150e, 0.9);
+                g.lineBetween(568, 48, 568, 611);
+                g.lineBetween(632, 48, 632, 611);
+
+                // Тонкая центральная линия.
+                g.lineStyle(1, C.gold, 0.2);
+                g.lineBetween(50, 340, 1150, 340);
+
+                // Игровые пункты.
+                for (let point = 1; point <= 24; point++) {
+                    this.drawPoint(g, point);
+                }
+
+                // Декоративные заклёпки.
+                for (const x of [37, 1163]) {
+                    for (const y of [37, 625]) {
+                        g.fillStyle(0x17100b, 0.8);
+                        g.fillCircle(x, y, 5);
+                        g.fillStyle(C.gold, 0.75);
+                        g.fillCircle(x - 1, y - 1, 2);
+                    }
+                }
+
+                // Небольшая надпись на центральной планке.
+                const logo = this.add.text(600, 328, "LONG NARDI", {
+                    fontFamily: "Georgia, serif",
                     fontSize: "13px",
-                    color: "#d9b477",
+                    color: "#e0bd7d",
                     fontStyle: "bold",
                     letterSpacing: 3
                 }).setOrigin(0.5);
 
-                graphics.fillStyle(COLORS.gold, 0.55);
-                graphics.fillCircle(600, 295, 3);
-                graphics.fillCircle(600, 385, 3);
+                logo.setShadow(0, 2, "#000000", 4, true, true);
+
+                g.fillStyle(C.gold, 0.6);
+                g.fillCircle(600, 300, 3);
+                g.fillCircle(600, 380, 3);
             }
 
             drawPoint(graphics, point) {
@@ -265,10 +302,20 @@
 
                 const color =
                     point % 2 === 0
-                        ? 0x9b6240
+                        ? 0x9a6040
                         : 0xe0c18c;
 
-                graphics.fillStyle(color, 0.95);
+                // Тень треугольника.
+                graphics.fillStyle(0x000000, 0.16);
+                graphics.beginPath();
+                graphics.moveTo(pos.x - half + 2, baseY + 2);
+                graphics.lineTo(pos.x + half + 2, baseY + 2);
+                graphics.lineTo(pos.x + 2, tipY + 2);
+                graphics.closePath();
+                graphics.fillPath();
+
+                // Основной треугольник.
+                graphics.fillStyle(color, 0.98);
                 graphics.beginPath();
                 graphics.moveTo(pos.x - half, baseY);
                 graphics.lineTo(pos.x + half, baseY);
@@ -276,10 +323,17 @@
                 graphics.closePath();
                 graphics.fillPath();
 
-                graphics.lineStyle(1, 0x24150e, 0.55);
+                // Светлая грань.
+                graphics.lineStyle(1, 0xffe1ad, 0.35);
                 graphics.beginPath();
-                graphics.moveTo(pos.x - half, baseY);
-                graphics.lineTo(pos.x, tipY);
+                graphics.moveTo(pos.x - half + 2, baseY + 1);
+                graphics.lineTo(pos.x, tipY - 2);
+                graphics.strokePath();
+
+                // Тёмная грань.
+                graphics.lineStyle(1, 0x21150e, 0.45);
+                graphics.beginPath();
+                graphics.moveTo(pos.x, tipY);
                 graphics.lineTo(pos.x + half, baseY);
                 graphics.strokePath();
 
@@ -289,7 +343,7 @@
                 this.add.text(pos.x, numberY, String(point), {
                     fontFamily: "Arial",
                     fontSize: "12px",
-                    color: "#e5d1a9",
+                    color: "#ead7b4",
                     fontStyle: "bold"
                 }).setOrigin(0.5);
             }
@@ -322,20 +376,14 @@
             }
 
             createOffZones() {
-                const whiteZone = this.add.zone(
-                    600, 145, 78, 70
-                );
-
+                const whiteZone = this.add.zone(600, 145, 78, 70);
                 whiteZone.setInteractive();
 
                 whiteZone.on("pointerdown", () => {
                     this.handleBearOffClick("white");
                 });
 
-                const blackZone = this.add.zone(
-                    600, 535, 78, 70
-                );
-
+                const blackZone = this.add.zone(600, 535, 78, 70);
                 blackZone.setInteractive();
 
                 blackZone.on("pointerdown", () => {
@@ -363,12 +411,12 @@
 
                 if (pendingAction) return;
 
-                const legalMoves = getLegalMoves();
+                const moves = getLegalMoves();
                 const ownCount = game.board[point - 1][player];
 
                 if (selectedPoint === null) {
                     if (ownCount > 0) {
-                        this.selectPoint(point, legalMoves);
+                        this.selectPoint(point, moves);
                     } else {
                         showMessage("Выбери свою шашку.");
                     }
@@ -383,7 +431,7 @@
                     return;
                 }
 
-                const matchingMove = legalMoves.find(move => {
+                const matchingMove = moves.find(move => {
                     return (
                         move.from === selectedPoint &&
                         !isBearingOff(game, player, move) &&
@@ -397,31 +445,27 @@
                 }
 
                 if (ownCount > 0) {
-                    this.selectPoint(point, legalMoves);
+                    this.selectPoint(point, moves);
                     return;
                 }
 
                 showMessage("Этот ход запрещён правилами.");
             }
 
-            selectPoint(point, legalMoves) {
-                const available = legalMoves.filter(
+            selectPoint(point, moves) {
+                const available = moves.filter(
                     move => move.from === point
                 );
 
                 if (!available.length) {
-                    showMessage(
-                        "С этой шашки сейчас нельзя ходить."
-                    );
+                    showMessage("С этой шашки сейчас нельзя ходить.");
                     return;
                 }
 
                 selectedPoint = point;
                 this.renderState(currentState);
 
-                showMessage(
-                    "Выбери подсвеченный пункт назначения."
-                );
+                showMessage("Выбери подсвеченный пункт назначения.");
             }
 
             handleBearOffClick(player) {
@@ -451,9 +495,7 @@
                 });
 
                 if (!move) {
-                    showMessage(
-                        "Эту шашку пока нельзя снять."
-                    );
+                    showMessage("Эту шашку пока нельзя снять.");
                     return;
                 }
 
@@ -477,26 +519,247 @@
                 showMessage("Отправляем ход...");
             }
 
-            clearDynamicObjects() {
-                for (const object of this.dynamicObjects) {
-                    if (object && object.active) {
-                        object.destroy();
+            drawChecker(position, y, color, selected, index) {
+                const g = this.add.graphics();
+
+                const isWhite = color === "white";
+
+                const fill = isWhite ? C.cream : C.black;
+                const edge = isWhite ? 0xb79a6c : 0x777e7d;
+
+                // Мягкая тень.
+                g.fillStyle(0x000000, 0.34);
+                g.fillCircle(position.x + 3, y + 5, 22);
+
+                // Нижний металлический ободок.
+                g.fillStyle(isWhite ? 0x9d8054 : 0x111516);
+                g.fillCircle(position.x, y + 2, 22);
+
+                // Корпус шашки.
+                g.fillStyle(fill);
+                g.fillCircle(position.x, y, 21);
+
+                // Световой верхний слой.
+                g.fillStyle(
+                    isWhite ? 0xfff5dc : 0x42494a,
+                    0.9
+                );
+                g.fillCircle(position.x - 3, y - 4, 16);
+
+                // Внутренний круг.
+                g.lineStyle(2, edge, 0.85);
+                g.strokeCircle(position.x, y, 17);
+
+                // Внешний кант.
+                g.lineStyle(1.5, isWhite ? 0xffe4ad : 0x929999, 0.85);
+                g.strokeCircle(position.x, y, 21);
+
+                // Маленький блик.
+                g.fillStyle(0xffffff, isWhite ? 0.42 : 0.16);
+                g.fillEllipse(position.x - 7, y - 9, 9, 4);
+
+                // Подсветка выбранной шашки.
+                if (selected && index === 0) {
+                    g.lineStyle(3, C.selected, 1);
+                    g.strokeCircle(position.x, y, 26);
+
+                    g.fillStyle(C.selected, 0.1);
+                    g.fillCircle(position.x, y, 29);
+                }
+
+                this.addDynamic(g);
+
+                if (selected && index === 0) {
+                    this.tweens.add({
+                        targets: g,
+                        alpha: { from: 0.65, to: 1 },
+                        duration: 650,
+                        yoyo: true,
+                        repeat: -1
+                    });
+                }
+            }
+
+            drawCheckerStack(position, count, color, selected) {
+                if (!count) return;
+
+                const visible = Math.min(count, 12);
+                const spacing = 18;
+
+                for (let i = 0; i < visible; i++) {
+                    const y =
+                        position.side === "top"
+                            ? 78 + i * spacing
+                            : 602 - i * spacing;
+
+                    this.drawChecker(
+                        position,
+                        y,
+                        color,
+                        selected,
+                        visible - i
+                    );
+                }
+
+                if (count > 1) {
+                    const y =
+                        position.side === "top"
+                            ? 78 + (visible - 1) * spacing
+                            : 602 - (visible - 1) * spacing;
+
+                    const label = this.add.text(
+                        position.x + 20,
+                        y,
+                        String(count),
+                        {
+                            fontFamily: "Arial",
+                            fontSize: "13px",
+                            fontStyle: "bold",
+                            color: color === "white" ? "#20190f" : "#ffffff",
+                            backgroundColor: color === "white"
+                                ? "#e5cda0"
+                                : "#343a3b",
+                            padding: {
+                                left: 4,
+                                right: 4,
+                                top: 2,
+                                bottom: 2
+                            }
+                        }
+                    ).setOrigin(0.5);
+
+                    label.setDepth(10);
+                    this.addDynamic(label);
+                }
+            }
+
+            drawLegalHints(game, player) {
+                if (
+                    game.status !== "playing" ||
+                    game.turn !== player
+                ) {
+                    return;
+                }
+
+                const moves = getLegalMoves();
+                const g = this.add.graphics();
+
+                if (selectedPoint !== null) {
+                    const selectedMoves = moves.filter(
+                        move => move.from === selectedPoint
+                    );
+
+                    for (const move of selectedMoves) {
+                        if (isBearingOff(game, player, move)) {
+                            const y =
+                                player === "white" ? 145 : 535;
+
+                            g.lineStyle(4, C.legal, 0.95);
+                            g.strokeRoundedRect(
+                                558, y - 32, 84, 64, 10
+                            );
+
+                            g.fillStyle(C.legal, 0.12);
+                            g.fillRoundedRect(
+                                558, y - 32, 84, 64, 10
+                            );
+
+                            continue;
+                        }
+
+                        const destination = getDestination(
+                            move.from,
+                            move.die
+                        );
+
+                        const pos = pointPosition(destination);
+                        const hintY =
+                            pos.side === "top" ? 185 : 495;
+
+                        g.fillStyle(C.legal, 0.12);
+                        g.fillCircle(pos.x, hintY, 27);
+
+                        g.lineStyle(3, C.legal, 1);
+                        g.strokeCircle(pos.x, hintY, 24);
+
+                        g.fillStyle(C.legal, 0.95);
+                        g.fillCircle(pos.x, hintY, 5);
+                    }
+                } else {
+                    for (const move of moves) {
+                        const pos = pointPosition(move.from);
+                        const hintY =
+                            pos.side === "top" ? 185 : 495;
+
+                        g.lineStyle(2, C.gold, 0.85);
+                        g.strokeCircle(pos.x, hintY, 24);
+
+                        g.fillStyle(C.gold, 0.12);
+                        g.fillCircle(pos.x, hintY, 27);
                     }
                 }
 
-                this.dynamicObjects = [];
+                this.addDynamic(g);
             }
 
-            addDynamic(object) {
-                this.dynamicObjects.push(object);
-                return object;
+            drawOffCounters(game) {
+                const whiteOff = game.off.white || 0;
+                const blackOff = game.off.black || 0;
+
+                const whiteText = this.add.text(
+                    600, 82, "СНЯТО: " + whiteOff,
+                    {
+                        fontFamily: "Arial",
+                        fontSize: "11px",
+                        color: "#f2e5ca",
+                        fontStyle: "bold"
+                    }
+                ).setOrigin(0.5);
+
+                const blackText = this.add.text(
+                    600, 598, "СНЯТО: " + blackOff,
+                    {
+                        fontFamily: "Arial",
+                        fontSize: "11px",
+                        color: "#f2e5ca",
+                        fontStyle: "bold"
+                    }
+                ).setOrigin(0.5);
+
+                this.addDynamic(whiteText);
+                this.addDynamic(blackText);
+
+                const activeY =
+                    game.turn === "white" ? 145 : 535;
+
+                const activeColor =
+                    game.turn === "white" ? C.cream : C.black;
+
+                const tray = this.add.graphics();
+
+                tray.fillStyle(0x000000, 0.3);
+                tray.fillRoundedRect(
+                    565, activeY - 28, 70, 56, 8
+                );
+
+                tray.lineStyle(2, C.gold, 0.75);
+                tray.strokeRoundedRect(
+                    565, activeY - 28, 70, 56, 8
+                );
+
+                tray.fillStyle(activeColor, 0.95);
+                tray.fillCircle(600, activeY, 15);
+
+                tray.lineStyle(2, C.gold, 0.8);
+                tray.strokeCircle(600, activeY, 15);
+
+                this.addDynamic(tray);
             }
 
             renderState(data) {
                 if (!data || !data.game) return;
 
                 const previousTurnKey = lastTurnKey;
-
                 currentState = data;
 
                 const game = data.game;
@@ -550,273 +813,6 @@
 
                 this.drawOffCounters(game);
                 updateControls();
-            }
-
-            drawLegalHints(game, player) {
-                if (
-                    game.status !== "playing" ||
-                    game.turn !== player
-                ) {
-                    return;
-                }
-
-                const moves = getLegalMoves();
-                const graphics = this.add.graphics();
-
-                if (selectedPoint !== null) {
-                    const selectedMoves = moves.filter(
-                        move => move.from === selectedPoint
-                    );
-
-                    for (const move of selectedMoves) {
-                        if (isBearingOff(game, player, move)) {
-                            const y =
-                                player === "white" ? 145 : 535;
-
-                            graphics.lineStyle(
-                                4,
-                                COLORS.legal,
-                                1
-                            );
-
-                            graphics.strokeRoundedRect(
-                                559, y - 32, 82, 64, 10
-                            );
-
-                            continue;
-                        }
-
-                        const destination = getDestination(
-                            move.from,
-                            move.die
-                        );
-
-                        const pos = pointPosition(destination);
-                        const hintY =
-                            pos.side === "top" ? 185 : 495;
-
-                        graphics.lineStyle(
-                            4,
-                            COLORS.legal,
-                            0.95
-                        );
-
-                        graphics.strokeCircle(
-                            pos.x,
-                            hintY,
-                            25
-                        );
-
-                        graphics.fillStyle(
-                            COLORS.legal,
-                            0.8
-                        );
-
-                        graphics.fillCircle(
-                            pos.x,
-                            hintY,
-                            5
-                        );
-                    }
-                } else {
-                    for (const move of moves) {
-                        const pos = pointPosition(move.from);
-                        const hintY =
-                            pos.side === "top" ? 185 : 495;
-
-                        graphics.lineStyle(
-                            3,
-                            COLORS.gold,
-                            0.9
-                        );
-
-                        graphics.strokeCircle(
-                            pos.x,
-                            hintY,
-                            25
-                        );
-                    }
-                }
-
-                this.addDynamic(graphics);
-            }
-
-            drawCheckerStack(position, count, color, selected) {
-                if (!count) return;
-
-                const graphics = this.add.graphics();
-                this.addDynamic(graphics);
-
-                const visible = Math.min(count, 12);
-                const spacing = 18;
-
-                for (let i = 0; i < visible; i++) {
-                    const y =
-                        position.side === "top"
-                            ? 78 + i * spacing
-                            : 602 - i * spacing;
-
-                    const fill =
-                        color === "white"
-                            ? COLORS.white
-                            : COLORS.black;
-
-                    const outline =
-                        color === "white"
-                            ? 0xc3a978
-                            : 0x777777;
-
-                    graphics.fillStyle(0x000000, 0.25);
-                    graphics.fillCircle(
-                        position.x + 2,
-                        y + 3,
-                        23
-                    );
-
-                    graphics.fillStyle(fill);
-                    graphics.fillCircle(
-                        position.x,
-                        y,
-                        22
-                    );
-
-                    graphics.lineStyle(
-                        selected ? 4 : 2,
-                        selected ? COLORS.selected : outline,
-                        1
-                    );
-
-                    graphics.strokeCircle(
-                        position.x,
-                        y,
-                        22
-                    );
-
-                    graphics.lineStyle(
-                        1,
-                        0x9a8b70,
-                        0.5
-                    );
-
-                    graphics.strokeCircle(
-                        position.x,
-                        y,
-                        16
-                    );
-
-                    if (selected && i === visible - 1) {
-                        graphics.lineStyle(
-                            3,
-                            COLORS.selected,
-                            0.9
-                        );
-
-                        graphics.strokeCircle(
-                            position.x,
-                            y,
-                            26
-                        );
-                    }
-                }
-
-                if (count > 1) {
-                    const y =
-                        position.side === "top"
-                            ? 78 + (visible - 1) * spacing
-                            : 602 - (visible - 1) * spacing;
-
-                    const label = this.add.text(
-                        position.x + 20,
-                        y,
-                        String(count),
-                        {
-                            fontFamily: "Arial",
-                            fontSize: "13px",
-                            fontStyle: "bold",
-                            color: color === "white"
-                                ? "#20190f"
-                                : "#ffffff",
-                            backgroundColor: color === "white"
-                                ? "#e5cda0"
-                                : "#343a3b",
-                            padding: {
-                                left: 4,
-                                right: 4,
-                                top: 2,
-                                bottom: 2
-                            }
-                        }
-                    ).setOrigin(0.5);
-
-                    this.addDynamic(label);
-                }
-            }
-
-            drawOffCounters(game) {
-                const whiteOff = game.off.white || 0;
-                const blackOff = game.off.black || 0;
-
-                const whiteText = this.add.text(
-                    600,
-                    82,
-                    "СНЯТО: " + whiteOff,
-                    {
-                        fontFamily: "Arial",
-                        fontSize: "11px",
-                        color: "#f2e5ca"
-                    }
-                ).setOrigin(0.5);
-
-                const blackText = this.add.text(
-                    600,
-                    598,
-                    "СНЯТО: " + blackOff,
-                    {
-                        fontFamily: "Arial",
-                        fontSize: "11px",
-                        color: "#f2e5ca"
-                    }
-                ).setOrigin(0.5);
-
-                this.addDynamic(whiteText);
-                this.addDynamic(blackText);
-
-                const activeY =
-                    game.turn === "white" ? 145 : 535;
-
-                const activeColor =
-                    game.turn === "white"
-                        ? COLORS.white
-                        : COLORS.black;
-
-                const tray = this.add.graphics();
-
-                tray.fillStyle(0x000000, 0.18);
-                tray.fillRoundedRect(
-                    565,
-                    activeY - 28,
-                    70,
-                    56,
-                    8
-                );
-
-                tray.lineStyle(2, COLORS.gold, 0.65);
-                tray.strokeRoundedRect(
-                    565,
-                    activeY - 28,
-                    70,
-                    56,
-                    8
-                );
-
-                tray.fillStyle(activeColor, 0.8);
-                tray.fillCircle(
-                    600,
-                    activeY,
-                    15
-                );
-
-                this.addDynamic(tray);
             }
         }
 
@@ -883,10 +879,7 @@
     socket.on("game_error", data => {
         pendingAction = false;
 
-        showMessage(
-            data?.message || "Ошибка игры."
-        );
-
+        showMessage(data?.message || "Ошибка игры.");
         updateControls();
 
         if (boardScene && currentState) {
