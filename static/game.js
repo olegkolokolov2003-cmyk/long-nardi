@@ -128,7 +128,24 @@
         if (!isInHome(player, move.from)) return false;
 
         const distance = 24 - getProgress(player, move.from);
-        return move.die >= distance;
+
+        if (move.die < distance) return false;
+
+        if (move.die === distance) return true;
+
+        // При снятии с перебором нельзя пропускать
+        // шашки, находящиеся дальше от выхода.
+        for (let point = 1; point <= 24; point++) {
+            if (
+                game.board[point - 1][player] > 0 &&
+                isInHome(player, point) &&
+                getProgress(player, point) < getProgress(player, move.from)
+            ) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     function showMessage(message) {
@@ -139,25 +156,28 @@
         }
     }
 
-    
+    // Запуск анимации костей.
     function animateDice() {
-    const diceDisplay = document.getElementById("dice-display");
+        const diceDisplay = document.getElementById("dice-display");
 
-    if (!diceDisplay) return;
+        if (!diceDisplay) return;
 
-    diceDisplay.classList.remove("dice-rolling");
-    void diceDisplay.offsetWidth;
-    diceDisplay.classList.add("dice-rolling");
-}
+        diceDisplay.classList.remove("dice-rolling");
 
+        // Принудительный перезапуск CSS-анимации.
+        void diceDisplay.offsetWidth;
+
+        diceDisplay.classList.add("dice-rolling");
+    }
+
+    // Остановка анимации костей.
     function stopDiceAnimation() {
-    const diceDisplay = document.getElementById("dice-display");
+        const diceDisplay = document.getElementById("dice-display");
 
-    if (!diceDisplay) return;
+        if (!diceDisplay) return;
 
-    diceDisplay.classList.remove("dice-rolling");
-}
-
+        diceDisplay.classList.remove("dice-rolling");
+    }
 
     function updateControls() {
         const game = getGame();
@@ -227,150 +247,88 @@
                 this.dynamicObjects = [];
             }
 
-            
-drawBoard() {
-    const graphics = this.add.graphics();
+            drawBoard() {
+                const graphics = this.add.graphics();
 
-    // Многослойная деревянная рама.
-    graphics.fillStyle(0x080b09, 0.45);
-    graphics.fillRoundedRect(14, 18, 1172, 650, 22);
+                // Многослойная деревянная рама.
+                graphics.fillStyle(0x080b09, 0.45);
+                graphics.fillRoundedRect(14, 18, 1172, 650, 22);
 
-    graphics.fillStyle(0x241309);
-    graphics.fillRoundedRect(18, 12, 1164, 650, 20);
+                graphics.fillStyle(0x241309);
+                graphics.fillRoundedRect(18, 12, 1164, 650, 20);
 
-    graphics.fillStyle(0x59351f);
-    graphics.fillRoundedRect(25, 19, 1150, 636, 16);
+                graphics.fillStyle(0x59351f);
+                graphics.fillRoundedRect(25, 19, 1150, 636, 16);
 
-    graphics.fillStyle(0x93633b);
-    graphics.fillRoundedRect(31, 25, 1138, 624, 13);
+                graphics.fillStyle(0x93633b);
+                graphics.fillRoundedRect(31, 25, 1138, 624, 13);
 
-    graphics.fillStyle(0x3b2417);
-    graphics.fillRoundedRect(38, 32, 1124, 610, 10);
+                graphics.fillStyle(0x3b2417);
+                graphics.fillRoundedRect(38, 32, 1124, 610, 10);
 
-    // Тонкие золотистые линии по краю.
-    graphics.lineStyle(2, 0xd5ad70, 0.85);
-    graphics.strokeRoundedRect(29, 23, 1142, 628, 13);
+                // Золотистые линии по краю.
+                graphics.lineStyle(2, 0xd5ad70, 0.85);
+                graphics.strokeRoundedRect(29, 23, 1142, 628, 13);
 
-    graphics.lineStyle(1, 0xe2c18e, 0.35);
-    graphics.strokeRoundedRect(42, 36, 1116, 602, 7);
+                graphics.lineStyle(1, 0xe2c18e, 0.35);
+                graphics.strokeRoundedRect(42, 36, 1116, 602, 7);
 
-    // Зелёное игровое сукно.
-    graphics.fillStyle(0x102b23);
-    graphics.fillRect(48, 42, 1104, 596);
+                // Игровое сукно.
+                graphics.fillStyle(0x102b23);
+                graphics.fillRect(48, 42, 1104, 596);
 
-    graphics.fillStyle(0x174236);
-    graphics.fillRect(53, 47, 1094, 586);
+                graphics.fillStyle(0x174236);
+                graphics.fillRect(53, 47, 1094, 586);
 
-    // Лёгкие декоративные линии сукна.
-    graphics.lineStyle(1, 0x7ca18a, 0.045);
-    for (let y = 55; y < 630; y += 9) {
-        graphics.lineBetween(55, y, 1145, y);
-    }
+                graphics.lineStyle(1, 0x7ca18a, 0.045);
 
-    // Центральная деревянная планка.
-    graphics.fillStyle(0x24150d);
-    graphics.fillRect(548, 42, 104, 596);
+                for (let y = 55; y < 630; y += 9) {
+                    graphics.lineBetween(55, y, 1145, y);
+                }
 
-    graphics.fillStyle(0x694329);
-    graphics.fillRect(557, 47, 86, 586);
+                // Центральная деревянная планка.
+                graphics.fillStyle(0x24150d);
+                graphics.fillRect(548, 42, 104, 596);
 
-    graphics.fillStyle(0x3d2719);
-    graphics.fillRect(565, 47, 70, 586);
+                graphics.fillStyle(0x694329);
+                graphics.fillRect(557, 47, 86, 586);
 
-    graphics.lineStyle(2, 0xc49a61, 0.65);
-    graphics.lineBetween(557, 48, 557, 632);
-    graphics.lineBetween(643, 48, 643, 632);
+                graphics.fillStyle(0x3d2719);
+                graphics.fillRect(565, 47, 70, 586);
 
-    // Треугольники игровых пунктов.
-    for (let point = 1; point <= 24; point++) {
-        this.drawPoint(graphics, point);
-    }
+                graphics.lineStyle(2, 0xc49a61, 0.65);
+                graphics.lineBetween(557, 48, 557, 632);
+                graphics.lineBetween(643, 48, 643, 632);
 
-    // Центральная декоративная надпись.
-    this.add.text(600, 340, "LONG NARDI", {
-        fontFamily: "Georgia",
-        fontSize: "13px",
-        color: "#d9b477",
-        fontStyle: "bold",
-        letterSpacing: 3
-    }).setOrigin(0.5);
+                for (let point = 1; point <= 24; point++) {
+                    this.drawPoint(graphics, point);
+                }
 
-    // Латунные крепления по углам.
-    const rivets = [
-        [43, 40], [1157, 40],
-        [43, 630], [1157, 630]
-    ];
+                this.add.text(600, 340, "LONG NARDI", {
+                    fontFamily: "Georgia",
+                    fontSize: "13px",
+                    color: "#d9b477",
+                    fontStyle: "bold",
+                    letterSpacing: 3
+                }).setOrigin(0.5);
 
-    for (const [x, y] of rivets) {
-        graphics.fillStyle(0x1b1009);
-        graphics.fillCircle(x, y, 5);
+                // Латунные крепления.
+                const rivets = [
+                    [43, 40], [1157, 40],
+                    [43, 630], [1157, 630]
+                ];
 
-        graphics.fillStyle(0xd2ad76);
-        graphics.fillCircle(x, y, 3);
+                for (const [x, y] of rivets) {
+                    graphics.fillStyle(0x1b1009);
+                    graphics.fillCircle(x, y, 5);
 
-        graphics.fillStyle(0xffe3ad, 0.7);
-        graphics.fillCircle(x - 1, y - 1, 1);
-    }
-}
+                    graphics.fillStyle(0xd2ad76);
+                    graphics.fillCircle(x, y, 3);
 
-drawPoint(graphics, point) {
-    const pos = pointPosition(point);
-
-    const half = 27;
-    const baseY = pos.side === "top" ? 48 : 632;
-    const tipY = pos.side === "top" ? 322 : 358;
-
-    const color =
-        point % 2 === 0
-            ? 0x9a6544
-            : 0xe3c99b;
-
-    // Основная поверхность пункта.
-    graphics.fillStyle(0x080f0c, 0.22);
-    graphics.beginPath();
-    graphics.moveTo(pos.x - half + 3, baseY);
-    graphics.lineTo(pos.x + half + 3, baseY);
-    graphics.lineTo(pos.x + 3, tipY + 3);
-    graphics.closePath();
-    graphics.fillPath();
-
-    graphics.fillStyle(color, 0.98);
-    graphics.beginPath();
-    graphics.moveTo(pos.x - half, baseY);
-    graphics.lineTo(pos.x + half, baseY);
-    graphics.lineTo(pos.x, tipY);
-    graphics.closePath();
-    graphics.fillPath();
-
-    // Тонкая светлая грань.
-    graphics.lineStyle(1.5, 0xf3dfb9, 0.28);
-    graphics.lineBetween(
-        pos.x - half + 2,
-        baseY,
-        pos.x,
-        tipY
-    );
-
-    // Тёмная окантовка.
-    graphics.lineStyle(1, 0x24150e, 0.7);
-    graphics.beginPath();
-    graphics.moveTo(pos.x - half, baseY);
-    graphics.lineTo(pos.x, tipY);
-    graphics.lineTo(pos.x + half, baseY);
-    graphics.strokePath();
-
-    // Номер пункта.
-    const numberY =
-        pos.side === "top" ? 25 : 651;
-
-    this.add.text(pos.x, numberY, String(point), {
-        fontFamily: "Georgia",
-        fontSize: "12px",
-        color: "#ead7b4",
-        fontStyle: "bold"
-    }).setOrigin(0.5);
-}
-
+                    graphics.fillStyle(0xffe3ad, 0.7);
+                    graphics.fillCircle(x - 1, y - 1, 1);
+                }
+            }
 
             drawPoint(graphics, point) {
                 const pos = pointPosition(point);
@@ -420,7 +378,7 @@ drawPoint(graphics, point) {
                     pos.side === "top" ? 25 : 651;
 
                 this.add.text(pos.x, numberY, String(point), {
-                    fontFamily: "Arial",
+                    fontFamily: "Georgia",
                     fontSize: "12px",
                     color: "#ead7b4",
                     fontStyle: "bold"
@@ -598,74 +556,83 @@ drawPoint(graphics, point) {
                 showMessage("Отправляем ход...");
             }
 
-            
-drawChecker(position, y, color, selected, index) {
-    const g = this.add.graphics();
+            drawChecker(position, y, color, selected) {
+                const g = this.add.graphics();
 
-    const isWhite = color === "white";
+                const isWhite = color === "white";
 
-    const fill = isWhite ? 0xf0dfbb : 0x292e30;
-    const edge = isWhite ? 0x987b50 : 0x101415;
-    const highlight = isWhite ? 0xfff4dc : 0x596061;
+                const fill = isWhite ? 0xf0dfbb : 0x292e30;
+                const edge = isWhite ? 0x987b50 : 0x101415;
+                const highlight = isWhite ? 0xfff4dc : 0x596061;
 
-    // Мягкая тень на сукне.
-    g.fillStyle(0x000000, 0.34);
-    g.fillEllipse(position.x + 3, y + 7, 45, 17);
+                // Мягкая тень.
+                g.fillStyle(0x000000, 0.34);
+                g.fillEllipse(position.x + 3, y + 7, 45, 17);
 
-    // Нижний металлический ободок.
-    g.fillStyle(edge);
-    g.fillCircle(position.x, y + 2, 22);
+                // Нижний ободок.
+                g.fillStyle(edge);
+                g.fillCircle(position.x, y + 2, 22);
 
-    // Основная поверхность шашки.
-    g.fillStyle(fill);
-    g.fillCircle(position.x, y, 21);
+                // Основная поверхность.
+                g.fillStyle(fill);
+                g.fillCircle(position.x, y, 21);
 
-    // Внешний кант.
-    g.lineStyle(1.5, isWhite ? 0xffe6b8 : 0x929999, 0.95);
-    g.strokeCircle(position.x, y, 21);
+                // Внешний кант.
+                g.lineStyle(
+                    1.5,
+                    isWhite ? 0xffe6b8 : 0x929999,
+                    0.95
+                );
+                g.strokeCircle(position.x, y, 21);
 
-    // Внутренний ободок.
-    g.lineStyle(2, isWhite ? 0xb69a6b : 0x555d5e, 0.9);
-    g.strokeCircle(position.x, y, 17);
+                // Внутренний ободок.
+                g.lineStyle(
+                    2,
+                    isWhite ? 0xb69a6b : 0x555d5e,
+                    0.9
+                );
+                g.strokeCircle(position.x, y, 17);
 
-    // Объёмная верхняя поверхность.
-    g.fillStyle(highlight, 0.24);
-    g.fillEllipse(position.x - 3, y - 5, 29, 21);
+                // Объёмная поверхность.
+                g.fillStyle(highlight, 0.24);
+                g.fillEllipse(position.x - 3, y - 5, 29, 21);
 
-    // Центральный декоративный круг.
-    g.lineStyle(1, isWhite ? 0xc3a77a : 0x737b7c, 0.55);
-    g.strokeCircle(position.x, y, 11);
+                // Центральный круг.
+                g.lineStyle(
+                    1,
+                    isWhite ? 0xc3a77a : 0x737b7c,
+                    0.55
+                );
+                g.strokeCircle(position.x, y, 11);
 
-    // Отражение света.
-    g.fillStyle(0xffffff, isWhite ? 0.48 : 0.2);
-    g.fillEllipse(position.x - 7, y - 10, 10, 4);
+                // Отражение света.
+                g.fillStyle(0xffffff, isWhite ? 0.48 : 0.2);
+                g.fillEllipse(position.x - 7, y - 10, 10, 4);
 
-    g.fillStyle(0xffffff, 0.12);
-    g.fillCircle(position.x + 6, y + 5, 3);
+                g.fillStyle(0xffffff, 0.12);
+                g.fillCircle(position.x + 6, y + 5, 3);
 
-    // Подсветка выбранной шашки.
-    if (selected && index === 0) {
-        g.lineStyle(3, C.selected, 1);
-        g.strokeCircle(position.x, y, 26);
+                // Подсветка выбранной шашки.
+                if (selected) {
+                    g.lineStyle(3, C.selected, 1);
+                    g.strokeCircle(position.x, y, 26);
 
-        g.fillStyle(C.selected, 0.12);
-        g.fillCircle(position.x, y, 29);
-    }
+                    g.fillStyle(C.selected, 0.12);
+                    g.fillCircle(position.x, y, 29);
+                }
 
-    this.addDynamic(g);
+                this.addDynamic(g);
 
-    // Лёгкое пульсирование выбранной шашки.
-    if (selected && index === 0) {
-        this.tweens.add({
-            targets: g,
-            alpha: { from: 0.72, to: 1 },
-            duration: 700,
-            yoyo: true,
-            repeat: -1
-        });
-    }
-}
-
+                if (selected) {
+                    this.tweens.add({
+                        targets: g,
+                        alpha: { from: 0.72, to: 1 },
+                        duration: 700,
+                        yoyo: true,
+                        repeat: -1
+                    });
+                }
+            }
 
             drawCheckerStack(position, count, color, selected) {
                 if (!count) return;
@@ -683,8 +650,7 @@ drawChecker(position, y, color, selected, index) {
                         position,
                         y,
                         color,
-                        selected,
-                        visible - i
+                        selected && i === 0
                     );
                 }
 
@@ -702,7 +668,9 @@ drawChecker(position, y, color, selected, index) {
                             fontFamily: "Arial",
                             fontSize: "13px",
                             fontStyle: "bold",
-                            color: color === "white" ? "#20190f" : "#ffffff",
+                            color: color === "white"
+                                ? "#20190f"
+                                : "#ffffff",
                             backgroundColor: color === "white"
                                 ? "#e5cda0"
                                 : "#343a3b",
@@ -887,14 +855,16 @@ drawChecker(position, y, color, selected, index) {
                         position,
                         stack.white,
                         "white",
-                        point === selectedPoint
+                        point === selectedPoint &&
+                        player === "white"
                     );
 
                     this.drawCheckerStack(
                         position,
                         stack.black,
                         "black",
-                        point === selectedPoint
+                        point === selectedPoint &&
+                        player === "black"
                     );
                 }
 
@@ -936,7 +906,10 @@ drawChecker(position, y, color, selected, index) {
         }
     }
 
+    // Получение обновлённого состояния игры.
     socket.on("game_state", data => {
+        stopDiceAnimation();
+
         updateBoard(data);
 
         if (data.game?.status === "finished") {
@@ -946,24 +919,30 @@ drawChecker(position, y, color, selected, index) {
     });
 
     socket.on("game_created", () => {
+        stopDiceAnimation();
         selectedPoint = null;
         pendingAction = false;
         createGame();
     });
 
     socket.on("game_joined", () => {
+        stopDiceAnimation();
         selectedPoint = null;
         pendingAction = false;
         createGame();
     });
 
     socket.on("game_rejoined", () => {
+        stopDiceAnimation();
         selectedPoint = null;
         pendingAction = false;
         createGame();
     });
 
+    // Обработка ошибок сервера.
     socket.on("game_error", data => {
+        stopDiceAnimation();
+
         pendingAction = false;
 
         showMessage(data?.message || "Ошибка игры.");
@@ -975,9 +954,11 @@ drawChecker(position, y, color, selected, index) {
     });
 
     socket.on("opponent_disconnected", () => {
+        stopDiceAnimation();
         showMessage("Соперник отключился.");
     });
 
+    // Бросок костей.
     if (rollButton) {
         rollButton.addEventListener("click", () => {
             const game = getGame();
@@ -994,13 +975,17 @@ drawChecker(position, y, color, selected, index) {
 
             selectedPoint = null;
             pendingAction = true;
+
             animateDice();
+
             socket.emit("roll_dice");
+
             updateControls();
             showMessage("Бросаем кости...");
         });
     }
 
+    // Завершение хода.
     if (finishButton) {
         finishButton.addEventListener("click", () => {
             const game = getGame();
@@ -1020,6 +1005,7 @@ drawChecker(position, y, color, selected, index) {
             pendingAction = true;
 
             socket.emit("finish_turn");
+
             updateControls();
             showMessage("Передаём ход сопернику...");
         });
@@ -1029,6 +1015,7 @@ drawChecker(position, y, color, selected, index) {
 
     if (backButton) {
         backButton.addEventListener("click", () => {
+            stopDiceAnimation();
             selectedPoint = null;
         });
     }
