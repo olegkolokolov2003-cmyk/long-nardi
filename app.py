@@ -497,6 +497,7 @@ def on_roll_dice(data=None):
 
         try:
             room["game"] = engine.begin_turn(game, player)
+            storage.save_room(room_id, room)
         except (ValueError, KeyError) as error:
             send_error(str(error))
             return
