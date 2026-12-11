@@ -147,3 +147,22 @@ body {
         height: 25px;
     }
 }
+.point {
+    position: relative;
+}
+
+.checker {
+    width: 28px;
+    height: 28px;
+    margin: 0;
+}
+
+.checker.white {
+    border-color: #80603a;
+    background: radial-gradient(circle at 35% 30%, #fff8e8, #c9a979);
+}
+
+.checker.black {
+    border-color: #111;
+    background: radial-gradient(circle at 35% 30%, #777, #151515);
+}
