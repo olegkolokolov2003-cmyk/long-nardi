@@ -472,6 +472,7 @@ def begin_turn(game, player=None):
     return result
 
 
+
 def change_turn(game):
     if game["status"] != "playing":
         raise ValueError("Партия не активна")
@@ -480,6 +481,10 @@ def change_turn(game):
 
     if current_player not in PLAYERS:
         raise ValueError("Не определён игрок")
+
+    # Нельзя передать ход, не бросив кости.
+    if not game["dice"] and not game["used_dice"]:
+        raise ValueError("Сначала брось кости")
 
     legal_turns = get_legal_turns(
         game,
