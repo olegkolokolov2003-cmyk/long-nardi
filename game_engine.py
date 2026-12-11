@@ -358,17 +358,20 @@ def begin_turn(game, player=None):
     return result
 
 
+
 def change_turn(game):
     if game["status"] != "playing":
         raise ValueError("Партия не активна")
 
-    if game["dice"]:
-        if get_legal_turns(game, game["turn"]):
-            raise ValueError("Сначала необходимо выполнить доступные ходы")
+    current_player = game["turn"]
+
+    legal_turns = get_legal_turns(game, current_player)
+
+    # Если остались доступные ходы, завершать ход нельзя.
+    if any(len(sequence) > 0 for sequence in legal_turns):
+        raise ValueError("Сначала выполни все доступные ходы")
 
     result = deepcopy(game)
-
-    current_player = result["turn"]
     next_player = get_opponent(current_player)
 
     result["turn_number"][current_player] += 1
@@ -378,3 +381,4 @@ def change_turn(game):
     result["head_moves"] = 0
 
     return result
+
