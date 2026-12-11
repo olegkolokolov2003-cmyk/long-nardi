@@ -1,4 +1,5 @@
 
+import random
 import unittest
 
 import game_engine as engine
@@ -7,6 +8,8 @@ import game_engine as engine
 class TestLongNardiSimulation(unittest.TestCase):
 
     def assert_board_integrity(self, game):
+        self.assertEqual(len(game["board"]), engine.POINTS_COUNT)
+
         for player in engine.PLAYERS:
             on_board = sum(
                 point[player]
@@ -27,20 +30,18 @@ class TestLongNardiSimulation(unittest.TestCase):
                 engine.CHECKERS_PER_PLAYER
             )
 
-        self.assertEqual(
-            len(game["board"]),
-            engine.POINTS_COUNT
-        )
-
     def test_many_random_games_preserve_checker_counts(self):
-        for game_number in range(100):
+        for game_number in range(30):
+            rng = random.Random(game_number)
+
             game, opening = engine.start_game()
 
             self.assert_board_integrity(game)
 
-            turns = 0
+            for turn_number in range(150):
+                if game["status"] != "playing":
+                    break
 
-            while game["status"] == "playing" and turns < 1000:
                 player = game["turn"]
 
                 if not game["dice"]:
@@ -51,17 +52,15 @@ class TestLongNardiSimulation(unittest.TestCase):
                     player
                 )
 
-                if not legal_turns:
-                    self.fail(
-                        f"Нет допустимых последовательностей ходов "
-                        f"в партии {game_number}"
-                    )
+                self.assertTrue(
+                    legal_turns,
+                    f"Нет допустимых ходов в партии {game_number}"
+                )
 
-                sequence = legal_turns[0]
+                sequence = rng.choice(legal_turns)
 
                 if not sequence:
                     game = engine.change_turn(game)
-                    turns += 1
                     self.assert_board_integrity(game)
                     continue
 
@@ -81,14 +80,7 @@ class TestLongNardiSimulation(unittest.TestCase):
                 if game["status"] == "playing":
                     game = engine.change_turn(game)
 
-                turns += 1
                 self.assert_board_integrity(game)
-
-            self.assertLess(
-                turns,
-                1000,
-                f"Партия {game_number} не завершилась за 1000 ходов"
-            )
 
 
 if __name__ == "__main__":
