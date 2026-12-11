@@ -6,44 +6,45 @@ BLACK = "black"
 CHECKERS_PER_PLAYER = 15
 POINTS_COUNT = 24
 
+HEADS = {
+    WHITE: 1,
+    BLACK: 13,
+}
+
 
 def new_game():
-    """
-    Создаёт начальную позицию длинных нард.
-    Белые начинают на пункте 1.
-    Чёрные начинают на пункте 13.
-    """
-
     board = [
         {WHITE: 0, BLACK: 0}
         for _ in range(POINTS_COUNT)
     ]
 
-    board[0][WHITE] = CHECKERS_PER_PLAYER
-    board[12][BLACK] = CHECKERS_PER_PLAYER
+    board[0][WHITE] = 15
+    board[12][BLACK] = 15
 
     return {
         "board": board,
         "turn": None,
         "dice": [],
         "used_dice": [],
+        "head_moves": 0,
         "status": "opening",
         "winner": None,
     }
 
 
 def roll_die():
-    """Бросок одного шестигранного кубика."""
     return random.SystemRandom().randint(1, 6)
 
 
-def opening_roll():
-    """
-    Начальный бросок.
-    Игрок с большим результатом ходит первым.
-    При равенстве бросок повторяется.
-    """
+def get_opponent(player):
+    if player == WHITE:
+        return BLACK
+    if player == BLACK:
+        return WHITE
+    raise ValueError("Неизвестный игрок")
 
+
+def opening_roll():
     white = roll_die()
     black = roll_die()
 
@@ -51,10 +52,7 @@ def opening_roll():
         white = roll_die()
         black = roll_die()
 
-    if white > black:
-        first_player = WHITE
-    else:
-        first_player = BLACK
+    first_player = WHITE if white > black else BLACK
 
     return {
         "white": white,
@@ -65,53 +63,32 @@ def opening_roll():
 
 
 def roll_dice():
-    """Обычный бросок двух кубиков."""
-
     first = roll_die()
     second = roll_die()
 
     if first == second:
-        dice = [first, first, first, first]
-    else:
-        dice = [first, second]
+        return [first, first, first, first]
 
-    return dice
+    return [first, second]
 
 
-def get_opponent(player):
-    if player == WHITE:
-        return BLACK
+def start_game():
+    game = new_game()
+    opening = opening_roll()
 
-    if player == BLACK:
-        return WHITE
+    game["turn"] = opening["first_player"]
+    game["dice"] = opening["dice"].copy()
+    game["status"] = "playing"
 
-    raise ValueError("Неизвестный игрок")
+    return game, opening
 
 
-def get_initial_position():
-    """Возвращает читаемое описание начальной позиции."""
-
-    return {
-        "white": {
-            "head": 1,
-            "checkers": 15,
-        },
-        "black": {
-            "head": 13,
-            "checkers": 15,
-        },
-    }
-    def get_destination(player, start_point, dice_value):
-    """
-    Возвращает пункт назначения.
-    start_point — номер пункта от 1 до 24.
-    """
-
+def get_destination(player, start_point, dice_value):
     if not 1 <= start_point <= 24:
-        raise ValueError("Неверный номер пункта")
+        raise ValueError("Неверный пункт")
 
     if not 1 <= dice_value <= 6:
-        raise ValueError("Неверное значение кубика")
+        raise ValueError("Неверный кубик")
 
     if player == WHITE:
         destination = (start_point - 1 - dice_value) % 24
@@ -126,9 +103,10 @@ def get_initial_position():
 
 
 def can_move(game, player, start_point, dice_value):
-    """Проверяет базовую возможность перемещения шашки."""
+    if game["status"] != "playing":
+        return False
 
-    if player not in (WHITE, BLACK):
+    if game["turn"] != player:
         return False
 
     if not 1 <= start_point <= 24:
@@ -139,10 +117,14 @@ def can_move(game, player, start_point, dice_value):
 
     board = game["board"]
     start = start_point - 1
-    opponent = get_opponent(player)
 
     if board[start][player] <= 0:
         return False
+
+    # Проверяем ограничение выхода с головы.
+    if start_point == HEADS[player]:
+        if game["head_moves"] >= 1:
+            return False
 
     destination = get_destination(
         player,
@@ -150,7 +132,9 @@ def can_move(game, player, start_point, dice_value):
         dice_value
     ) - 1
 
-    # Нельзя ставить шашку на пункт соперника.
+    opponent = get_opponent(player)
+
+    # В длинных нардах нельзя занимать пункт соперника.
     if board[destination][opponent] > 0:
         return False
 
@@ -158,11 +142,6 @@ def can_move(game, player, start_point, dice_value):
 
 
 def move_checker(game, player, start_point, dice_value):
-    """Выполняет базовый ход шашки."""
-
-    if game["turn"] != player:
-        raise ValueError("Сейчас не ваш ход")
-
     if not can_move(game, player, start_point, dice_value):
         raise ValueError("Недопустимый ход")
 
@@ -178,15 +157,26 @@ def move_checker(game, player, start_point, dice_value):
     game["board"][destination][player] += 1
 
     game["dice"].remove(dice_value)
+    game["used_dice"].append(dice_value)
+
+    if start_point == HEADS[player]:
+        game["head_moves"] += 1
 
     return game
 
 
 def change_turn(game):
-    """Передаёт ход другому игроку."""
-
     game["turn"] = get_opponent(game["turn"])
     game["dice"] = []
     game["used_dice"] = []
+    game["head_moves"] = 0
+
+    return game
+
+
+def begin_turn(game):
+    game["dice"] = roll_dice()
+    game["used_dice"] = []
+    game["head_moves"] = 0
 
     return game
