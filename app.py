@@ -254,8 +254,11 @@ def on_create_game(data=None):
         room_id = create_room()
         room = rooms[room_id]
 
-        room["players"][WHITE] = request_sid()
-        sid_to_room[request_sid()] = room_id
+                sid = request_sid()
+        room["players"][WHITE] = sid
+        sid_to_room[sid] = room_id
+
+        player_token = room["player_tokens"][WHITE]
 
         invite_url = (
             get_base_url()
