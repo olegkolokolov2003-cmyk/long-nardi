@@ -192,6 +192,7 @@
             game.status === "playing" &&
             game.turn === currentState.player;
         const bothConnected =
+    socket.connected &&
     Boolean(
         currentState.players?.white &&
         currentState.players?.black
