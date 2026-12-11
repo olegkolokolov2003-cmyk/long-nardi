@@ -139,6 +139,18 @@
         }
     }
 
+    function animateDice() {
+    const diceDisplay = document.getElementById("dice-display");
+
+    if (!diceDisplay) return;
+
+    diceDisplay.classList.remove("dice-rolling");
+
+    void diceDisplay.offsetWidth;
+
+    diceDisplay.classList.add("dice-rolling");
+}
+
     function updateControls() {
         const game = getGame();
 
