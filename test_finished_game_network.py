@@ -1,0 +1,124 @@
+
+import unittest
+from unittest.mock import patch
+
+import app as server
+
+
+class TestFinishedGameNetwork(unittest.TestCase):
+
+    def setUp(self):
+        server.rooms.clear()
+        server.sid_to_room.clear()
+
+        self.save_patcher = patch(
+            "app.storage.save_room",
+            return_value=None
+        )
+        self.save_patcher.start()
+        self.addCleanup(self.save_patcher.stop)
+
+        self.clients = []
+        self.addCleanup(self.disconnect_clients)
+
+    def disconnect_clients(self):
+        for client in self.clients:
+            if client.is_connected():
+                client.disconnect()
+
+    def new_client(self):
+        client = server.socketio.test_client(server.app)
+        self.clients.append(client)
+        return client
+
+    def find_event(self, client, event_name):
+        for event in client.get_received():
+            if event["name"] == event_name:
+                return event["args"][0]
+
+        return None
+
+    def start_game(self):
+        white = self.new_client()
+        black = self.new_client()
+
+        white.emit("create_game")
+
+        created = self.find_event(white, "game_created")
+        self.assertIsNotNone(created)
+
+        room_id = created["room_id"]
+
+        black.emit("join_game", {"room_id": room_id})
+
+        self.find_event(white, "game_joined")
+        self.find_event(black, "game_joined")
+
+        return white, black, room_id
+
+    def finish_game(self, room_id):
+        game = server.rooms[room_id]["game"]
+
+        game["status"] = "finished"
+        game["winner"] = server.WHITE
+        game["dice"] = []
+        game["used_dice"] = []
+
+        server.broadcast_state(room_id)
+
+    def test_both_players_receive_finished_game(self):
+        white, black, room_id = self.start_game()
+
+        self.finish_game(room_id)
+
+        for client in (white, black):
+            state = self.find_event(client, "game_state")
+
+            self.assertIsNotNone(state)
+            self.assertEqual(
+                state["game"]["status"],
+                "finished"
+            )
+            self.assertEqual(
+                state["game"]["winner"],
+                server.WHITE
+            )
+            self.assertEqual(
+                state["game"]["legal_moves"],
+                []
+            )
+
+    def test_finished_game_rejects_all_game_actions(self):
+        white, black, room_id = self.start_game()
+
+        self.finish_game(room_id)
+
+        game_before = server.rooms[room_id]["game"].copy()
+
+        for client in (white, black):
+            for event_name, payload in (
+                ("roll_dice", None),
+                ("move_checker", {"from": 12, "die": 1}),
+                ("finish_turn", None)
+            ):
+                client.emit(event_name, payload)
+
+                error = self.find_event(client, "game_error")
+
+                self.assertIsNotNone(
+                    error,
+                    f"{event_name} должен быть отклонён"
+                )
+
+        self.assertEqual(
+            server.rooms[room_id]["game"]["status"],
+            game_before["status"]
+        )
+        self.assertEqual(
+            server.rooms[room_id]["game"]["winner"],
+            game_before["winner"]
+        )
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
