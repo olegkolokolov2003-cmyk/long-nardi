@@ -1,5 +1,6 @@
 
 import unittest
+from unittest.mock import patch
 
 from game_engine import (
     WHITE,
@@ -10,10 +11,12 @@ from game_engine import (
     roll_dice,
     get_opponent,
     get_destination,
+    get_head_limit,
     can_move,
     move_checker,
     all_in_home,
     can_bear_off,
+    get_legal_turns,
 )
 
 
@@ -35,34 +38,25 @@ def empty_playing_game():
 
 class TestInitialGame(unittest.TestCase):
 
-    def test_initial_position_has_15_checkers_each(self):
-        game = new_game()
-
-        white_total = sum(
-            point[WHITE] for point in game["board"]
-        )
-
-        black_total = sum(
-            point[BLACK] for point in game["board"]
-        )
-
-        self.assertEqual(white_total, 15)
-        self.assertEqual(black_total, 15)
-
-    def test_checkers_start_on_correct_heads(self):
+    def test_initial_position(self):
         game = new_game()
 
         self.assertEqual(
-            game["board"][11][WHITE],
-            CHECKERS_PER_PLAYER,
+            sum(p[WHITE] for p in game["board"]),
+            15
         )
-
         self.assertEqual(
-            game["board"][23][BLACK],
-            CHECKERS_PER_PLAYER,
+            sum(p[BLACK] for p in game["board"]),
+            15
         )
 
-    def test_new_game_has_opening_status(self):
+    def test_checkers_start_on_heads(self):
+        game = new_game()
+
+        self.assertEqual(game["board"][11][WHITE], 15)
+        self.assertEqual(game["board"][23][BLACK], 15)
+
+    def test_initial_status(self):
         game = new_game()
 
         self.assertEqual(game["status"], "opening")
@@ -71,47 +65,111 @@ class TestInitialGame(unittest.TestCase):
 
 class TestDice(unittest.TestCase):
 
-    def test_dice_values_are_valid(self):
+    def test_dice_values(self):
         for _ in range(100):
             dice = roll_dice()
 
             self.assertIn(len(dice), (2, 4))
 
             for value in dice:
-                self.assertGreaterEqual(value, 1)
-                self.assertLessEqual(value, 6)
+                self.assertIn(value, range(1, 7))
 
-    def test_double_produces_four_dice(self):
-        from unittest.mock import patch
+    def test_double_has_four_dice(self):
+        with patch(
+            "game_engine.roll_die",
+            side_effect=[4, 4]
+        ):
+            self.assertEqual(
+                roll_dice(),
+                [4, 4, 4, 4]
+            )
 
-        with patch("game_engine.roll_die", side_effect=[4, 4]):
-            dice = roll_dice()
-
-        self.assertEqual(dice, [4, 4, 4, 4])
-
-    def test_opening_roll_selects_higher_number(self):
-        from unittest.mock import patch
-
-        with patch("game_engine.roll_die", side_effect=[5, 2]):
+    def test_opening_selects_higher_number(self):
+        with patch(
+            "game_engine.roll_die",
+            side_effect=[5, 2]
+        ):
             game, opening = start_game()
 
         self.assertEqual(opening["first_player"], WHITE)
         self.assertEqual(game["turn"], WHITE)
 
-    def test_equal_opening_roll_is_repeated(self):
-        from unittest.mock import patch
-
+    def test_equal_opening_is_repeated(self):
         with patch(
             "game_engine.roll_die",
-            side_effect=[3, 3, 6, 2],
+            side_effect=[3, 3, 6, 2]
         ):
-            opening = __import__(
-                "game_engine"
-            ).opening_roll()
+            game, opening = start_game()
 
-        self.assertEqual(opening["first_player"], WHITE)
         self.assertEqual(opening["white"], 6)
         self.assertEqual(opening["black"], 2)
+        self.assertEqual(opening["first_player"], WHITE)
+
+
+class TestHeadRule(unittest.TestCase):
+
+    def make_opening_game(self):
+        with patch(
+            "game_engine.roll_die",
+            side_effect=[5, 2]
+        ):
+            game, _ = start_game()
+
+        game["dice"] = [3, 3, 3, 3]
+        return game
+
+    def test_first_player_can_move_only_one_from_head(self):
+        game = self.make_opening_game()
+
+        game["turn"] = WHITE
+
+        self.assertEqual(
+            get_head_limit(game, WHITE),
+            1
+        )
+
+    def test_second_player_has_special_double_exception(self):
+        game = self.make_opening_game()
+
+        game["turn"] = BLACK
+
+        self.assertEqual(
+            get_head_limit(game, BLACK),
+            2
+        )
+
+    def test_second_player_exception_only_for_3_4_6(self):
+        game = self.make_opening_game()
+
+        game["turn"] = BLACK
+
+        for value in (1, 2, 5):
+            game["dice"] = [value] * 4
+
+            self.assertEqual(
+                get_head_limit(game, BLACK),
+                1
+            )
+
+    def test_second_player_can_move_two_from_head(self):
+        game = self.make_opening_game()
+
+        game["turn"] = BLACK
+        game["head_moves"] = 1
+
+        self.assertTrue(
+            can_move(game, BLACK, 24, 3)
+        )
+
+    def test_second_player_cannot_move_third_from_head(self):
+        game = self.make_opening_game()
+
+        game["turn"] = BLACK
+        game["head_moves"] = 2
+
+        self.assertFalse(
+            can_move(game, BLACK, 24, 3)
+        )
 
 
 class TestMovement(unittest.TestCase):
@@ -120,38 +178,42 @@ class TestMovement(unittest.TestCase):
         self.assertEqual(get_opponent(WHITE), BLACK)
         self.assertEqual(get_opponent(BLACK), WHITE)
 
-    def test_white_moves_towards_lower_numbers(self):
+    def test_white_direction(self):
         self.assertEqual(
             get_destination(WHITE, 12, 1),
-            11,
+            11
         )
 
-    def test_black_moves_towards_lower_numbers(self):
+    def test_black_direction(self):
         self.assertEqual(
             get_destination(BLACK, 24, 1),
-            23,
+            23
         )
 
-    def test_checker_moves_to_empty_point(self):
+    def test_move_to_empty_point(self):
         game = empty_playing_game()
         game["board"][10][WHITE] = 1
 
-        self.assertTrue(can_move(game, WHITE, 11, 1))
+        self.assertTrue(
+            can_move(game, WHITE, 11, 1)
+        )
 
         updated = move_checker(game, WHITE, 11, 1)
 
         self.assertEqual(updated["board"][10][WHITE], 0)
         self.assertEqual(updated["board"][9][WHITE], 1)
 
-    def test_checker_cannot_enter_opponents_point(self):
+    def test_cannot_enter_opponent_point(self):
         game = empty_playing_game()
 
         game["board"][10][WHITE] = 1
         game["board"][9][BLACK] = 1
 
-        self.assertFalse(can_move(game, WHITE, 11, 1))
+        self.assertFalse(
+            can_move(game, WHITE, 11, 1)
+        )
 
-    def test_opponent_checker_is_not_captured(self):
+    def test_opponent_is_not_captured(self):
         game = empty_playing_game()
 
         game["board"][10][WHITE] = 1
@@ -162,21 +224,25 @@ class TestMovement(unittest.TestCase):
 
         self.assertEqual(game["board"][9][BLACK], 1)
 
-    def test_player_cannot_move_opponents_checker(self):
+    def test_cannot_move_opponents_checker(self):
         game = empty_playing_game()
-
         game["board"][10][BLACK] = 1
 
-        self.assertFalse(can_move(game, WHITE, 11, 1))
+        self.assertFalse(
+            can_move(game, WHITE, 11, 1)
+        )
 
-    def test_player_cannot_move_out_of_turn(self):
+    def test_cannot_move_out_of_turn(self):
         game = empty_playing_game()
+
         game["turn"] = BLACK
         game["board"][10][WHITE] = 1
 
-        self.assertFalse(can_move(game, WHITE, 11, 1))
+        self.assertFalse(
+            can_move(game, WHITE, 11, 1)
+        )
 
-    def test_used_die_is_removed(self):
+    def test_die_is_removed_after_move(self):
         game = empty_playing_game()
         game["board"][10][WHITE] = 1
 
@@ -186,9 +252,46 @@ class TestMovement(unittest.TestCase):
         self.assertEqual(updated["used_dice"], [1])
 
 
+class TestBlocking(unittest.TestCase):
+
+    def test_cannot_lock_all_fifteen_opponent_checkers(self):
+        game = empty_playing_game()
+
+        # Соперник находится за будущим блоком.
+        game["board"][23][BLACK] = 15
+
+        # Пять последовательных пунктов уже заняты.
+        for point in (18, 17, 16, 15, 14):
+            game["board"][point - 1][WHITE] = 1
+
+        # Перемещение с 19 на 13 создаст шестой пункт.
+        game["board"][18][WHITE] = 1
+        game["dice"] = [6]
+
+        self.assertFalse(
+            can_move(game, WHITE, 19, 6)
+        )
+
+    def test_six_point_block_is_allowed_if_opponent_has_passed(self):
+        game = empty_playing_game()
+
+        game["board"][23][BLACK] = 1
+        game["board"][10][BLACK] = 14
+
+        for point in (18, 17, 16, 15, 14):
+            game["board"][point - 1][WHITE] = 1
+
+        game["board"][18][WHITE] = 1
+        game["dice"] = [6]
+
+        self.assertTrue(
+            can_move(game, WHITE, 19, 6)
+        )
+
+
 class TestHomeAndBearingOff(unittest.TestCase):
 
-    def test_checker_outside_home_prevents_bearing_off(self):
+    def test_checker_outside_home(self):
         game = empty_playing_game()
 
         game["board"][17][WHITE] = 1
@@ -232,8 +335,47 @@ class TestHomeAndBearingOff(unittest.TestCase):
             can_bear_off(game, WHITE, 18, 6)
         )
 
+    def test_cannot_overshoot_if_farther_checker_exists(self):
+        game = empty_playing_game()
+
+        game["board"][17][WHITE] = 1
+        game["board"][16][WHITE] = 1
+        game["dice"] = [6]
+
+        self.assertFalse(
+            can_bear_off(game, WHITE, 17, 6)
+        )
+
+        self.assertFalse(
+            can_move(game, WHITE, 17, 6)
+        )
+
+
+class TestLegalTurns(unittest.TestCase):
+
+    def test_legal_turns_use_maximum_number_of_dice(self):
+        game = empty_playing_game()
+
+        game["board"][10][WHITE] = 1
+        game["dice"] = [1, 2]
+
+        turns = get_legal_turns(game, WHITE)
+
+        self.assertTrue(turns)
+        self.assertTrue(
+            all(len(turn) == 2 for turn in turns)
+        )
+
+    def test_finished_game_has_no_legal_turns(self):
+        game = empty_playing_game()
+
+        game["status"] = "finished"
+
+        self.assertEqual(
+            get_legal_turns(game, WHITE),
+            []
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
-
-
