@@ -38,6 +38,9 @@
     let gameStarted = false;
     let pendingAction = false;
     let lastTurnKey = null;
+    let actionTimeout = null;
+    let disconnected = false;
+    let sessionReplaced = false;
 
     const container = document.getElementById("board-container");
     const rollButton = document.getElementById("roll-dice");
@@ -130,11 +133,8 @@
         const distance = 24 - getProgress(player, move.from);
 
         if (move.die < distance) return false;
-
         if (move.die === distance) return true;
 
-        // При снятии с перебором нельзя пропускать
-        // шашки, находящиеся дальше от выхода.
         for (let point = 1; point <= 24; point++) {
             if (
                 game.board[point - 1][player] > 0 &&
@@ -156,27 +156,73 @@
         }
     }
 
-    // Запуск анимации костей.
     function animateDice() {
         const diceDisplay = document.getElementById("dice-display");
 
         if (!diceDisplay) return;
 
         diceDisplay.classList.remove("dice-rolling");
-
-        // Принудительный перезапуск CSS-анимации.
         void diceDisplay.offsetWidth;
-
         diceDisplay.classList.add("dice-rolling");
     }
 
-    // Остановка анимации костей.
     function stopDiceAnimation() {
         const diceDisplay = document.getElementById("dice-display");
 
-        if (!diceDisplay) return;
+        if (diceDisplay) {
+            diceDisplay.classList.remove("dice-rolling");
+        }
+    }
 
-        diceDisplay.classList.remove("dice-rolling");
+    function clearActionTimeout() {
+        if (actionTimeout !== null) {
+            clearTimeout(actionTimeout);
+            actionTimeout = null;
+        }
+    }
+
+    function beginPendingAction(message) {
+        if (pendingAction || disconnected || sessionReplaced) {
+            return false;
+        }
+
+        pendingAction = true;
+
+        clearActionTimeout();
+
+        actionTimeout = setTimeout(() => {
+            actionTimeout = null;
+
+            if (!pendingAction || disconnected || sessionReplaced) {
+                return;
+            }
+
+            pendingAction = false;
+
+            showMessage(
+                "Сервер долго не отвечает. Проверь соединение и повтори действие."
+            );
+
+            updateControls();
+
+            if (boardScene && currentState) {
+                boardScene.renderState(currentState);
+            }
+        }, 12000);
+
+        if (message) {
+            showMessage(message);
+        }
+
+        updateControls();
+
+        return true;
+    }
+
+    function finishPendingAction() {
+        pendingAction = false;
+        clearActionTimeout();
+        updateControls();
     }
 
     function updateControls() {
@@ -191,32 +237,35 @@
         const myTurn =
             game.status === "playing" &&
             game.turn === currentState.player;
+
         const bothConnected =
-    socket.connected &&
-    Boolean(
-        currentState.players?.white &&
-        currentState.players?.black
-    );
+            socket.connected &&
+            !disconnected &&
+            !sessionReplaced &&
+            Boolean(
+                currentState.players?.white &&
+                currentState.players?.black
+            );
 
         const dice = game.dice || [];
         const moves = getLegalMoves();
 
         if (rollButton) {
-    rollButton.disabled =
-        !myTurn ||
-        !bothConnected ||
-        dice.length > 0 ||
-        pendingAction;
-}
+            rollButton.disabled =
+                !myTurn ||
+                !bothConnected ||
+                dice.length > 0 ||
+                pendingAction;
+        }
 
         if (finishButton) {
-    finishButton.disabled =
-        !myTurn ||
-        !bothConnected ||
-        dice.length === 0 ||
-        moves.length > 0 ||
-        pendingAction;
-}
+            finishButton.disabled =
+                !myTurn ||
+                !bothConnected ||
+                dice.length === 0 ||
+                moves.length > 0 ||
+                pendingAction;
+        }
     }
 
     function createGame() {
@@ -258,7 +307,6 @@
             drawBoard() {
                 const graphics = this.add.graphics();
 
-                // Многослойная деревянная рама.
                 graphics.fillStyle(0x080b09, 0.45);
                 graphics.fillRoundedRect(14, 18, 1172, 650, 22);
 
@@ -274,14 +322,12 @@
                 graphics.fillStyle(0x3b2417);
                 graphics.fillRoundedRect(38, 32, 1124, 610, 10);
 
-                // Золотистые линии по краю.
                 graphics.lineStyle(2, 0xd5ad70, 0.85);
                 graphics.strokeRoundedRect(29, 23, 1142, 628, 13);
 
                 graphics.lineStyle(1, 0xe2c18e, 0.35);
                 graphics.strokeRoundedRect(42, 36, 1116, 602, 7);
 
-                // Игровое сукно.
                 graphics.fillStyle(0x102b23);
                 graphics.fillRect(48, 42, 1104, 596);
 
@@ -294,7 +340,6 @@
                     graphics.lineBetween(55, y, 1145, y);
                 }
 
-                // Центральная деревянная планка.
                 graphics.fillStyle(0x24150d);
                 graphics.fillRect(548, 42, 104, 596);
 
@@ -320,7 +365,6 @@
                     letterSpacing: 3
                 }).setOrigin(0.5);
 
-                // Латунные крепления.
                 const rivets = [
                     [43, 40], [1157, 40],
                     [43, 630], [1157, 630]
@@ -350,7 +394,6 @@
                         ? 0x9a6040
                         : 0xe0c18c;
 
-                // Тень треугольника.
                 graphics.fillStyle(0x000000, 0.16);
                 graphics.beginPath();
                 graphics.moveTo(pos.x - half + 2, baseY + 2);
@@ -359,7 +402,6 @@
                 graphics.closePath();
                 graphics.fillPath();
 
-                // Основной треугольник.
                 graphics.fillStyle(color, 0.98);
                 graphics.beginPath();
                 graphics.moveTo(pos.x - half, baseY);
@@ -368,14 +410,12 @@
                 graphics.closePath();
                 graphics.fillPath();
 
-                // Светлая грань.
                 graphics.lineStyle(1, 0xffe1ad, 0.35);
                 graphics.beginPath();
                 graphics.moveTo(pos.x - half + 2, baseY + 1);
                 graphics.lineTo(pos.x, tipY - 2);
                 graphics.strokePath();
 
-                // Тёмная грань.
                 graphics.lineStyle(1, 0x21150e, 0.45);
                 graphics.beginPath();
                 graphics.moveTo(pos.x, tipY);
@@ -437,7 +477,9 @@
             }
 
             handlePointClick(point) {
-                if (!currentState) return;
+                if (!currentState || pendingAction || disconnected) {
+                    return;
+                }
 
                 const game = getGame();
                 const player = currentState.player;
@@ -453,8 +495,6 @@
                     showMessage("Сначала брось кости.");
                     return;
                 }
-
-                if (pendingAction) return;
 
                 const moves = getLegalMoves();
                 const ownCount = game.board[point - 1][player];
@@ -514,7 +554,13 @@
             }
 
             handleBearOffClick(player) {
-                if (!currentState || pendingAction) return;
+                if (
+                    !currentState ||
+                    pendingAction ||
+                    disconnected
+                ) {
+                    return;
+                }
 
                 const game = getGame();
 
@@ -548,20 +594,20 @@
             }
 
             sendMove(move) {
-                if (pendingAction) return;
+                if (!beginPendingAction("Отправляем ход...")) {
+                    return;
+                }
 
-                pendingAction = true;
                 selectedPoint = null;
+
+                this.renderState(currentState);
 
                 socket.emit("move_checker", {
                     from: move.from,
                     die: move.die
                 });
 
-                this.renderState(currentState);
                 updateControls();
-
-                showMessage("Отправляем ход...");
             }
 
             drawChecker(position, y, color, selected) {
@@ -573,19 +619,15 @@
                 const edge = isWhite ? 0x987b50 : 0x101415;
                 const highlight = isWhite ? 0xfff4dc : 0x596061;
 
-                // Мягкая тень.
                 g.fillStyle(0x000000, 0.34);
                 g.fillEllipse(position.x + 3, y + 7, 45, 17);
 
-                // Нижний ободок.
                 g.fillStyle(edge);
                 g.fillCircle(position.x, y + 2, 22);
 
-                // Основная поверхность.
                 g.fillStyle(fill);
                 g.fillCircle(position.x, y, 21);
 
-                // Внешний кант.
                 g.lineStyle(
                     1.5,
                     isWhite ? 0xffe6b8 : 0x929999,
@@ -593,7 +635,6 @@
                 );
                 g.strokeCircle(position.x, y, 21);
 
-                // Внутренний ободок.
                 g.lineStyle(
                     2,
                     isWhite ? 0xb69a6b : 0x555d5e,
@@ -601,11 +642,9 @@
                 );
                 g.strokeCircle(position.x, y, 17);
 
-                // Объёмная поверхность.
                 g.fillStyle(highlight, 0.24);
                 g.fillEllipse(position.x - 3, y - 5, 29, 21);
 
-                // Центральный круг.
                 g.lineStyle(
                     1,
                     isWhite ? 0xc3a77a : 0x737b7c,
@@ -613,14 +652,12 @@
                 );
                 g.strokeCircle(position.x, y, 11);
 
-                // Отражение света.
                 g.fillStyle(0xffffff, isWhite ? 0.48 : 0.2);
                 g.fillEllipse(position.x - 7, y - 10, 10, 4);
 
                 g.fillStyle(0xffffff, 0.12);
                 g.fillCircle(position.x + 6, y + 5, 3);
 
-                // Подсветка выбранной шашки.
                 if (selected) {
                     g.lineStyle(3, C.selected, 1);
                     g.strokeCircle(position.x, y, 26);
@@ -839,9 +876,6 @@
                 }
 
                 lastTurnKey = newTurnKey;
-                pendingAction = false;
-
-                this.clearDynamicObjects();
 
                 if (
                     selectedPoint !== null &&
@@ -852,6 +886,8 @@
                 ) {
                     selectedPoint = null;
                 }
+
+                this.clearDynamicObjects();
 
                 this.drawLegalHints(game, player);
 
@@ -914,70 +950,101 @@
         }
     }
 
-    // Получение обновлённого состояния игры.
     socket.on("game_state", data => {
         stopDiceAnimation();
+
+        finishPendingAction();
+
+        disconnected = false;
 
         updateBoard(data);
 
         if (data.game?.status === "finished") {
             selectedPoint = null;
             pendingAction = false;
+            showMessage(
+                data.game.winner === data.player
+                    ? "Поздравляем! Ты победил!"
+                    : "Партия завершена."
+            );
         }
     });
 
     socket.on("game_created", () => {
         stopDiceAnimation();
         selectedPoint = null;
-        pendingAction = false;
+        finishPendingAction();
         createGame();
     });
 
     socket.on("game_joined", () => {
         stopDiceAnimation();
         selectedPoint = null;
-        pendingAction = false;
+        finishPendingAction();
         createGame();
     });
 
     socket.on("game_rejoined", () => {
         stopDiceAnimation();
         selectedPoint = null;
-        pendingAction = false;
+        disconnected = false;
+        finishPendingAction();
         createGame();
     });
 
-    // Обработка ошибок сервера.
     socket.on("game_error", data => {
         stopDiceAnimation();
-
-        pendingAction = false;
+        finishPendingAction();
 
         showMessage(data?.message || "Ошибка игры.");
-        updateControls();
 
         if (boardScene && currentState) {
             boardScene.renderState(currentState);
         }
     });
 
-    socket.on("opponent_disconnected", () => {
-        stopDiceAnimation();
-        showMessage("Соперник отключился.");
+    socket.on("opponent_disconnected", data => {
+        showMessage(
+            data?.message || "Соперник отключился. Ожидаем его возвращения."
+        );
+
+        updateControls();
     });
+
     socket.on("session_replaced", data => {
-    pendingAction = true;
-    selectedPoint = null;
-    stopDiceAnimation();
-    updateControls();
+        sessionReplaced = true;
+        pendingAction = true;
 
-    showMessage(
-        data?.message ||
-        "Игра открыта в другом окне. Обнови страницу для продолжения."
-    );
-});
+        clearActionTimeout();
+        selectedPoint = null;
+        stopDiceAnimation();
+        updateControls();
 
-    // Бросок костей.
+        showMessage(
+            data?.message ||
+            "Игра открыта в другом окне. Обнови страницу для продолжения."
+        );
+    });
+
+    socket.on("connect", () => {
+        disconnected = false;
+        updateControls();
+    });
+
+    socket.on("disconnect", () => {
+        disconnected = true;
+        pendingAction = false;
+
+        clearActionTimeout();
+        stopDiceAnimation();
+
+        updateControls();
+
+        showMessage(
+            "Соединение потеряно. Пытаемся восстановить связь..."
+        );
+    });
+
     if (rollButton) {
         rollButton.addEventListener("click", () => {
             const game = getGame();
@@ -986,25 +1053,23 @@
                 !game ||
                 game.status !== "playing" ||
                 game.turn !== currentState?.player ||
-                (game.dice || []).length > 0 ||
-                pendingAction
+                (game.dice || []).length > 0
             ) {
                 return;
             }
 
+            if (!beginPendingAction("Бросаем кости...")) {
+                return;
+            }
+
             selectedPoint = null;
-            pendingAction = true;
 
             animateDice();
 
             socket.emit("roll_dice");
-
-            updateControls();
-            showMessage("Бросаем кости...");
         });
     }
 
-    // Завершение хода.
     if (finishButton) {
         finishButton.addEventListener("click", () => {
             const game = getGame();
@@ -1014,19 +1079,18 @@
                 game.status !== "playing" ||
                 game.turn !== currentState?.player ||
                 !(game.dice || []).length ||
-                getLegalMoves().length > 0 ||
-                pendingAction
+                getLegalMoves().length > 0
             ) {
                 return;
             }
 
+            if (!beginPendingAction("Передаём ход сопернику...")) {
+                return;
+            }
+
             selectedPoint = null;
-            pendingAction = true;
 
             socket.emit("finish_turn");
-
-            updateControls();
-            showMessage("Передаём ход сопернику...");
         });
     }
 
@@ -1036,6 +1100,10 @@
         backButton.addEventListener("click", () => {
             stopDiceAnimation();
             selectedPoint = null;
+
+            if (boardScene && currentState) {
+                boardScene.renderState(currentState);
+            }
         });
     }
 
