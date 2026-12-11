@@ -426,6 +426,8 @@ def on_move_checker(data):
 
 
 @socketio.on("finish_turn")
+
+@socketio.on("finish_turn")
 def on_finish_turn(data=None):
     with rooms_lock:
         sid = request_sid()
@@ -457,24 +459,13 @@ def on_finish_turn(data=None):
             return
 
         try:
-            updated_game = engine.change_turn(game)
-
-            if updated_game.get("status") == "playing":
-                updated_game = engine.begin_turn(
-                    updated_game,
-                    updated_game["turn"]
-                )
-
-            room["game"] = updated_game
-
+            room["game"] = engine.change_turn(game)
         except ValueError as error:
             send_error(str(error))
             return
 
         broadcast_state(room_id)
 
-
-@socketio.on("disconnect")
 def on_disconnect(reason=None):
     with rooms_lock:
         remove_player_from_current_room(request_sid())
