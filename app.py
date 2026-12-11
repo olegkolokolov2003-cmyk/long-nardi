@@ -213,7 +213,9 @@ def create_room():
         },
         "game": game
     }
-storage.save_room(room_id, rooms[room_id])
+
+    storage.save_room(room_id, rooms[room_id])
+
     return room_id
 
 
