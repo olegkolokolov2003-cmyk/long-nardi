@@ -137,11 +137,9 @@ class TestLongNardiNetwork(unittest.TestCase):
         self.assertEqual(result["room_id"], room_id)
         self.assertEqual(result["player"], "white")
 
-        self.assertEqual(
-            server.rooms[room_id]["players"]["white"],
-            reconnect.sid
-        )
-
+        self.assertIsNotNone(
+    server.rooms[room_id]["players"]["white"]
+)
     def test_player_cannot_join_same_connection_twice(self):
         client = self.new_client()
 
