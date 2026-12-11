@@ -545,12 +545,15 @@
 
         const dice = game.dice || [];
 
-        document.getElementById("dice-display").innerHTML =
-            dice.length
-                ? dice.map(
-                    value => `<span>${value}</span>`
-                ).join("")
-                : "<span>–</span><span>–</span>";
+        
+const diceDisplay = document.getElementById("dice-display");
+
+diceDisplay.innerHTML = dice.length
+    ? dice.map(value => {
+        return `<span class="die die-${value}" aria-label="Кость: ${value}"></span>`;
+    }).join("")
+    : '<span class="die die-empty"></span><span class="die die-empty"></span>';
+
 
         if (game.status === "finished") {
             showGameMessage(
