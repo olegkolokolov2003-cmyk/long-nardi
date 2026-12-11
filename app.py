@@ -447,6 +447,7 @@ def on_reconnect_game(data=None):
 
         room["players"][player] = sid
         sid_to_room[sid] = room_id
+        storage.save_room(room_id, room)
 
         emit(
             "game_rejoined",
