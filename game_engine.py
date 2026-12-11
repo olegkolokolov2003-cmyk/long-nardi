@@ -212,19 +212,22 @@ def would_lock_all_opponent_checkers(board, player, off):
         ):
             continue
 
-        # Положение блока относительно направления
-        # движения соперника.
+        # Преобразуем пункты в систему движения соперника.
         progress_values = [
             get_progress(opponent, point)
             for point in block
         ]
 
-        low = min(progress_values)
-        high = max(progress_values)
+        start_progress = progress_values[0]
 
-        # Блок должен занимать шесть последовательных
-        # пунктов в системе движения соперника.
-        if high - low != 5:
+        # Проверяем шесть последовательных значений
+        # с учётом перехода через границу 23 -> 0.
+        expected_progress = [
+            (start_progress + offset) % POINTS_COUNT
+            for offset in range(6)
+        ]
+
+        if progress_values != expected_progress:
             continue
 
         opponent_progress = [
@@ -233,10 +236,10 @@ def would_lock_all_opponent_checkers(board, player, off):
             for _ in range(board[point - 1][opponent])
         ]
 
-        # Если все 15 шашек ещё не дошли до блока,
-        # он полностью запирает соперника.
+        # Все шашки соперника должны находиться
+        # перед началом блока по направлению движения.
         if opponent_progress and all(
-            value < low
+            value < start_progress
             for value in opponent_progress
         ):
             return True
@@ -470,7 +473,6 @@ def begin_turn(game, player=None):
     result["head_moves"] = 0
 
     return result
-
 
 
 def change_turn(game):
