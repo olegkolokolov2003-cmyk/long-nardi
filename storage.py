@@ -8,20 +8,31 @@ import psycopg
 from psycopg.rows import dict_row
 
 
-DATABASE_URL = os.environ.get("DATABASE_URL")
-
 _storage_lock = threading.RLock()
 
 
 def get_connection():
-    if not DATABASE_URL:
+    database_url = os.environ.get("DATABASE_URL")
+
+    if not database_url:
         raise RuntimeError("DATABASE_URL не настроен")
 
     return psycopg.connect(
-        DATABASE_URL,
+        database_url,
         row_factory=dict_row,
         connect_timeout=15
     )
+
+
+def check_database():
+    try:
+        with get_connection() as connection:
+            connection.execute("SELECT 1")
+
+        return True
+
+    except Exception:
+        return False
 
 
 def initialize_database():
@@ -31,7 +42,8 @@ def initialize_database():
                 CREATE TABLE IF NOT EXISTS rooms (
                     room_id TEXT PRIMARY KEY,
                     room_data JSONB NOT NULL,
-                    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+                    updated_at TIMESTAMPTZ NOT NULL
+                        DEFAULT CURRENT_TIMESTAMP
                 )
             """)
 
@@ -44,18 +56,27 @@ def save_room(room_id, room):
         "black": None
     }
 
+    serialized_data = json.dumps(
+        data,
+        ensure_ascii=False
+    )
+
     with _storage_lock:
         with get_connection() as connection:
             connection.execute("""
-                INSERT INTO rooms (room_id, room_data, updated_at)
+                INSERT INTO rooms (
+                    room_id,
+                    room_data,
+                    updated_at
+                )
                 VALUES (%s, %s::jsonb, CURRENT_TIMESTAMP)
-                ON CONFLICT(room_id)
+                ON CONFLICT (room_id)
                 DO UPDATE SET
                     room_data = EXCLUDED.room_data,
                     updated_at = CURRENT_TIMESTAMP
             """, (
                 room_id,
-                json.dumps(data, ensure_ascii=False)
+                serialized_data
             ))
 
 
@@ -76,10 +97,19 @@ def load_rooms():
             if isinstance(room, str):
                 room = json.loads(room)
 
+            if not isinstance(room, dict):
+                continue
+
             room["players"] = {
                 "white": None,
                 "black": None
             }
+
+            if not isinstance(room.get("player_tokens"), dict):
+                continue
+
+            if not isinstance(room.get("game"), dict):
+                continue
 
             result[row["room_id"]] = room
 
