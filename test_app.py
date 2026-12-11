@@ -1,0 +1,77 @@
+
+import os
+import unittest
+from unittest.mock import patch
+
+os.environ.setdefault(
+    "SECRET_KEY",
+    "test-secret-key-for-long-nardi-123456789"
+)
+
+import app as server
+
+
+class TestLongNardiApp(unittest.TestCase):
+
+    def setUp(self):
+        self.client = server.app.test_client()
+
+    def test_home_page(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+
+    def test_invalid_invite_code(self):
+        response = self.client.get("/invite/INVALID")
+        self.assertEqual(response.status_code, 404)
+
+    def test_valid_invite_page(self):
+        response = self.client.get("/invite/ABCDEF12")
+        self.assertEqual(response.status_code, 200)
+
+    @patch("app.storage.check_database", return_value=True)
+    def test_health_database_ok(self, mock_database):
+        response = self.client.get("/health")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["status"], "ok")
+        self.assertEqual(response.json["database"], "ok")
+
+    @patch("app.storage.check_database", return_value=False)
+    def test_health_database_unavailable(self, mock_database):
+        response = self.client.get("/health")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json["status"], "error")
+        self.assertEqual(
+            response.json["database"],
+            "unavailable"
+        )
+
+    @patch("app.storage.save_room", return_value=None)
+    def test_create_room(self, mock_save):
+        room_id = server.create_room()
+
+        self.assertIsNotNone(room_id)
+        self.assertEqual(len(room_id), 8)
+        self.assertIn(room_id, server.rooms)
+
+        room = server.rooms[room_id]
+
+        self.assertEqual(room["game"]["status"], "waiting")
+        self.assertIsNone(room["players"]["white"])
+        self.assertIsNone(room["players"]["black"])
+
+        server.rooms.pop(room_id, None)
+
+    @patch(
+        "app.storage.save_room",
+        side_effect=RuntimeError("Database unavailable")
+    )
+    def test_create_room_database_failure(self, mock_save):
+        room_id = server.create_room()
+
+        self.assertIsNone(room_id)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
