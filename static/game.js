@@ -1,3 +1,4 @@
+
 function startGame() {
     const board = document.createElement("div");
     board.className = "game-screen";
@@ -29,7 +30,7 @@ function startGame() {
         <button id="roll-button">БРОСИТЬ КУБИКИ</button>
 
         <div class="status" id="game-status">
-            Ожидание начала игры
+            Выберите шашку
         </div>
 
         <button class="secondary" onclick="location.reload()">
@@ -42,57 +43,93 @@ function startGame() {
     const top = document.getElementById("top-points");
     const bottom = document.getElementById("bottom-points");
 
-    for (let i = 0; i < 12; i++) {
-        const upper = document.createElement("div");
-        upper.className = "point";
-        upper.dataset.point = i + 1;
+    const position = Array.from({ length: 24 }, () => ({
+        white: 0,
+        black: 0
+    }));
 
-        const lower = document.createElement("div");
-        lower.className = "point bottom";
-        lower.dataset.point = 24 - i;
+    // Начальная расстановка длинных нард.
+    position[11].white = 15;
+    position[23].black = 15;
 
-        top.appendChild(upper);
-        bottom.appendChild(lower);
+    let selectedPoint = null;
+    let dice = [];
+
+    function drawBoard() {
+        top.innerHTML = "";
+        bottom.innerHTML = "";
+
+        for (let i = 0; i < 12; i++) {
+            createPoint(top, 12 - i, true);
+            createPoint(bottom, 13 + i, false);
+        }
     }
 
-    // Начальная расстановка: 15 шашек каждого игрока.
-    // Пока это визуальная расстановка, не игровая логика.
-    function addStack(point, color) {
-        for (let i = 0; i < 15; i++) {
-            const checker = document.createElement("div");
-            checker.className = `checker ${color}`;
-            checker.style.position = "absolute";
-            checker.style.top = `${8 + i * 7}px`;
-            checker.style.left = "50%";
-            checker.style.transform = "translateX(-50%)";
-            point.appendChild(checker);
+    function createPoint(container, number, upper) {
+        const point = document.createElement("div");
+        point.className = upper ? "point" : "point bottom";
+
+        const index = number - 1;
+        const color = position[index].white > 0 ? "white" :
+                      position[index].black > 0 ? "black" : null;
+
+        if (color) {
+            const count = position[index][color];
+
+            const stack = document.createElement("div");
+            stack.className = "checker-stack";
+
+            for (let i = 0; i < Math.min(count, 5); i++) {
+                const checker = document.createElement("div");
+                checker.className = `checker ${color}`;
+                checker.style.position = "relative";
+                checker.style.marginTop = i === 0 ? "0" : "-12px";
+                stack.appendChild(checker);
+            }
+
+            point.appendChild(stack);
+
+            const label = document.createElement("span");
+            label.textContent = count;
+            label.className = "checker-count";
+            point.appendChild(label);
         }
 
-        const count = document.createElement("span");
-        count.textContent = "15";
-        count.style.cssText = `
-            position:absolute;
-            z-index:5;
-            top:110px;
-            left:50%;
-            transform:translateX(-50%);
-            color:#e7bd78;
-            font-weight:bold;
-        `;
-        point.appendChild(count);
-    }
+        const numberLabel = document.createElement("small");
+        numberLabel.textContent = number;
+        numberLabel.className = "point-number";
+        point.appendChild(numberLabel);
 
-    addStack(top.children[0], "white");
-    addStack(bottom.children[11], "black");
+        point.addEventListener("click", () => {
+            if (position[index].white > 0) {
+                selectedPoint = index;
+                document.getElementById("game-status").textContent =
+                    `Выбрана белая шашка на пункте ${number}`;
+                drawBoard();
+                return;
+            }
+
+            if (selectedPoint !== null && dice.length > 0) {
+                document.getElementById("game-status").textContent =
+                    "Проверка ходов будет подключена следующим этапом.";
+            }
+        });
+
+        container.appendChild(point);
+    }
 
     document.getElementById("roll-button").addEventListener("click", () => {
         const a = Math.floor(Math.random() * 6) + 1;
         const b = Math.floor(Math.random() * 6) + 1;
 
+        dice = a === b ? [a, a, a, a] : [a, b];
+
         document.getElementById("die1").textContent = a;
         document.getElementById("die2").textContent = b;
 
         document.getElementById("game-status").textContent =
-            `Выпало: ${a} и ${b}`;
+            `Выпало: ${a} и ${b}. Выберите шашку.`;
     });
+
+    drawBoard();
 }
