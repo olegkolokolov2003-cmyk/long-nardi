@@ -427,7 +427,6 @@ def on_move_checker(data):
 
 @socketio.on("finish_turn")
 
-@socketio.on("finish_turn")
 def on_finish_turn(data=None):
     with rooms_lock:
         sid = request_sid()
