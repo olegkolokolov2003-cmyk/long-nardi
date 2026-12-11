@@ -257,14 +257,11 @@ class TestBlocking(unittest.TestCase):
     def test_cannot_lock_all_fifteen_opponent_checkers(self):
         game = empty_playing_game()
 
-        # Соперник находится за будущим блоком.
         game["board"][23][BLACK] = 15
 
-        # Пять последовательных пунктов уже заняты.
         for point in (18, 17, 16, 15, 14):
             game["board"][point - 1][WHITE] = 1
 
-        # Перемещение с 19 на 13 создаст шестой пункт.
         game["board"][18][WHITE] = 1
         game["dice"] = [6]
 
@@ -286,6 +283,42 @@ class TestBlocking(unittest.TestCase):
 
         self.assertTrue(
             can_move(game, WHITE, 19, 6)
+        )
+
+    def test_cannot_lock_all_checkers_with_block_crossing_board_boundary(self):
+        game = empty_playing_game()
+
+        # Все 15 шашек соперника находятся перед блоком.
+        game["board"][18][BLACK] = 15
+
+        # После хода с пункта 2 на пункт 1
+        # образуется блок: 1, 24, 23, 22, 21, 20.
+        for point in (24, 23, 22, 21, 20):
+            game["board"][point - 1][WHITE] = 1
+
+        game["board"][1][WHITE] = 1
+        game["dice"] = [1]
+
+        self.assertFalse(
+            can_move(game, WHITE, 2, 1)
+        )
+
+    def test_wrapped_block_is_allowed_if_opponent_has_passed(self):
+        game = empty_playing_game()
+
+        # Блок после хода будет занимать пункты:
+        # 4, 3, 2, 1, 24, 23.
+        for point in (3, 2, 1, 24, 23):
+            game["board"][point - 1][WHITE] = 1
+
+        game["board"][4][WHITE] = 1
+        game["board"][21][BLACK] = 15
+        game["dice"] = [1]
+
+        # С пункта 5 на пункт 4.
+        # Шашки соперника уже прошли этот блок.
+        self.assertTrue(
+            can_move(game, WHITE, 5, 1)
         )
 
 
