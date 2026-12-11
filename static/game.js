@@ -994,7 +994,7 @@ drawChecker(position, y, color, selected, index) {
 
             selectedPoint = null;
             pendingAction = true;
-
+            animateDice();
             socket.emit("roll_dice");
             updateControls();
             showMessage("Бросаем кости...");
