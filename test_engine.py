@@ -312,7 +312,7 @@ class TestBlocking(unittest.TestCase):
             game["board"][point - 1][WHITE] = 1
 
         game["board"][4][WHITE] = 1
-        game["board"][21][BLACK] = 15
+        game["board"][9][BLACK] = 15
         game["dice"] = [1]
 
         # С пункта 5 на пункт 4.
