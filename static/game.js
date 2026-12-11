@@ -83,7 +83,7 @@ function startGame() {
     }
 
     addStack(top.children[0], "white");
-    addStack(bottom.children[0], "black");
+    addStack(bottom.children[11], "black");
 
     document.getElementById("roll-button").addEventListener("click", () => {
         const a = Math.floor(Math.random() * 6) + 1;
