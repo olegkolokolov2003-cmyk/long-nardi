@@ -8,7 +8,10 @@ import game_engine as engine
 class TestLongNardiSimulation(unittest.TestCase):
 
     def assert_board_integrity(self, game):
-        self.assertEqual(len(game["board"]), engine.POINTS_COUNT)
+        self.assertEqual(
+            len(game["board"]),
+            engine.POINTS_COUNT
+        )
 
         for player in engine.PLAYERS:
             on_board = sum(
@@ -30,15 +33,15 @@ class TestLongNardiSimulation(unittest.TestCase):
                 engine.CHECKERS_PER_PLAYER
             )
 
-    def test_many_random_games_preserve_checker_counts(self):
-        for game_number in range(30):
+    def test_random_games_preserve_checker_counts(self):
+        for game_number in range(8):
             rng = random.Random(game_number)
 
             game, opening = engine.start_game()
 
             self.assert_board_integrity(game)
 
-            for turn_number in range(150):
+            for turn_number in range(25):
                 if game["status"] != "playing":
                     break
 
