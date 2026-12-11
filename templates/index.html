@@ -610,6 +610,9 @@
     });
 
     socket.on("disconnect", () => {
+    if (!manuallyReturnedToMenu) {
+        initialConnectionHandled = false;
+    }
         connectionStatus.textContent = "Нет соединения";
 
         if (!manuallyReturnedToMenu) {
