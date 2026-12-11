@@ -222,9 +222,6 @@
 
 
 <script>
-    
-
-<script>
     window.NARDI_CONFIG = {
         inviteRoom: {{ invite_room | default('', true) | tojson }}
     };
@@ -240,6 +237,7 @@
     };
 
     const socket = window.nardiSocket;
+
     const STORAGE_KEY = "longNardiPlayerSessions";
     const ACTIVE_ROOM_KEY = "longNardiActiveRoom";
 
@@ -269,7 +267,9 @@
 
     function getSessions() {
         try {
-            return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+            return JSON.parse(
+                localStorage.getItem(STORAGE_KEY) || "{}"
+            );
         } catch (error) {
             return {};
         }
@@ -283,22 +283,37 @@
         const sessions = getSessions();
         const previous = sessions[roomId] || {};
 
-        const token = data.player_token || previous.playerToken || null;
-        const player = data.player || previous.player || null;
+        const token =
+            data.player_token ||
+            previous.playerToken ||
+            null;
+
+        const player =
+            data.player ||
+            previous.player ||
+            null;
 
         sessions[roomId] = {
-            player,
+            player: player,
             playerToken: token,
-            inviteUrl: data.invite_url ||
+            inviteUrl:
+                data.invite_url ||
                 previous.inviteUrl ||
                 `${window.location.origin}/invite/${roomId}`
         };
 
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(sessions)
+            );
+
             localStorage.setItem(ACTIVE_ROOM_KEY, roomId);
         } catch (error) {
-            console.warn("Не удалось сохранить игровую сессию.", error);
+            console.warn(
+                "Не удалось сохранить игровую сессию.",
+                error
+            );
         }
 
         window.nardiState.playerToken = token;
@@ -306,7 +321,9 @@
     }
 
     function getSavedSession(roomId) {
-        return getSessions()[String(roomId || "").toUpperCase()] || null;
+        return getSessions()[
+            String(roomId || "").toUpperCase()
+        ] || null;
     }
 
     function enterGame(data) {
@@ -317,13 +334,16 @@
             data.room_id;
 
         document.getElementById("self-color").textContent =
-            data.player === "white" ? "Белые шашки" : "Чёрные шашки";
+            data.player === "white"
+                ? "Белые шашки"
+                : "Чёрные шашки";
 
         showScreen(gameScreen);
     }
 
     function reconnectOrJoin() {
         const inviteRoom = window.NARDI_CONFIG.inviteRoom;
+
         let roomId = inviteRoom;
 
         if (!roomId) {
@@ -360,73 +380,102 @@
         }
     }
 
-    document.getElementById("create-game").addEventListener("click", () => {
-        if (!socket.connected) {
-            showMenuMessage("Нет соединения с сервером.");
-            return;
+    document.getElementById("create-game").addEventListener(
+        "click",
+        () => {
+            if (!socket.connected) {
+                showMenuMessage("Нет соединения с сервером.");
+                return;
+            }
+
+            showMenuMessage("Создаём игровую комнату...");
+            socket.emit("create_game");
         }
+    );
 
-        showMenuMessage("Создаём игровую комнату...");
-        socket.emit("create_game");
-    });
-
-    document.getElementById("join-game").addEventListener("click", () => {
-        document.getElementById("join-panel").classList.toggle("hidden");
-    });
-
-    document.getElementById("join-confirm").addEventListener("click", () => {
-        const roomId = document
-            .getElementById("room-code")
-            .value.trim()
-            .toUpperCase();
-
-        if (!roomId) {
-            showMenuMessage("Введи код приглашения.");
-            return;
+    document.getElementById("join-game").addEventListener(
+        "click",
+        () => {
+            document
+                .getElementById("join-panel")
+                .classList.toggle("hidden");
         }
+    );
 
-        if (!socket.connected) {
-            showMenuMessage("Нет соединения с сервером.");
-            return;
+    document.getElementById("join-confirm").addEventListener(
+        "click",
+        () => {
+            const roomId = document
+                .getElementById("room-code")
+                .value.trim()
+                .toUpperCase();
+
+            if (!roomId) {
+                showMenuMessage("Введи код приглашения.");
+                return;
+            }
+
+            if (!socket.connected) {
+                showMenuMessage("Нет соединения с сервером.");
+                return;
+            }
+
+            showMenuMessage("Подключаемся к комнате...");
+
+            socket.emit("join_game", {
+                room_id: roomId
+            });
         }
+    );
 
-        showMenuMessage("Подключаемся к комнате...");
-
-        socket.emit("join_game", {
-            room_id: roomId
-        });
-    });
-
-    document.getElementById("back-to-menu").addEventListener("click", () => {
-        showScreen(menuScreen);
-    });
-
-    document.getElementById("copy-invite").addEventListener("click", async () => {
-        const url = window.nardiState.inviteUrl;
-
-        if (!url) {
-            showGameMessage("Ссылка приглашения пока недоступна.");
-            return;
+    document.getElementById("back-to-menu").addEventListener(
+        "click",
+        () => {
+            showScreen(menuScreen);
         }
+    );
 
-        try {
-            await navigator.clipboard.writeText(url);
-            showGameMessage("Ссылка скопирована!");
-        } catch (error) {
-            showGameMessage("Не удалось скопировать ссылку.");
+    document.getElementById("copy-invite").addEventListener(
+        "click",
+        async () => {
+            const url = window.nardiState.inviteUrl;
+
+            if (!url) {
+                showGameMessage(
+                    "Ссылка приглашения пока недоступна."
+                );
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(url);
+                showGameMessage("Ссылка скопирована!");
+            } catch (error) {
+                showGameMessage(
+                    "Не удалось скопировать ссылку."
+                );
+            }
         }
-    });
+    );
 
-    document.getElementById("roll-dice").addEventListener("click", () => {
-        socket.emit("roll_dice");
-    });
+    document.getElementById("roll-dice").addEventListener(
+        "click",
+        () => {
+            socket.emit("roll_dice");
+        }
+    );
 
-    document.getElementById("finish-turn").addEventListener("click", () => {
-        socket.emit("finish_turn");
-    });
+    document.getElementById("finish-turn").addEventListener(
+        "click",
+        () => {
+            socket.emit("finish_turn");
+        }
+    );
 
     socket.on("connect", () => {
-        document.getElementById("connection-status").textContent = "В сети";
+        document.getElementById("connection-status").textContent =
+            "В сети";
+
         reconnectOrJoin();
     });
 
@@ -438,13 +487,19 @@
     socket.on("game_created", (data) => {
         savePlayerSession(data);
         enterGame(data);
-        showGameMessage("Комната создана. Пригласи соперника.");
+
+        showGameMessage(
+            "Комната создана. Пригласи соперника."
+        );
     });
 
     socket.on("game_joined", (data) => {
         savePlayerSession(data);
         enterGame(data);
-        showGameMessage("Ты подключился к партии.");
+
+        showGameMessage(
+            "Ты подключился к партии."
+        );
     });
 
     socket.on("game_rejoined", (data) => {
@@ -452,16 +507,23 @@
 
         savePlayerSession({
             ...data,
-            player_token: savedSession?.playerToken
+            player_token: savedSession
+                ? savedSession.playerToken
+                : null
         });
 
         enterGame(data);
-        showGameMessage("Ты вернулся в свою игровую комнату.");
+
+        showGameMessage(
+            "Ты вернулся в свою игровую комнату."
+        );
     });
 
     socket.on("session_replaced", (data) => {
         showGameMessage(
-            data?.message || "Эта игровая сессия открыта в другом окне."
+            data && data.message
+                ? data.message
+                : "Эта игровая сессия открыта в другом окне."
         );
     });
 
@@ -476,22 +538,31 @@
         const game = data.game;
 
         document.getElementById("turn-status").textContent =
-            game.turn === "white" ? "Белые" : "Чёрные";
+            game.turn === "white"
+                ? "Белые"
+                : "Чёрные";
 
         document.getElementById("game-state-status").textContent =
-            game.status === "finished" ? "Партия завершена" :
-            game.status === "waiting" ? "Ожидание соперника" : "Игра идёт";
+            game.status === "finished"
+                ? "Партия завершена"
+                : game.status === "waiting"
+                    ? "Ожидание соперника"
+                    : "Игра идёт";
 
         document.getElementById("opponent-status").textContent =
             data.players[
                 data.player === "white" ? "black" : "white"
-            ] ? "В игре" : "Ожидание игрока";
+            ]
+                ? "В игре"
+                : "Ожидание игрока";
 
         const dice = game.dice || [];
 
         document.getElementById("dice-display").innerHTML =
             dice.length
-                ? dice.map(value => `<span>${value}</span>`).join("")
+                ? dice.map(
+                    value => `<span>${value}</span>`
+                ).join("")
                 : "<span>–</span><span>–</span>";
 
         if (game.status === "finished") {
@@ -504,17 +575,22 @@
     });
 
     socket.on("opponent_joined", () => {
-        showGameMessage("Соперник подключился. Можно играть!");
+        showGameMessage(
+            "Соперник подключился. Можно играть!"
+        );
     });
 
     socket.on("opponent_disconnected", () => {
-        showGameMessage("Соперник отключился.");
+        showGameMessage(
+            "Соперник отключился."
+        );
     });
 
     socket.on("game_error", (data) => {
-        const message = data && data.message
-            ? data.message
-            : "Произошла ошибка.";
+        const message =
+            data && data.message
+                ? data.message
+                : "Произошла ошибка.";
 
         showMenuMessage(message);
         showGameMessage(message);
@@ -525,7 +601,6 @@
             window.NARDI_CONFIG.inviteRoom;
     }
 </script>
-
 
 <script src="{{ url_for('static', filename='game.js') }}"></script>
 
