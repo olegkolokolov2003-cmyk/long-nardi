@@ -207,91 +207,150 @@
                 this.dynamicObjects = [];
             }
 
-            drawBoard() {
-                const g = this.add.graphics();
+            
+drawBoard() {
+    const graphics = this.add.graphics();
 
-                // Глубокая тень под доской.
-                g.fillStyle(0x000000, 0.38);
-                g.fillRoundedRect(20, 25, 1160, 635, 22);
+    // Многослойная деревянная рама.
+    graphics.fillStyle(0x080b09, 0.45);
+    graphics.fillRoundedRect(14, 18, 1172, 650, 22);
 
-                // Основной корпус из тёмного дерева.
-                g.fillStyle(C.woodDark);
-                g.fillRoundedRect(15, 12, 1170, 635, 20);
+    graphics.fillStyle(0x241309);
+    graphics.fillRoundedRect(18, 12, 1164, 650, 20);
 
-                // Внешний деревянный кант.
-                g.fillStyle(C.wood);
-                g.fillRoundedRect(23, 20, 1154, 619, 17);
+    graphics.fillStyle(0x59351f);
+    graphics.fillRoundedRect(25, 19, 1150, 636, 16);
 
-                // Светлая внутренняя окантовка.
-                g.lineStyle(5, C.woodLight, 0.9);
-                g.strokeRoundedRect(27, 24, 1146, 611, 14);
+    graphics.fillStyle(0x93633b);
+    graphics.fillRoundedRect(31, 25, 1138, 624, 13);
 
-                g.lineStyle(2, C.woodGold, 0.55);
-                g.strokeRoundedRect(35, 32, 1130, 595, 10);
+    graphics.fillStyle(0x3b2417);
+    graphics.fillRoundedRect(38, 32, 1124, 610, 10);
 
-                // Сукно.
-                g.fillStyle(C.felt);
-                g.fillRoundedRect(45, 42, 1110, 575, 5);
+    // Тонкие золотистые линии по краю.
+    graphics.lineStyle(2, 0xd5ad70, 0.85);
+    graphics.strokeRoundedRect(29, 23, 1142, 628, 13);
 
-                g.lineStyle(2, C.feltDark, 0.9);
-                g.strokeRoundedRect(45, 42, 1110, 575, 5);
+    graphics.lineStyle(1, 0xe2c18e, 0.35);
+    graphics.strokeRoundedRect(42, 36, 1116, 602, 7);
 
-                // Декоративные полосы по краям сукна.
-                g.lineStyle(1, 0x8eaa8d, 0.12);
-                g.lineBetween(55, 55, 1145, 55);
-                g.lineBetween(55, 605, 1145, 605);
+    // Зелёное игровое сукно.
+    graphics.fillStyle(0x102b23);
+    graphics.fillRect(48, 42, 1104, 596);
 
-                // Центральная планка.
-                g.fillStyle(C.woodDark);
-                g.fillRect(552, 42, 96, 575);
+    graphics.fillStyle(0x174236);
+    graphics.fillRect(53, 47, 1094, 586);
 
-                g.fillStyle(C.woodMid);
-                g.fillRect(559, 48, 82, 563);
+    // Лёгкие декоративные линии сукна.
+    graphics.lineStyle(1, 0x7ca18a, 0.045);
+    for (let y = 55; y < 630; y += 9) {
+        graphics.lineBetween(55, y, 1145, y);
+    }
 
-                g.fillStyle(C.wood);
-                g.fillRect(566, 48, 68, 563);
+    // Центральная деревянная планка.
+    graphics.fillStyle(0x24150d);
+    graphics.fillRect(548, 42, 104, 596);
 
-                g.lineStyle(2, C.woodGold, 0.65);
-                g.strokeRect(559, 48, 82, 563);
+    graphics.fillStyle(0x694329);
+    graphics.fillRect(557, 47, 86, 586);
 
-                g.lineStyle(1, 0x24150e, 0.9);
-                g.lineBetween(568, 48, 568, 611);
-                g.lineBetween(632, 48, 632, 611);
+    graphics.fillStyle(0x3d2719);
+    graphics.fillRect(565, 47, 70, 586);
 
-                // Тонкая центральная линия.
-                g.lineStyle(1, C.gold, 0.2);
-                g.lineBetween(50, 340, 1150, 340);
+    graphics.lineStyle(2, 0xc49a61, 0.65);
+    graphics.lineBetween(557, 48, 557, 632);
+    graphics.lineBetween(643, 48, 643, 632);
 
-                // Игровые пункты.
-                for (let point = 1; point <= 24; point++) {
-                    this.drawPoint(g, point);
-                }
+    // Треугольники игровых пунктов.
+    for (let point = 1; point <= 24; point++) {
+        this.drawPoint(graphics, point);
+    }
 
-                // Декоративные заклёпки.
-                for (const x of [37, 1163]) {
-                    for (const y of [37, 625]) {
-                        g.fillStyle(0x17100b, 0.8);
-                        g.fillCircle(x, y, 5);
-                        g.fillStyle(C.gold, 0.75);
-                        g.fillCircle(x - 1, y - 1, 2);
-                    }
-                }
+    // Центральная декоративная надпись.
+    this.add.text(600, 340, "LONG NARDI", {
+        fontFamily: "Georgia",
+        fontSize: "13px",
+        color: "#d9b477",
+        fontStyle: "bold",
+        letterSpacing: 3
+    }).setOrigin(0.5);
 
-                // Небольшая надпись на центральной планке.
-                const logo = this.add.text(600, 328, "LONG NARDI", {
-                    fontFamily: "Georgia, serif",
-                    fontSize: "13px",
-                    color: "#e0bd7d",
-                    fontStyle: "bold",
-                    letterSpacing: 3
-                }).setOrigin(0.5);
+    // Латунные крепления по углам.
+    const rivets = [
+        [43, 40], [1157, 40],
+        [43, 630], [1157, 630]
+    ];
 
-                logo.setShadow(0, 2, "#000000", 4, true, true);
+    for (const [x, y] of rivets) {
+        graphics.fillStyle(0x1b1009);
+        graphics.fillCircle(x, y, 5);
 
-                g.fillStyle(C.gold, 0.6);
-                g.fillCircle(600, 300, 3);
-                g.fillCircle(600, 380, 3);
-            }
+        graphics.fillStyle(0xd2ad76);
+        graphics.fillCircle(x, y, 3);
+
+        graphics.fillStyle(0xffe3ad, 0.7);
+        graphics.fillCircle(x - 1, y - 1, 1);
+    }
+}
+
+drawPoint(graphics, point) {
+    const pos = pointPosition(point);
+
+    const half = 27;
+    const baseY = pos.side === "top" ? 48 : 632;
+    const tipY = pos.side === "top" ? 322 : 358;
+
+    const color =
+        point % 2 === 0
+            ? 0x9a6544
+            : 0xe3c99b;
+
+    // Основная поверхность пункта.
+    graphics.fillStyle(0x080f0c, 0.22);
+    graphics.beginPath();
+    graphics.moveTo(pos.x - half + 3, baseY);
+    graphics.lineTo(pos.x + half + 3, baseY);
+    graphics.lineTo(pos.x + 3, tipY + 3);
+    graphics.closePath();
+    graphics.fillPath();
+
+    graphics.fillStyle(color, 0.98);
+    graphics.beginPath();
+    graphics.moveTo(pos.x - half, baseY);
+    graphics.lineTo(pos.x + half, baseY);
+    graphics.lineTo(pos.x, tipY);
+    graphics.closePath();
+    graphics.fillPath();
+
+    // Тонкая светлая грань.
+    graphics.lineStyle(1.5, 0xf3dfb9, 0.28);
+    graphics.lineBetween(
+        pos.x - half + 2,
+        baseY,
+        pos.x,
+        tipY
+    );
+
+    // Тёмная окантовка.
+    graphics.lineStyle(1, 0x24150e, 0.7);
+    graphics.beginPath();
+    graphics.moveTo(pos.x - half, baseY);
+    graphics.lineTo(pos.x, tipY);
+    graphics.lineTo(pos.x + half, baseY);
+    graphics.strokePath();
+
+    // Номер пункта.
+    const numberY =
+        pos.side === "top" ? 25 : 651;
+
+    this.add.text(pos.x, numberY, String(point), {
+        fontFamily: "Georgia",
+        fontSize: "12px",
+        color: "#ead7b4",
+        fontStyle: "bold"
+    }).setOrigin(0.5);
+}
+
 
             drawPoint(graphics, point) {
                 const pos = pointPosition(point);
