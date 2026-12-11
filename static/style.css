@@ -756,4 +756,31 @@ footer span {
     }
 }
 
+.dice-display.dice-rolling .die {
+    animation: diceRoll 0.75s ease-in-out;
+}
+
+.dice-display.dice-rolling .die:nth-child(2) {
+    animation-delay: 0.08s;
+}
+
+@keyframes diceRoll {
+    0% {
+        transform: translateY(0) rotate(0deg);
+    }
+    25% {
+        transform: translateY(-17px) rotate(100deg);
+    }
+    50% {
+        transform: translateY(3px) rotate(210deg);
+    }
+    75% {
+        transform: translateY(-7px) rotate(300deg);
+    }
+    100% {
+        transform: translateY(0) rotate(360deg);
+    }
+}
+
+
 
