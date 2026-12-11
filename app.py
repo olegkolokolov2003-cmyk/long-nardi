@@ -266,11 +266,12 @@ def on_create_game(data=None):
             + room_id
         )
 
-        emit(
+                emit(
             "game_created",
             {
                 "room_id": room_id,
                 "player": WHITE,
+                "player_token": player_token,
                 "invite_url": invite_url
             }
         )
