@@ -180,6 +180,10 @@ def create_room():
             WHITE: None,
             BLACK: None
         },
+        "player_tokens": {
+            WHITE: secrets.token_urlsafe(24),
+            BLACK: secrets.token_urlsafe(24)
+        },
         "game": game
     }
 
