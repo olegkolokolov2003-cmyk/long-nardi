@@ -31,6 +31,7 @@ jobs:
 
       - name: Run engine tests
         run: python -m unittest -v
-
+      - name: Check Python syntax
+        run: python -m py_compile app.py game_engine.py
       - name: Check JavaScript syntax
         run: node --check static/game.js
