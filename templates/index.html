@@ -223,6 +223,7 @@
 
 <script>
     
+
 <script>
     window.NARDI_CONFIG = {
         inviteRoom: {{ invite_room | default('', true) | tojson }}
@@ -247,46 +248,12 @@
     const menuMessage = document.getElementById("menu-message");
     const gameMessage = document.getElementById("game-message");
 
-    function getSessions() {
-        try {
-            return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        } catch (error) {
-            return {};
-        }
-    }
-
-    function savePlayerSession(data) {
-        if (!data || !data.room_id) return;
-
-        const sessions = getSessions();
-        const previous = sessions[data.room_id] || {};
-
-        const token = data.player_token || previous.playerToken;
-
-        if (!token) return;
-
-        sessions[data.room_id] = {
-            player: data.player || previous.player,
-            playerToken: token,
-            inviteUrl: data.invite_url || previous.inviteUrl ||
-                window.location.origin + "/invite/" + data.room_id
-        };
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
-        localStorage.setItem(ACTIVE_ROOM_KEY, data.room_id);
-
-        window.nardiState.playerToken = token;
-        window.nardiState.inviteUrl = sessions[data.room_id].inviteUrl;
-    }
-
-    function getSavedSession(roomId) {
-        const sessions = getSessions();
-        return sessions[roomId] || null;
-    }
-
     function showScreen(screen) {
         menuScreen.classList.add("hidden");
         gameScreen.classList.add("hidden");
+
+        menuScreen.classList.remove("active");
+        gameScreen.classList.remove("active");
 
         screen.classList.remove("hidden");
         screen.classList.add("active");
@@ -298,6 +265,48 @@
 
     function showGameMessage(message) {
         gameMessage.textContent = message;
+    }
+
+    function getSessions() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function savePlayerSession(data) {
+        const roomId = String(data.room_id || "").toUpperCase();
+
+        if (!roomId) return;
+
+        const sessions = getSessions();
+        const previous = sessions[roomId] || {};
+
+        const token = data.player_token || previous.playerToken || null;
+        const player = data.player || previous.player || null;
+
+        sessions[roomId] = {
+            player,
+            playerToken: token,
+            inviteUrl: data.invite_url ||
+                previous.inviteUrl ||
+                `${window.location.origin}/invite/${roomId}`
+        };
+
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+            localStorage.setItem(ACTIVE_ROOM_KEY, roomId);
+        } catch (error) {
+            console.warn("Не удалось сохранить игровую сессию.", error);
+        }
+
+        window.nardiState.playerToken = token;
+        window.nardiState.inviteUrl = sessions[roomId].inviteUrl;
+    }
+
+    function getSavedSession(roomId) {
+        return getSessions()[String(roomId || "").toUpperCase()] || null;
     }
 
     function enterGame(data) {
@@ -315,28 +324,38 @@
 
     function reconnectOrJoin() {
         const inviteRoom = window.NARDI_CONFIG.inviteRoom;
-        const activeRoom = localStorage.getItem(ACTIVE_ROOM_KEY);
+        let roomId = inviteRoom;
 
-        const roomId = inviteRoom || activeRoom;
+        if (!roomId) {
+            try {
+                roomId = localStorage.getItem(ACTIVE_ROOM_KEY);
+            } catch (error) {
+                roomId = null;
+            }
+        }
 
         if (!roomId) return;
 
-        const saved = getSavedSession(roomId);
+        roomId = String(roomId).toUpperCase();
 
-        if (saved && saved.playerToken) {
-            showMenuMessage("Восстанавливаем подключение к партии...");
+        const savedSession = getSavedSession(roomId);
+
+        if (savedSession && savedSession.playerToken) {
+            showMenuMessage("Восстанавливаем игровую сессию...");
 
             socket.emit("reconnect_game", {
                 room_id: roomId,
-                player_token: saved.playerToken
+                player_token: savedSession.playerToken
             });
 
             return;
         }
 
         if (inviteRoom) {
+            showMenuMessage("Подключаемся к игре...");
+
             socket.emit("join_game", {
-                room_id: inviteRoom
+                room_id: roomId
             });
         }
     }
@@ -358,7 +377,8 @@
     document.getElementById("join-confirm").addEventListener("click", () => {
         const roomId = document
             .getElementById("room-code")
-            .value.trim();
+            .value.trim()
+            .toUpperCase();
 
         if (!roomId) {
             showMenuMessage("Введи код приглашения.");
@@ -369,6 +389,8 @@
             showMenuMessage("Нет соединения с сервером.");
             return;
         }
+
+        showMenuMessage("Подключаемся к комнате...");
 
         socket.emit("join_game", {
             room_id: roomId
@@ -426,16 +448,20 @@
     });
 
     socket.on("game_rejoined", (data) => {
-        savePlayerSession(data);
+        const savedSession = getSavedSession(data.room_id);
+
+        savePlayerSession({
+            ...data,
+            player_token: savedSession?.playerToken
+        });
+
         enterGame(data);
-        showGameMessage("Ты вернулся в свою партию!");
+        showGameMessage("Ты вернулся в свою игровую комнату.");
     });
 
     socket.on("session_replaced", (data) => {
         showGameMessage(
-            data && data.message
-                ? data.message
-                : "Это место занято другим подключением."
+            data?.message || "Эта игровая сессия открыта в другом окне."
         );
     });
 
@@ -453,11 +479,8 @@
             game.turn === "white" ? "Белые" : "Чёрные";
 
         document.getElementById("game-state-status").textContent =
-            game.status === "finished"
-                ? "Партия завершена"
-                : game.status === "waiting"
-                    ? "Ожидание соперника"
-                    : "Игра идёт";
+            game.status === "finished" ? "Партия завершена" :
+            game.status === "waiting" ? "Ожидание соперника" : "Игра идёт";
 
         document.getElementById("opponent-status").textContent =
             data.players[
@@ -502,6 +525,7 @@
             window.NARDI_CONFIG.inviteRoom;
     }
 </script>
+
 
 <script src="{{ url_for('static', filename='game.js') }}"></script>
 
