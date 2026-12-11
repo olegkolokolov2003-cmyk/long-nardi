@@ -69,7 +69,7 @@ class TestLongNardiSecurity(unittest.TestCase):
         error = self.get_event(stranger, "game_error")
 
         self.assertIsNotNone(error)
-        self.assertNotIn(stranger.sid, server.sid_to_room)
+        self.assertEqual(len(server.sid_to_room), 2)
 
     def test_wrong_token_does_not_replace_player(self):
         white, black, room_id = self.create_two_players()
@@ -95,7 +95,7 @@ class TestLongNardiSecurity(unittest.TestCase):
             old_sid
         )
 
-        self.assertNotIn(stranger.sid, server.sid_to_room)
+        self.assertEqual(len(server.sid_to_room), 2)
 
     def test_stranger_cannot_roll_dice(self):
         white, black, room_id = self.create_two_players()
@@ -168,7 +168,7 @@ class TestLongNardiSecurity(unittest.TestCase):
         error = self.get_event(stranger, "game_error")
 
         self.assertIsNotNone(error)
-        self.assertNotIn(stranger.sid, server.sid_to_room)
+        self.assertEqual(len(server.sid_to_room), 0)
 
 
 if __name__ == "__main__":
