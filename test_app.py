@@ -8,7 +8,12 @@ os.environ.setdefault(
     "test-secret-key-for-long-nardi-123456789"
 )
 
-import app as server
+import storage
+
+# Не подключаем настоящую базу при загрузке тестового сервера.
+with patch("storage.initialize_database"), \
+     patch("storage.load_rooms", return_value={}):
+    import app as server
 
 
 class TestLongNardiApp(unittest.TestCase):
