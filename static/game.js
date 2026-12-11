@@ -22,7 +22,8 @@
         white: 0xf4e7cd,
         black: 0x242729,
         selected: 0xffd36b,
-        legal: 0x55e6a5
+        legal: 0x55e6a5,
+        muted: 0x8d9996
     };
 
     let gameInstance = null;
@@ -30,16 +31,20 @@
     let selectedPoint = null;
     let currentState = null;
     let gameStarted = false;
+    let pendingAction = false;
+    let lastTurnKey = null;
 
     const container = document.getElementById("board-container");
+    const rollButton = document.getElementById("roll-dice");
+    const finishButton = document.getElementById("finish-turn");
 
     if (!container) {
         console.error("Не найден board-container.");
         return;
     }
 
-    container.style.aspectRatio = "1200 / 680";
     container.style.width = "100%";
+    container.style.aspectRatio = "1200 / 680";
 
     function pointPosition(point) {
         let x;
@@ -71,14 +76,18 @@
         return ((start - 1 - die + 24) % 24) + 1;
     }
 
+    function getGame() {
+        return currentState?.game || null;
+    }
+
     function getLegalMoves() {
         if (!currentState) return [];
 
-        return (
-            currentState.legal_moves ||
-            currentState.game?.legal_moves ||
-            []
-        );
+        const moves =
+            currentState.legal_moves ??
+            currentState.game?.legal_moves;
+
+        return Array.isArray(moves) ? moves : [];
     }
 
     function getProgress(player, point) {
@@ -110,6 +119,8 @@
         const progress = getProgress(player, move.from);
         const distance = 24 - progress;
 
+        // Список разрешённых ходов приходит с сервера.
+        // Поэтому проверка здесь определяет только тип хода.
         return move.die >= distance;
     }
 
@@ -117,7 +128,39 @@
         const element = document.getElementById("game-message");
 
         if (element) {
-            element.textContent = message;
+            element.textContent = message || "";
+        }
+    }
+
+    function updateControls() {
+        const game = getGame();
+
+        if (!game || !currentState) {
+            if (rollButton) rollButton.disabled = true;
+            if (finishButton) finishButton.disabled = true;
+            return;
+        }
+
+        const myTurn =
+            game.status === "playing" &&
+            game.turn === currentState.player;
+
+        const dice = game.dice || [];
+        const moves = getLegalMoves();
+
+        if (rollButton) {
+            rollButton.disabled =
+                !myTurn ||
+                dice.length > 0 ||
+                pendingAction;
+        }
+
+        if (finishButton) {
+            finishButton.disabled =
+                !myTurn ||
+                dice.length === 0 ||
+                moves.length > 0 ||
+                pendingAction;
         }
     }
 
@@ -145,6 +188,7 @@
             drawBoard() {
                 const graphics = this.add.graphics();
 
+                // Тень и деревянная рама.
                 graphics.fillStyle(0x000000, 0.3);
                 graphics.fillRoundedRect(
                     23, 24, WIDTH - 46, HEIGHT - 48, 18
@@ -160,22 +204,32 @@
                     23, 19, WIDTH - 46, HEIGHT - 52, 14
                 );
 
+                // Игровое поле.
                 graphics.fillStyle(COLORS.felt);
-                graphics.fillRect(48, 42, WIDTH - 96, HEIGHT - 96);
+                graphics.fillRect(
+                    48, 42, WIDTH - 96, HEIGHT - 96
+                );
 
                 graphics.lineStyle(2, 0x0b241e, 0.9);
                 graphics.strokeRect(
                     48, 42, WIDTH - 96, HEIGHT - 96
                 );
 
+                // Центральная планка.
                 graphics.fillStyle(COLORS.woodDark);
-                graphics.fillRect(552, 42, 96, HEIGHT - 96);
+                graphics.fillRect(
+                    552, 42, 96, HEIGHT - 96
+                );
 
                 graphics.fillStyle(COLORS.wood);
-                graphics.fillRect(560, 48, 80, HEIGHT - 108);
+                graphics.fillRect(
+                    560, 48, 80, HEIGHT - 108
+                );
 
                 graphics.lineStyle(2, COLORS.gold, 0.35);
-                graphics.strokeRect(560, 48, 80, HEIGHT - 108);
+                graphics.strokeRect(
+                    560, 48, 80, HEIGHT - 108
+                );
 
                 graphics.lineStyle(2, COLORS.gold, 0.25);
                 graphics.lineBetween(48, 340, 1152, 340);
@@ -185,7 +239,9 @@
                 }
 
                 graphics.lineStyle(2, COLORS.gold, 0.55);
-                graphics.strokeRect(38, 32, WIDTH - 76, HEIGHT - 72);
+                graphics.strokeRect(
+                    38, 32, WIDTH - 76, HEIGHT - 72
+                );
 
                 this.add.text(600, 328, "LONG NARDI", {
                     fontFamily: "Georgia",
@@ -241,6 +297,7 @@
             createPointZones() {
                 for (let point = 1; point <= 24; point++) {
                     const pos = pointPosition(point);
+
                     const zoneY =
                         pos.side === "top" ? 185 : 495;
 
@@ -265,14 +322,22 @@
             }
 
             createOffZones() {
-                const whiteZone = this.add.zone(600, 145, 78, 70);
+                const whiteZone = this.add.zone(
+                    600, 145, 78, 70
+                );
+
                 whiteZone.setInteractive();
+
                 whiteZone.on("pointerdown", () => {
                     this.handleBearOffClick("white");
                 });
 
-                const blackZone = this.add.zone(600, 535, 78, 70);
+                const blackZone = this.add.zone(
+                    600, 535, 78, 70
+                );
+
                 blackZone.setInteractive();
+
                 blackZone.on("pointerdown", () => {
                     this.handleBearOffClick("black");
                 });
@@ -281,7 +346,7 @@
             handlePointClick(point) {
                 if (!currentState) return;
 
-                const game = currentState.game;
+                const game = getGame();
                 const player = currentState.player;
 
                 if (!game || game.status !== "playing") return;
@@ -296,13 +361,18 @@
                     return;
                 }
 
+                if (pendingAction) return;
+
                 const legalMoves = getLegalMoves();
                 const ownCount = game.board[point - 1][player];
 
                 if (selectedPoint === null) {
                     if (ownCount > 0) {
                         this.selectPoint(point, legalMoves);
+                    } else {
+                        showMessage("Выбери свою шашку.");
                     }
+
                     return;
                 }
 
@@ -321,15 +391,11 @@
                     );
                 });
 
-                // Сначала проверяем, является ли нажатый пункт
-                // допустимым местом назначения.
                 if (matchingMove) {
                     this.sendMove(matchingMove);
                     return;
                 }
 
-                // Если это своя шашка, можно выбрать её вместо
-                // предыдущей, но только при наличии допустимого хода.
                 if (ownCount > 0) {
                     this.selectPoint(point, legalMoves);
                     return;
@@ -344,19 +410,24 @@
                 );
 
                 if (!available.length) {
-                    showMessage("С этой шашки сейчас нельзя ходить.");
+                    showMessage(
+                        "С этой шашки сейчас нельзя ходить."
+                    );
                     return;
                 }
 
                 selectedPoint = point;
                 this.renderState(currentState);
-                showMessage("Выбери подсвеченный пункт назначения.");
+
+                showMessage(
+                    "Выбери подсвеченный пункт назначения."
+                );
             }
 
             handleBearOffClick(player) {
-                if (!currentState) return;
+                if (!currentState || pendingAction) return;
 
-                const game = currentState.game;
+                const game = getGame();
 
                 if (
                     !game ||
@@ -380,7 +451,9 @@
                 });
 
                 if (!move) {
-                    showMessage("Эту шашку пока нельзя снять.");
+                    showMessage(
+                        "Эту шашку пока нельзя снять."
+                    );
                     return;
                 }
 
@@ -388,19 +461,27 @@
             }
 
             sendMove(move) {
+                if (pendingAction) return;
+
+                pendingAction = true;
+                selectedPoint = null;
+
                 socket.emit("move_checker", {
                     from: move.from,
                     die: move.die
                 });
 
-                selectedPoint = null;
                 this.renderState(currentState);
+                updateControls();
+
                 showMessage("Отправляем ход...");
             }
 
             clearDynamicObjects() {
                 for (const object of this.dynamicObjects) {
-                    object.destroy();
+                    if (object && object.active) {
+                        object.destroy();
+                    }
                 }
 
                 this.dynamicObjects = [];
@@ -414,16 +495,34 @@
             renderState(data) {
                 if (!data || !data.game) return;
 
+                const previousTurnKey = lastTurnKey;
+
                 currentState = data;
 
                 const game = data.game;
                 const player = data.player;
 
+                const newTurnKey =
+                    `${game.turn}:${(game.dice || []).join(",")}`;
+
+                if (
+                    previousTurnKey !== null &&
+                    previousTurnKey !== newTurnKey
+                ) {
+                    selectedPoint = null;
+                }
+
+                lastTurnKey = newTurnKey;
+                pendingAction = false;
+
                 this.clearDynamicObjects();
 
                 if (
                     selectedPoint !== null &&
-                    game.board[selectedPoint - 1][player] <= 0
+                    (
+                        !game.board[selectedPoint - 1] ||
+                        game.board[selectedPoint - 1][player] <= 0
+                    )
                 ) {
                     selectedPoint = null;
                 }
@@ -449,7 +548,8 @@
                     );
                 }
 
-                this.drawOffCounters(game, player);
+                this.drawOffCounters(game);
+                updateControls();
             }
 
             drawLegalHints(game, player) {
@@ -492,6 +592,8 @@
                         );
 
                         const pos = pointPosition(destination);
+                        const hintY =
+                            pos.side === "top" ? 185 : 495;
 
                         graphics.lineStyle(
                             4,
@@ -501,7 +603,7 @@
 
                         graphics.strokeCircle(
                             pos.x,
-                            pos.side === "top" ? 185 : 495,
+                            hintY,
                             25
                         );
 
@@ -512,13 +614,15 @@
 
                         graphics.fillCircle(
                             pos.x,
-                            pos.side === "top" ? 185 : 495,
+                            hintY,
                             5
                         );
                     }
                 } else {
                     for (const move of moves) {
                         const pos = pointPosition(move.from);
+                        const hintY =
+                            pos.side === "top" ? 185 : 495;
 
                         graphics.lineStyle(
                             3,
@@ -528,7 +632,7 @@
 
                         graphics.strokeCircle(
                             pos.x,
-                            pos.side === "top" ? 185 : 495,
+                            hintY,
                             25
                         );
                     }
@@ -570,7 +674,11 @@
                     );
 
                     graphics.fillStyle(fill);
-                    graphics.fillCircle(position.x, y, 22);
+                    graphics.fillCircle(
+                        position.x,
+                        y,
+                        22
+                    );
 
                     graphics.lineStyle(
                         selected ? 4 : 2,
@@ -578,10 +686,23 @@
                         1
                     );
 
-                    graphics.strokeCircle(position.x, y, 22);
+                    graphics.strokeCircle(
+                        position.x,
+                        y,
+                        22
+                    );
 
-                    graphics.lineStyle(1, 0x9a8b70, 0.5);
-                    graphics.strokeCircle(position.x, y, 16);
+                    graphics.lineStyle(
+                        1,
+                        0x9a8b70,
+                        0.5
+                    );
+
+                    graphics.strokeCircle(
+                        position.x,
+                        y,
+                        16
+                    );
 
                     if (selected && i === visible - 1) {
                         graphics.lineStyle(
@@ -631,7 +752,7 @@
                 }
             }
 
-            drawOffCounters(game, player) {
+            drawOffCounters(game) {
                 const whiteOff = game.off.white || 0;
                 const blackOff = game.off.black || 0;
 
@@ -661,10 +782,10 @@
                 this.addDynamic(blackText);
 
                 const activeY =
-                    player === "white" ? 145 : 535;
+                    game.turn === "white" ? 145 : 535;
 
                 const activeColor =
-                    player === "white"
+                    game.turn === "white"
                         ? COLORS.white
                         : COLORS.black;
 
@@ -689,7 +810,11 @@
                 );
 
                 tray.fillStyle(activeColor, 0.8);
-                tray.fillCircle(600, activeY, 15);
+                tray.fillCircle(
+                    600,
+                    activeY,
+                    15
+                );
 
                 this.addDynamic(tray);
             }
@@ -730,35 +855,93 @@
 
     socket.on("game_state", data => {
         updateBoard(data);
+
+        if (data.game?.status === "finished") {
+            selectedPoint = null;
+            pendingAction = false;
+        }
     });
 
     socket.on("game_created", () => {
         selectedPoint = null;
+        pendingAction = false;
         createGame();
     });
 
     socket.on("game_joined", () => {
         selectedPoint = null;
+        pendingAction = false;
+        createGame();
+    });
+
+    socket.on("game_rejoined", () => {
+        selectedPoint = null;
+        pendingAction = false;
         createGame();
     });
 
     socket.on("game_error", data => {
-        showMessage(data.message || "Ошибка игры.");
+        pendingAction = false;
+
+        showMessage(
+            data?.message || "Ошибка игры."
+        );
+
+        updateControls();
+
+        if (boardScene && currentState) {
+            boardScene.renderState(currentState);
+        }
     });
 
     socket.on("opponent_disconnected", () => {
         showMessage("Соперник отключился.");
     });
 
-    const rollButton = document.getElementById("roll-dice");
-
     if (rollButton) {
         rollButton.addEventListener("click", () => {
-            selectedPoint = null;
+            const game = getGame();
 
-            if (boardScene && currentState) {
-                boardScene.renderState(currentState);
+            if (
+                !game ||
+                game.status !== "playing" ||
+                game.turn !== currentState?.player ||
+                (game.dice || []).length > 0 ||
+                pendingAction
+            ) {
+                return;
             }
+
+            selectedPoint = null;
+            pendingAction = true;
+
+            socket.emit("roll_dice");
+            updateControls();
+            showMessage("Бросаем кости...");
+        });
+    }
+
+    if (finishButton) {
+        finishButton.addEventListener("click", () => {
+            const game = getGame();
+
+            if (
+                !game ||
+                game.status !== "playing" ||
+                game.turn !== currentState?.player ||
+                !(game.dice || []).length ||
+                getLegalMoves().length > 0 ||
+                pendingAction
+            ) {
+                return;
+            }
+
+            selectedPoint = null;
+            pendingAction = true;
+
+            socket.emit("finish_turn");
+            updateControls();
+            showMessage("Передаём ход сопернику...");
         });
     }
 
@@ -769,4 +952,6 @@
             selectedPoint = null;
         });
     }
+
+    updateControls();
 })();
