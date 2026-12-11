@@ -110,9 +110,6 @@ def get_destination(player, start_point, dice_value):
 
 
 def get_progress(player, point):
-    """
-    Расстояние от головы игрока по направлению движения.
-    """
     return (HEADS[player] - point) % POINTS_COUNT
 
 
@@ -146,8 +143,8 @@ def can_bear_off(game, player, start_point, dice_value):
     if dice_value == distance:
         return True
 
-    # При перебросе нельзя снимать шашку,
-    # если есть шашка дальше от выхода.
+    # Большей костью можно снять шашку только
+    # с самого дальнего от выхода занятого пункта.
     for point in range(1, POINTS_COUNT + 1):
         count = game["board"][point - 1][player]
 
@@ -164,19 +161,87 @@ def can_bear_off(game, player, start_point, dice_value):
 
 def get_head_limit(game, player):
     """
-    На первом обычном ходу игрока при дубле 3-3,
-    4-4 или 6-6 допускается снять с головы две шашки.
-    В остальных случаях — одну.
+    Одна шашка с головы за ход.
+
+    Исключение:
+    первый ход второго игрока при дубле 3-3, 4-4 или 6-6.
     """
+
     if game["turn_number"][player] != 0:
+        return 1
+
+    opening = game.get("opening") or {}
+    first_player = opening.get("first_player")
+
+    if not first_player or player == first_player:
         return 1
 
     dice = game["dice"]
 
-    if len(dice) == 4 and dice[0] in (3, 4, 6):
-        return 2
+    if len(dice) == 4 and len(set(dice)) == 1:
+        if dice[0] in (3, 4, 6):
+            return 2
 
     return 1
+
+
+def would_lock_all_opponent_checkers(board, player, off):
+    opponent = get_opponent(player)
+
+    opponent_on_board = sum(
+        point[opponent] for point in board
+    )
+
+    if opponent_on_board != CHECKERS_PER_PLAYER:
+        return False
+
+    if off.get(opponent, 0) != 0:
+        return False
+
+    # Проверяем все возможные блоки из шести пунктов.
+    for first in range(1, POINTS_COUNT + 1):
+
+        block = [
+            ((first - offset - 1) % POINTS_COUNT) + 1
+            for offset in range(6)
+        ]
+
+        if not all(
+            board[point - 1][player] > 0
+            for point in block
+        ):
+            continue
+
+        # Положение блока относительно направления
+        # движения соперника.
+        progress_values = [
+            get_progress(opponent, point)
+            for point in block
+        ]
+
+        low = min(progress_values)
+        high = max(progress_values)
+
+        # Блок должен занимать шесть последовательных
+        # пунктов в системе движения соперника.
+        if high - low != 5:
+            continue
+
+        opponent_progress = [
+            get_progress(opponent, point)
+            for point in range(1, POINTS_COUNT + 1)
+            for _ in range(board[point - 1][opponent])
+        ]
+
+        # Если все 15 шашек ещё не дошли до блока,
+        # он полностью запирает соперника.
+        if opponent_progress and all(
+            value < low
+            for value in opponent_progress
+        ):
+            return True
+
+    return False
 
 
 def can_move(game, player, start_point, dice_value):
@@ -189,6 +254,9 @@ def can_move(game, player, start_point, dice_value):
     if player not in PLAYERS:
         return False
 
+    if not isinstance(start_point, int):
+        return False
+
     if not 1 <= start_point <= POINTS_COUNT:
         return False
 
@@ -198,32 +266,68 @@ def can_move(game, player, start_point, dice_value):
     if game["board"][start_point - 1][player] <= 0:
         return False
 
+    # Ограничение движения с головы.
     if start_point == HEADS[player]:
         if game["head_moves"] >= get_head_limit(game, player):
             return False
 
-    if all_in_home(game, player):
-        if can_bear_off(game, player, start_point, dice_value):
+    in_home = all_in_home(game, player)
+
+    if in_home:
+
+        if can_bear_off(
+            game,
+            player,
+            start_point,
+            dice_value
+        ):
             return True
+
+        distance = (
+            POINTS_COUNT
+            - get_progress(player, start_point)
+        )
+
+        # Нельзя перескочить выход и вернуться на доску.
+        if dice_value >= distance:
+            return False
 
     destination = get_destination(
         player,
         start_point,
-        dice_value,
+        dice_value
     )
 
     opponent = get_opponent(player)
 
     # В длинных нардах нельзя выбивать шашки.
-    # Пункт с шашками соперника закрыт.
     if game["board"][destination - 1][opponent] > 0:
+        return False
+
+    # Проверяем промежуточную позицию после перемещения.
+    # Даже временно запирать все 15 шашек нельзя.
+    board = deepcopy(game["board"])
+
+    board[start_point - 1][player] -= 1
+    board[destination - 1][player] += 1
+
+    if would_lock_all_opponent_checkers(
+        board,
+        player,
+        game.get("off", {})
+    ):
         return False
 
     return True
 
 
 def move_checker(game, player, start_point, dice_value):
-    if not can_move(game, player, start_point, dice_value):
+    if not can_move(
+        game,
+        player,
+        start_point,
+        dice_value
+    ):
         raise ValueError("Недопустимый ход")
 
     result = deepcopy(game)
@@ -235,7 +339,12 @@ def move_checker(game, player, start_point, dice_value):
 
     if (
         all_in_home(game, player)
-        and can_bear_off(game, player, start_point, dice_value)
+        and can_bear_off(
+            game,
+            player,
+            start_point,
+            dice_value
+        )
     ):
         result["off"][player] += 1
 
@@ -243,7 +352,7 @@ def move_checker(game, player, start_point, dice_value):
         destination = get_destination(
             player,
             start_point,
-            dice_value,
+            dice_value
         )
 
         result["board"][destination - 1][player] += 1
@@ -259,13 +368,11 @@ def move_checker(game, player, start_point, dice_value):
 
 
 def get_legal_moves(game, player):
-    """
-    Возвращает все допустимые одиночные ходы.
-    """
     moves = []
 
     for point in range(1, POINTS_COUNT + 1):
         for die in sorted(set(game["dice"])):
+
             if can_move(game, player, point, die):
                 moves.append({
                     "from": point,
@@ -277,13 +384,19 @@ def get_legal_moves(game, player):
 
 def get_legal_turns(game, player):
     """
-    Генерирует последовательности ходов с учётом:
-    - максимально возможного количества использованных костей;
-    - четырёх ходов при дубле;
-    - обязательного использования большей кости,
-      если из двух костей можно использовать только одну.
+    Генерирует все допустимые последовательности ходов.
+
+    Учитывает:
+    - максимально возможное количество использованных костей;
+    - четыре хода при дубле;
+    - обязательное использование большей кости,
+      если из двух можно использовать только одну.
     """
-    if game["status"] != "playing" or game["turn"] != player:
+
+    if (
+        game["status"] != "playing"
+        or game["turn"] != player
+    ):
         return []
 
     sequences = []
@@ -300,19 +413,19 @@ def get_legal_turns(game, player):
                 state,
                 player,
                 move["from"],
-                move["die"],
+                move["die"]
             )
 
             search(
                 next_state,
-                sequence + [move],
+                sequence + [move]
             )
 
     search(deepcopy(game), [])
 
     max_length = max(
         (len(sequence) for sequence in sequences),
-        default=0,
+        default=0
     )
 
     sequences = [
@@ -321,9 +434,10 @@ def get_legal_turns(game, player):
         if len(sequence) == max_length
     ]
 
-    # Если можно использовать только одну из двух разных костей,
-    # необходимо использовать большую.
+    # Если можно использовать только одну из двух
+    # разных костей, используется большая.
     if max_length == 1 and len(game["dice"]) == 2:
+
         higher_die = max(game["dice"])
 
         if any(
@@ -358,20 +472,27 @@ def begin_turn(game, player=None):
     return result
 
 
-
 def change_turn(game):
     if game["status"] != "playing":
         raise ValueError("Партия не активна")
 
     current_player = game["turn"]
 
-    legal_turns = get_legal_turns(game, current_player)
+    if current_player not in PLAYERS:
+        raise ValueError("Не определён игрок")
 
-    # Если остались доступные ходы, завершать ход нельзя.
+    legal_turns = get_legal_turns(
+        game,
+        current_player
+    )
+
     if any(len(sequence) > 0 for sequence in legal_turns):
-        raise ValueError("Сначала выполни все доступные ходы")
+        raise ValueError(
+            "Сначала выполни все доступные ходы"
+        )
 
     result = deepcopy(game)
+
     next_player = get_opponent(current_player)
 
     result["turn_number"][current_player] += 1
@@ -381,4 +502,3 @@ def change_turn(game):
     result["head_moves"] = 0
 
     return result
-
