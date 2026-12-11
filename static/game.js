@@ -191,16 +191,22 @@
         const myTurn =
             game.status === "playing" &&
             game.turn === currentState.player;
+        const bothConnected =
+    Boolean(
+        currentState.players?.white &&
+        currentState.players?.black
+    );
 
         const dice = game.dice || [];
         const moves = getLegalMoves();
 
         if (rollButton) {
-            rollButton.disabled =
-                !myTurn ||
-                dice.length > 0 ||
-                pendingAction;
-        }
+    rollButton.disabled =
+        !myTurn ||
+        !bothConnected ||
+        dice.length > 0 ||
+        pendingAction;
+}
 
         if (finishButton) {
             finishButton.disabled =
