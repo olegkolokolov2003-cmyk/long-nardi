@@ -509,19 +509,114 @@ main {
     transform: rotateX(5deg);
 }
 
-.dice-display .die::before {
+
+.dice-display .die::before,
+.dice-display .die::after {
     content: "";
+    position: absolute;
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: #39291b;
-    box-shadow:
-        -12px -12px 0 #39291b,
-        12px -12px 0 #39291b,
-        -12px 12px 0 #39291b,
-        12px 12px 0 #39291b;
-    opacity: 0;
+    box-shadow: none;
 }
+
+.dice-display .die::before {
+    top: 9px;
+    left: 9px;
+}
+
+.dice-display .die::after {
+    bottom: 9px;
+    right: 9px;
+}
+
+/* Одна точка */
+.dice-display .die-1::before {
+    top: 20px;
+    left: 20px;
+}
+
+.dice-display .die-1::after {
+    display: none;
+}
+
+/* Две точки */
+.dice-display .die-2::before {
+    top: 9px;
+    left: 9px;
+}
+
+.dice-display .die-2::after {
+    bottom: 9px;
+    right: 9px;
+}
+
+/* Три точки */
+.dice-display .die-3::before {
+    top: 20px;
+    left: 20px;
+}
+
+.dice-display .die-3::after {
+    bottom: 9px;
+    right: 9px;
+    box-shadow: -20px -20px 0 #39291b;
+}
+
+/* Четыре точки */
+.dice-display .die-4::before {
+    top: 9px;
+    left: 9px;
+    box-shadow: 20px 0 0 #39291b;
+}
+
+.dice-display .die-4::after {
+    bottom: 9px;
+    right: 9px;
+    box-shadow: -20px 0 0 #39291b;
+}
+
+/* Пять точек */
+.dice-display .die-5::before {
+    top: 20px;
+    left: 20px;
+}
+
+.dice-display .die-5::after {
+    bottom: 9px;
+    right: 9px;
+    box-shadow:
+        -20px 0 0 #39291b,
+        0 -20px 0 #39291b,
+        -20px -20px 0 #39291b;
+}
+
+/* Шесть точек */
+.dice-display .die-6::before {
+    top: 9px;
+    left: 9px;
+    box-shadow:
+        20px 0 0 #39291b,
+        0 20px 0 #39291b,
+        20px 20px 0 #39291b;
+}
+
+.dice-display .die-6::after {
+    bottom: 9px;
+    right: 9px;
+    box-shadow:
+        -20px 0 0 #39291b,
+        0 -20px 0 #39291b,
+        -20px -20px 0 #39291b;
+}
+
+/* Пустые кости до первого броска */
+.dice-display .die-empty::before,
+.dice-display .die-empty::after {
+    display: none;
+}
+
 
 .game-controls .primary-button,
 .game-controls .secondary-button {
