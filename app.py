@@ -310,10 +310,12 @@ def on_join_game(data):
             room["game"] = game
 
         emit(
+                    emit(
             "game_joined",
             {
                 "room_id": room_id,
-                "player": BLACK
+                "player": BLACK,
+                "player_token": player_token
             }
         )
 
