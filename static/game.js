@@ -6,17 +6,14 @@ function startGame() {
         <div class="game-header">
             <div>
                 <div class="game-title">LONG NARDI</div>
-                <small>КЛАССИЧЕСКАЯ ИГРА</small>
+                <small>CLASSIC BACKGAMMON</small>
             </div>
             <div class="player-info">
-                <div>ВАШ ХОД</div>
-                <strong>Белые</strong>
+                ВАШ ХОД<br><strong>Белые</strong>
             </div>
         </div>
 
-        <div class="player-info">
-            Чёрный игрок
-        </div>
+        <div class="player-info">Чёрные — соперник</div>
 
         <div class="board">
             <div class="board-inner" id="top-points"></div>
@@ -40,33 +37,62 @@ function startGame() {
         </button>
     `;
 
-    document.body.innerHTML = "";
-    document.body.appendChild(board);
+    document.body.replaceChildren(board);
 
-    const topPoints = document.getElementById("top-points");
-    const bottomPoints = document.getElementById("bottom-points");
+    const top = document.getElementById("top-points");
+    const bottom = document.getElementById("bottom-points");
 
     for (let i = 0; i < 12; i++) {
-        const top = document.createElement("div");
-        top.className = "point";
-        top.dataset.point = i + 1;
+        const upper = document.createElement("div");
+        upper.className = "point";
+        upper.dataset.point = i + 1;
 
-        const bottom = document.createElement("div");
-        bottom.className = "point bottom";
-        bottom.dataset.point = 24 - i;
+        const lower = document.createElement("div");
+        lower.className = "point bottom";
+        lower.dataset.point = 24 - i;
 
-        topPoints.appendChild(top);
-        bottomPoints.appendChild(bottom);
+        top.appendChild(upper);
+        bottom.appendChild(lower);
     }
 
-    document.getElementById("roll-button").addEventListener("click", () => {
-        const first = Math.floor(Math.random() * 6) + 1;
-        const second = Math.floor(Math.random() * 6) + 1;
+    // Начальная расстановка: 15 шашек каждого игрока.
+    // Пока это визуальная расстановка, не игровая логика.
+    function addStack(point, color) {
+        for (let i = 0; i < 15; i++) {
+            const checker = document.createElement("div");
+            checker.className = `checker ${color}`;
+            checker.style.position = "absolute";
+            checker.style.top = `${8 + i * 7}px`;
+            checker.style.left = "50%";
+            checker.style.transform = "translateX(-50%)";
+            point.appendChild(checker);
+        }
 
-        document.getElementById("die1").textContent = first;
-        document.getElementById("die2").textContent = second;
+        const count = document.createElement("span");
+        count.textContent = "15";
+        count.style.cssText = `
+            position:absolute;
+            z-index:5;
+            top:110px;
+            left:50%;
+            transform:translateX(-50%);
+            color:#e7bd78;
+            font-weight:bold;
+        `;
+        point.appendChild(count);
+    }
+
+    addStack(top.children[0], "white");
+    addStack(bottom.children[0], "black");
+
+    document.getElementById("roll-button").addEventListener("click", () => {
+        const a = Math.floor(Math.random() * 6) + 1;
+        const b = Math.floor(Math.random() * 6) + 1;
+
+        document.getElementById("die1").textContent = a;
+        document.getElementById("die2").textContent = b;
 
         document.getElementById("game-status").textContent =
-            `Выпало: ${first} и ${second}`;
+            `Выпало: ${a} и ${b}`;
     });
 }
