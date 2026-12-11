@@ -479,11 +479,50 @@ main {
     gap: 15px;
 }
 
+
 .dice-display {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
+    perspective: 400px;
 }
+
+.dice-display .die {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    color: #302316;
+    border: 1px solid #d5bd91;
+    border-radius: 11px;
+    background:
+        radial-gradient(circle at 30% 23%, #ffffff 0%, transparent 42%),
+        linear-gradient(145deg, #fff8e9 0%, #ead8b5 58%, #c8a978 100%);
+    box-shadow:
+        inset 0 2px 3px rgba(255,255,255,.9),
+        inset 0 -3px 5px rgba(105,75,38,.16),
+        0 5px 0 #8e7048,
+        0 8px 13px rgba(0,0,0,.32);
+    font-size: 0;
+    font-weight: 900;
+    position: relative;
+    transform: rotateX(5deg);
+}
+
+.dice-display .die::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #39291b;
+    box-shadow:
+        -12px -12px 0 #39291b,
+        12px -12px 0 #39291b,
+        -12px 12px 0 #39291b,
+        12px 12px 0 #39291b;
+    opacity: 0;
+}
+
 
 .dice-display span {
     width: 38px;
