@@ -359,6 +359,7 @@ def on_join_game(data=None):
             return
 
         room["game"] = game
+        storage.save_room(room_id, room)
 
         emit(
             "game_joined",
