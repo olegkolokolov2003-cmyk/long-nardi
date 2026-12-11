@@ -1,8 +1,14 @@
 
 function startGame() {
     if (typeof Phaser === "undefined") {
-        alert("Не загрузился Phaser. Проверь подключение движка в index.html.");
+        alert("Phaser не загрузился. Обнови страницу.");
         return;
+    }
+
+    // Не допускаем повторного запуска игры.
+    if (window.nardiGame) {
+        window.nardiGame.destroy(true);
+        window.nardiGame = null;
     }
 
     const oldStyle = document.getElementById("nardi-phaser-style");
@@ -10,31 +16,41 @@ function startGame() {
 
     const style = document.createElement("style");
     style.id = "nardi-phaser-style";
+
     style.textContent = `
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            width: 100%;
+            min-height: 100%;
+            background: #100b08;
+        }
 
         body {
-            margin: 0;
-            background: #100b08;
             color: #f1dfbd;
             font-family: Georgia, serif;
         }
 
-     .nardi-app {
-    width: 100%;
-    height: 100dvh;
-    min-height: 600px;
-    padding: 10px 18px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background:
-        radial-gradient(ellipse at 50% 35%, #392318, #120c08 75%);
-}
+        .nardi-app {
+            width: 100%;
+            height: 100dvh;
+            min-height: 560px;
+            padding: 8px 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse at 50% 35%, #392318, #120c08 75%);
+        }
 
         .nardi-header {
-            max-width: 1250px;
-            margin: 0 auto 15px;
+            width: 100%;
+            max-width: 1500px;
+            min-height: 48px;
+            margin: 0 auto 6px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -42,7 +58,7 @@ function startGame() {
         }
 
         .nardi-brand {
-            font-size: clamp(21px, 3vw, 36px);
+            font-size: clamp(20px, 2.5vw, 30px);
             font-weight: bold;
             letter-spacing: 4px;
             color: #e8c184;
@@ -50,134 +66,169 @@ function startGame() {
         }
 
         .nardi-sub {
-            font-size: 10px;
-            letter-spacing: 4px;
+            font-size: 9px;
+            letter-spacing: 3px;
             color: #a88a61;
-            margin-top: 4px;
+            margin-top: 3px;
         }
 
         .nardi-turn {
-            padding: 10px 20px;
+            padding: 7px 17px;
             border: 1px solid #876039;
-            border-radius: 8px;
+            border-radius: 7px;
             background: linear-gradient(145deg,#302016,#130e0a);
             text-align: center;
-            font-size: 12px;
+            font-size: 10px;
         }
 
         .nardi-turn strong {
             display: block;
-            margin-top: 4px;
-            font-size: 17px;
+            margin-top: 2px;
+            font-size: 15px;
             color: #f4d7a5;
         }
 
         .nardi-opponent {
-            max-width: 1250px;
-            margin: 0 auto 9px;
-            padding: 9px 14px;
+            width: 100%;
+            max-width: 1500px;
+            margin: 0 auto 6px;
+            padding: 6px 12px;
             border: 1px solid #67472e;
-            border-radius: 6px;
+            border-radius: 5px;
             background: #1b120d;
             color: #c6a77d;
-            font-size: 12px;
+            font-size: 10px;
             letter-spacing: 2px;
         }
 
         .nardi-layout {
-    width: 100%;
-    max-width: none;
-    flex: 1;
-    min-height: 0;
-    margin: 0 auto;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
 
-#nardi-stage {
-    width: min(100%, calc((100dvh - 190px) * 1672 / 941));
-    max-height: calc(100dvh - 190px);
-    aspect-ratio: 1672 / 941;
-    overflow: hidden;
-    border: 5px solid #704329;
-    border-radius: 12px;
-    background: #142c23;
-    box-shadow:
-        0 25px 65px #000c,
-        0 0 0 2px #c28b51,
-        inset 0 0 20px #000;
-}
-
-#nardi-stage canvas {
-    display: block;
-    width: 100% !important;
-    height: 100% !important;
-}
+        #nardi-stage {
+            width: min(100%, calc((100dvh - 165px) * 1.777));
+            aspect-ratio: 1672 / 941;
+            overflow: hidden;
+            border: 4px solid #704329;
+            border-radius: 10px;
+            background: #142c23;
+            box-shadow:
+                0 18px 45px #000c,
+                0 0 0 2px #c28b51,
+                inset 0 0 20px #000;
+        }
 
         #nardi-stage canvas {
             display: block;
             width: 100% !important;
             height: 100% !important;
-            object-fit: contain;
         }
 
         .nardi-controls {
-            max-width: 1250px;
-            margin: 17px auto 0;
-            padding: 15px;
+            width: 100%;
+            max-width: 1100px;
+            min-height: 65px;
+            margin: 7px auto 0;
+            padding: 6px 12px;
             display: flex;
             justify-content: center;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
+            gap: 15px;
+            flex-shrink: 0;
             border: 1px solid #67472e;
-            border-radius: 9px;
+            border-radius: 8px;
             background: linear-gradient(145deg,#26180f,#120d09);
         }
 
         .nardi-dice {
             display: flex;
-            gap: 10px;
+            align-items: center;
+            gap: 7px;
         }
 
         .nardi-die {
-            width: 53px;
-            height: 53px;
+            width: 43px;
+            height: 43px;
+            padding: 5px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 2px;
+            border-radius: 8px;
+            background: linear-gradient(145deg,#fffef7,#d1bd98);
+            border: 2px solid #fff4dc;
+            box-shadow: 0 3px 8px #0009, inset 0 0 5px #8e7654;
+            transform: rotate(-5deg);
         }
 
-        .nardi-die canvas {
+        .nardi-die:nth-child(2) {
+            transform: rotate(5deg);
+        }
+
+        .nardi-die span {
+            display: block;
             width: 100%;
             height: 100%;
+            border-radius: 50%;
+            background: #382719;
+            opacity: 0;
+            box-shadow: inset 0 1px 2px #0008;
+        }
+
+        .nardi-die span.visible {
+            opacity: 1;
+        }
+
+        .nardi-die.rolling {
+            animation: diceRoll .55s ease;
+        }
+
+        @keyframes diceRoll {
+            0% { transform: rotate(0deg) scale(.8); }
+            35% { transform: rotate(180deg) scale(1.15); }
+            70% { transform: rotate(300deg) scale(.9); }
+            100% { transform: rotate(355deg) scale(1); }
         }
 
         .nardi-message {
-            min-width: 145px;
+            min-width: 130px;
         }
 
         .nardi-message strong {
             display: block;
             color: #f1d29b;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .nardi-message small {
             display: block;
-            margin-top: 5px;
+            margin-top: 3px;
             color: #a18a6c;
-            font-size: 11px;
+            font-size: 10px;
         }
 
         .nardi-roll, .nardi-menu {
-            padding: 14px 22px;
-            border-radius: 7px;
+            padding: 10px 17px;
+            border-radius: 6px;
             border: 1px solid #e0b36b;
             background: linear-gradient(145deg,#e2bb78,#8e592b);
             color: #29170b;
             font-weight: bold;
+            font-size: 11px;
             letter-spacing: 1px;
             cursor: pointer;
-            box-shadow: 0 5px 15px #0008;
+            box-shadow: 0 3px 10px #0008;
+            white-space: nowrap;
+        }
+
+        .nardi-roll:disabled {
+            opacity: .55;
+            cursor: default;
         }
 
         .nardi-menu {
@@ -186,32 +237,86 @@ function startGame() {
             color: #d8bd94;
         }
 
-        @media(max-width:600px) {
+        @media(max-width: 700px) {
             .nardi-app {
-    height: auto;
-    min-height: 100dvh;
-    overflow: auto;
-    padding: 9px 5px;
-}
+                height: auto;
+                min-height: 100dvh;
+                padding: 7px 5px;
+                overflow: auto;
+            }
 
-.nardi-layout {
-    flex: none;
-}
+            .nardi-header {
+                min-height: 42px;
+            }
 
-#nardi-stage {
-    width: 100%;
-    max-height: none;
-}
-            .nardi-brand { letter-spacing: 2px; }
-            .nardi-sub { letter-spacing: 2px; font-size: 8px; }
-            .nardi-turn { padding: 8px 10px; }
-            .nardi-opponent { margin-bottom: 6px; }
-            #nardi-stage { border-width: 3px; border-radius: 6px; }
-            .nardi-controls { gap: 11px; padding: 10px 5px; }
-            .nardi-die { width: 42px; height: 42px; }
-            .nardi-roll { padding: 12px 14px; font-size: 11px; }
-            .nardi-menu { padding: 12px; font-size: 11px; }
-            .nardi-message { min-width: 105px; }
+            .nardi-brand {
+                font-size: 20px;
+                letter-spacing: 2px;
+            }
+
+            .nardi-sub {
+                font-size: 8px;
+                letter-spacing: 2px;
+            }
+
+            .nardi-turn {
+                padding: 6px 10px;
+            }
+
+            .nardi-opponent {
+                margin-bottom: 5px;
+            }
+
+            .nardi-layout {
+                flex: none;
+            }
+
+            #nardi-stage {
+                width: 100%;
+                border-width: 3px;
+                border-radius: 6px;
+            }
+
+            .nardi-controls {
+                min-height: 58px;
+                margin-top: 8px;
+                padding: 7px 5px;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .nardi-die {
+                width: 36px;
+                height: 36px;
+                padding: 4px;
+            }
+
+            .nardi-message {
+                min-width: 95px;
+            }
+
+            .nardi-message strong {
+                font-size: 11px;
+            }
+
+            .nardi-message small {
+                font-size: 9px;
+            }
+
+            .nardi-roll, .nardi-menu {
+                padding: 10px 11px;
+                font-size: 10px;
+            }
+        }
+
+        @media(max-width: 380px) {
+            .nardi-controls {
+                gap: 6px;
+            }
+
+            .nardi-menu {
+                padding: 9px 8px;
+            }
         }
     `;
 
@@ -226,13 +331,16 @@ function startGame() {
                 <div class="nardi-brand">LONG NARDI</div>
                 <div class="nardi-sub">CLASSIC BACKGAMMON</div>
             </div>
+
             <div class="nardi-turn">
                 ВАШ ХОД
                 <strong>Белые</strong>
             </div>
         </header>
 
-        <div class="nardi-opponent">● СОПЕРНИК · ЧЁРНЫЕ</div>
+        <div class="nardi-opponent">
+            ● СОПЕРНИК · ЧЁРНЫЕ
+        </div>
 
         <div class="nardi-layout">
             <div id="nardi-stage"></div>
@@ -249,17 +357,99 @@ function startGame() {
                 <small id="nardi-hint">Ожидание вашего хода</small>
             </div>
 
-            <button class="nardi-roll" id="nardi-roll">БРОСИТЬ КУБИКИ</button>
-            <button class="nardi-menu" id="nardi-menu">ВЕРНУТЬСЯ В МЕНЮ</button>
+            <button class="nardi-roll" id="nardi-roll">
+                БРОСИТЬ КУБИКИ
+            </button>
+
+            <button class="nardi-menu" id="nardi-menu">
+                В МЕНЮ
+            </button>
         </section>
     `;
 
     document.body.replaceChildren(app);
 
-    document.getElementById("nardi-menu").onclick = () => location.reload();
-
     const BASE_W = 1200;
     const BASE_H = 675;
+
+    let checkerObjects = [];
+    let diceRolled = false;
+
+    document.getElementById("nardi-menu").onclick = () => {
+        location.reload();
+    };
+
+    // Создаём HTML-кубик с девятью позициями для точек.
+    function createDieElement(element, value) {
+        const patterns = {
+            1: [4],
+            2: [0, 8],
+            3: [0, 4, 8],
+            4: [0, 2, 6, 8],
+            5: [0, 2, 4, 6, 8],
+            6: [0, 2, 3, 5, 6, 8]
+        };
+
+        element.innerHTML = "";
+
+        for (let i = 0; i < 9; i++) {
+            const dot = document.createElement("span");
+
+            if (patterns[value].includes(i)) {
+                dot.classList.add("visible");
+            }
+
+            element.appendChild(dot);
+        }
+    }
+
+    // Первоначально показываем пустые кубики.
+    createDieElement(document.getElementById("die-one"), 1);
+    createDieElement(document.getElementById("die-two"), 1);
+
+    document.getElementById("die-one").style.opacity = ".35";
+    document.getElementById("die-two").style.opacity = ".35";
+
+    function rollDice() {
+        if (diceRolled) return;
+
+        const first = Phaser.Math.Between(1, 6);
+        const second = Phaser.Math.Between(1, 6);
+
+        const dieOne = document.getElementById("die-one");
+        const dieTwo = document.getElementById("die-two");
+
+        const button = document.getElementById("nardi-roll");
+
+        button.disabled = true;
+
+        [dieOne, dieTwo].forEach(die => {
+            die.classList.remove("rolling");
+            void die.offsetWidth;
+            die.classList.add("rolling");
+            die.style.opacity = "1";
+        });
+
+        createDieElement(dieOne, first);
+        createDieElement(dieTwo, second);
+
+        document.getElementById("nardi-status").textContent =
+            `Выпало ${first} и ${second}`;
+
+        document.getElementById("nardi-hint").textContent =
+            first === second
+                ? "Дубль — четыре одинаковых значения"
+                : "Ваш бросок завершён";
+
+        diceRolled = true;
+
+        setTimeout(() => {
+            button.disabled = false;
+            button.textContent = "БРОСИТЬ СНОВА";
+        }, 550);
+    }
+
+    document.getElementById("nardi-roll").onclick = rollDice;
 
     const config = {
         type: Phaser.CANVAS,
@@ -267,60 +457,64 @@ function startGame() {
         width: BASE_W,
         height: BASE_H,
         backgroundColor: "#10291f",
+
         scale: {
             mode: Phaser.Scale.FIT,
             autoCenter: Phaser.Scale.CENTER_BOTH
         },
+
         render: {
             antialias: true,
             pixelArt: false,
             roundPixels: false
         },
+
         scene: {
             preload,
             create
         }
     };
 
-    let game = new Phaser.Game(config);
-    let sceneRef;
-    let checkerObjects = [];
-    let diceObjects = [];
-
     function preload() {
+        this.load.on("loaderror", file => {
+            console.error("Ошибка загрузки:", file.src);
+
+            document.getElementById("nardi-status").textContent =
+                "Не удалось загрузить доску";
+
+            document.getElementById("nardi-hint").textContent =
+                "Проверь файл board.webp";
+        });
+
         this.load.image("board", "/static/board.webp");
     }
 
     function create() {
-        sceneRef = this;
+        const scene = this;
 
-        const board = this.add.image(BASE_W / 2, BASE_H / 2, "board");
+        const board = scene.add.image(
+            BASE_W / 2,
+            BASE_H / 2,
+            "board"
+        );
+
         board.setDisplaySize(BASE_W, BASE_H);
         board.setDepth(0);
 
-        drawNumbers(this);
-        createCheckerTextures(this);
-        createDiceTextures(this);
+        drawNumbers(scene);
+        createCheckerTextures(scene);
 
-        // Стартовые головы длинных нард.
-        // 15 белых на пункте 12, 15 чёрных на пункте 24.
-        createCheckerStack(this, 12, "white", 15);
-        createCheckerStack(this, 24, "black", 15);
+        createCheckerStack(scene, 12, "white", 15);
+        createCheckerStack(scene, 24, "black", 15);
 
-        // Декоративная центральная планка и мягкая тень.
-        const bar = this.add.rectangle(
+        const bar = scene.add.rectangle(
             600, 337, 5, 590, 0x000000, 0.16
         );
+
         bar.setDepth(1);
 
-        this.scale.on("resize", () => {
-            this.children.each(child => {
-                if (child.setPosition && child.getData("boardObject")) {
-                    const nx = child.getData("nx");
-                    const ny = child.getData("ny");
-                    child.setPosition(nx * BASE_W, ny * BASE_H);
-                }
-            });
+        scene.scale.on("resize", () => {
+            scene.scale.refresh();
         });
     }
 
@@ -331,37 +525,33 @@ function startGame() {
         ];
 
         const topLabels = [
-            "13","14","15","16","17","18",
-            "19","20","21","22","23","24"
+            "13", "14", "15", "16", "17", "18",
+            "19", "20", "21", "22", "23", "24"
         ];
 
         const bottomLabels = [
-            "12","11","10","9","8","7",
-            "6","5","4","3","2","1"
+            "12", "11", "10", "9", "8", "7",
+            "6", "5", "4", "3", "2", "1"
         ];
 
         xs.forEach((x, i) => {
-            const top = scene.add.text(x, 22, topLabels[i], {
+            scene.add.text(x, 22, topLabels[i], {
                 fontFamily: "Georgia",
                 fontSize: "17px",
                 color: "#f0cf91",
                 fontStyle: "bold",
                 stroke: "#30180d",
                 strokeThickness: 3
-            }).setOrigin(0.5);
+            }).setOrigin(0.5).setDepth(2);
 
-            top.setDepth(2);
-
-            const bottom = scene.add.text(x, 652, bottomLabels[i], {
+            scene.add.text(x, 652, bottomLabels[i], {
                 fontFamily: "Georgia",
                 fontSize: "17px",
                 color: "#f0cf91",
                 fontStyle: "bold",
                 stroke: "#30180d",
                 strokeThickness: 3
-            }).setOrigin(0.5);
-
-            bottom.setDepth(2);
+            }).setOrigin(0.5).setDepth(2);
         });
     }
 
@@ -372,23 +562,27 @@ function startGame() {
 
     function makeCheckerTexture(scene, key, dark) {
         const size = 160;
-        const texture = scene.textures.createCanvas(key, size, size);
+
+        const texture = scene.textures.createCanvas(
+            key, size, size
+        );
+
         const c = texture.getContext();
 
         c.clearRect(0, 0, size, size);
 
-        // Контактная тень.
         c.save();
         c.shadowColor = "rgba(0,0,0,0.75)";
         c.shadowBlur = 15;
         c.shadowOffsetY = 9;
+
         c.beginPath();
         c.ellipse(80, 79, 62, 62, 0, 0, Math.PI * 2);
         c.fillStyle = dark ? "#151311" : "#bca47f";
         c.fill();
+
         c.restore();
 
-        // Боковая кромка шашки.
         const side = c.createLinearGradient(20, 35, 140, 130);
 
         if (dark) {
@@ -406,7 +600,6 @@ function startGame() {
         c.fillStyle = side;
         c.fill();
 
-        // Верхняя поверхность.
         const face = c.createRadialGradient(
             55, 43, 4, 80, 78, 65
         );
@@ -428,7 +621,6 @@ function startGame() {
         c.fillStyle = face;
         c.fill();
 
-        // Декоративный ободок.
         c.beginPath();
         c.ellipse(80, 72, 48, 48, 0, 0, Math.PI * 2);
         c.lineWidth = 3;
@@ -441,9 +633,14 @@ function startGame() {
         c.strokeStyle = dark ? "#00000088" : "#b69a7088";
         c.stroke();
 
-        // Световой блик.
-        const shine = c.createRadialGradient(54, 42, 2, 54, 42, 38);
-        shine.addColorStop(0, dark ? "#ffffff55" : "#ffffffcc");
+        const shine = c.createRadialGradient(
+            54, 42, 2, 54, 42, 38
+        );
+
+        shine.addColorStop(
+            0, dark ? "#ffffff55" : "#ffffffcc"
+        );
+
         shine.addColorStop(1, "#ffffff00");
 
         c.fillStyle = shine;
@@ -454,92 +651,9 @@ function startGame() {
         texture.refresh();
     }
 
-    function createDiceTextures(scene) {
-        for (let value = 1; value <= 6; value++) {
-            makeDieTexture(scene, "die-" + value, value);
-        }
-    }
-
-    function makeDieTexture(scene, key, value) {
-        const size = 160;
-        const texture = scene.textures.createCanvas(key, size, size);
-        const c = texture.getContext();
-
-        c.clearRect(0, 0, size, size);
-
-        // Тень.
-        c.save();
-        c.shadowColor = "#000b";
-        c.shadowBlur = 18;
-        c.shadowOffsetY = 10;
-
-        roundedPath(c, 20, 19, 120, 120, 20);
-
-        const side = c.createLinearGradient(25, 30, 130, 150);
-        side.addColorStop(0, "#d3c3a4");
-        side.addColorStop(1, "#73634c");
-
-        c.fillStyle = side;
-        c.fill();
-        c.restore();
-
-        // Верхняя грань.
-        roundedPath(c, 20, 14, 120, 120, 20);
-
-        const face = c.createLinearGradient(25, 15, 125, 135);
-        face.addColorStop(0, "#fffef7");
-        face.addColorStop(.55, "#eee2c9");
-        face.addColorStop(1, "#c3b08d");
-
-        c.fillStyle = face;
-        c.fill();
-
-        c.lineWidth = 3;
-        c.strokeStyle = "#fff8e6";
-        c.stroke();
-
-        const positions = {
-            1: [[80, 74]],
-            2: [[48, 43], [112, 105]],
-            3: [[48, 43], [80, 74], [112, 105]],
-            4: [[48, 43], [112, 43], [48, 105], [112, 105]],
-            5: [[48, 43], [112, 43], [80, 74], [48, 105], [112, 105]],
-            6: [[48, 40], [112, 40], [48, 74], [112, 74], [48, 108], [112, 108]]
-        };
-
-        positions[value].forEach(([x, y]) => {
-            const pip = c.createRadialGradient(
-                x - 3, y - 3, 1, x, y, 11
-            );
-
-            pip.addColorStop(0, "#51402e");
-            pip.addColorStop(1, "#120d09");
-
-            c.beginPath();
-            c.arc(x, y, 10, 0, Math.PI * 2);
-            c.fillStyle = pip;
-            c.fill();
-        });
-
-        texture.refresh();
-    }
-
-    function roundedPath(c, x, y, w, h, r) {
-        c.beginPath();
-        c.moveTo(x + r, y);
-        c.lineTo(x + w - r, y);
-        c.quadraticCurveTo(x + w, y, x + w, y + r);
-        c.lineTo(x + w, y + h - r);
-        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        c.lineTo(x + r, y + h);
-        c.quadraticCurveTo(x, y + h, x, y + h - r);
-        c.lineTo(x, y + r);
-        c.quadraticCurveTo(x, y, x + r, y);
-        c.closePath();
-    }
-
     function createCheckerStack(scene, point, color, count) {
         const isBottom = point === 12;
+
         const x = isBottom ? 185 : 1008;
         const startY = isBottom ? 602 : 54;
         const step = 12.5;
@@ -549,19 +663,16 @@ function startGame() {
             const y = startY + direction * i * step;
 
             const checker = scene.add.image(
-                x, y,
-                color === "white" ? "checker-white" : "checker-black"
+                x,
+                y,
+                color === "white"
+                    ? "checker-white"
+                    : "checker-black"
             );
 
             checker.setDisplaySize(43, 43);
             checker.setDepth(10 + i);
             checker.setInteractive({ useHandCursor: true });
-
-            checker.setData("boardObject", true);
-            checker.setData("nx", x / BASE_W);
-            checker.setData("ny", y / BASE_H);
-
-            checkerObjects.push(checker);
 
             checker.on("pointerdown", () => {
                 scene.tweens.add({
@@ -572,66 +683,11 @@ function startGame() {
                     ease: "Sine.easeOut"
                 });
             });
+
+            checkerObjects.push(checker);
         }
     }
 
-    function rollDice() {
-        const first = Phaser.Math.Between(1, 6);
-        const second = Phaser.Math.Between(1, 6);
-
-        const area = document.getElementById("die-one");
-        const area2 = document.getElementById("die-two");
-
-        area.innerHTML = "";
-        area2.innerHTML = "";
-
-        const values = [first, second];
-
-        [area, area2].forEach((container, index) => {
-            const dieGame = new Phaser.Game({
-                type: Phaser.CANVAS,
-                width: 160,
-                height: 160,
-                transparent: true,
-                parent: container,
-                render: { antialias: true },
-                scene: {
-                    create() {
-                        const die = this.add.image(80, 80, "die-" + values[index]);
-                        die.setDisplaySize(150, 150);
-
-                        die.setAngle(-12);
-                        die.setScale(.65);
-
-                        this.tweens.add({
-                            targets: die,
-                            angle: 0,
-                            scale: 1,
-                            duration: 500,
-                            ease: "Back.easeOut"
-                        });
-                    }
-                }
-            });
-
-            diceObjects.push(dieGame);
-        });
-
-        document.getElementById("nardi-status").textContent =
-            `Выпало ${first} и ${second}`;
-
-        document.getElementById("nardi-hint").textContent =
-            first === second
-                ? "Дубль — четыре одинаковых значения"
-                : "Ваш бросок завершён";
-    }
-
-    document.getElementById("nardi-roll").onclick = rollDice;
-
-    // Первоначальные значения кубиков.
-    const first = document.getElementById("die-one");
-    const second = document.getElementById("die-two");
-
-    first.textContent = "—";
-    second.textContent = "—";
+    window.nardiGame = new Phaser.Game(config);
 }
+
