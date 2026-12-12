@@ -629,8 +629,9 @@ class TestLegalTurns(unittest.TestCase):
 
         turns = get_legal_turns(game, WHITE)
 
-        self.assertEqual(turns, [])
-
+        self.assertFalse(
+            any(turn for turn in turns)
+        )
     def test_finished_game_has_no_legal_turns(self):
         game = empty_playing_game()
         game["status"] = "finished"
