@@ -505,6 +505,11 @@ main {
     perspective: 400px;
 }
 
+/* The live dice are rendered and animated on the board itself. */
+#dice-display {
+    display: none !important;
+}
+
 .dice-display .die {
     width: 48px;
     height: 48px;
