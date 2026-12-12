@@ -30,6 +30,34 @@ class TestLongNardiApp(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_valid_invite_page(self):
+            def test_invite_page_does_not_create_room(self):
+        rooms_before = set(server.rooms)
+
+        response = self.client.get("/invite/ABCDEF12")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(set(server.rooms), rooms_before)
+
+    def test_invalid_room_code_cannot_join(self):
+        socket_client = server.socketio.test_client(server.app)
+
+        try:
+            socket_client.emit(
+                "join_game",
+                {"room_id": "INVALID"}
+            )
+
+            events = socket_client.get_received()
+
+            errors = [
+                event for event in events
+                if event["name"] == "game_error"
+            ]
+
+            self.assertTrue(errors)
+
+        finally:
+            socket_client.disconnect()
         response = self.client.get("/invite/ABCDEF12")
         self.assertEqual(response.status_code, 200)
 
