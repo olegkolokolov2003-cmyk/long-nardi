@@ -116,6 +116,11 @@ def _validate_game(game):
     if not isinstance(game, dict):
         return False
 
+    # Older saved games used the reversed white/black head orientation.
+    # Do not silently resume them on the corrected board.
+    if game.get("rules_version") != 2:
+        return False
+
     if game.get("status") not in GAME_STATUSES:
         return False
 
