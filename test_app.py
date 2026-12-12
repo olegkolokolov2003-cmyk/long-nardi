@@ -157,6 +157,30 @@ class TestLongNardiApp(unittest.TestCase):
 
         return game
 
+    def test_turn_routes_include_same_checker_two_then_six_path(self):
+        game = self.make_simple_white_game()
+        game["board"] = [
+            {engine.WHITE: 0, engine.BLACK: 0}
+            for _ in range(engine.POINTS_COUNT)
+        ]
+        game["board"][11][engine.WHITE] = 1
+        game["dice"] = [2, 6]
+
+        routes = game_app.get_allowed_turn_routes(
+            game,
+            engine.WHITE
+        )
+
+        self.assertTrue(
+            any(
+                route["from"] == 12
+                and route["to"] == 4
+                and [move["die"] for move in route["moves"]] == [2, 6]
+                and [move["to"] for move in route["moves"]] == [10, 4]
+                for route in routes
+            )
+        )
+
     def test_home_page(self):
         response = game_app.app.test_client().get("/")
 
