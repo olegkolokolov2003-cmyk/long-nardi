@@ -858,7 +858,7 @@ class TestLongNardiApp(unittest.TestCase):
         game = game_app.rooms[room_id]["game"]
         current_player = game["turn"]
 
-        # Opening dice are already rolled by start_game().
+        # The opening roll-off chooses the starter; start_game() then rolls the first turn.
         expected_moves = game_app.get_allowed_first_moves(
             game,
             current_player
