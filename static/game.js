@@ -228,6 +228,14 @@
 
             preload() {
                 this.load.image("board-art", "/static/board.svg");
+                this.load.svg("checker-white", "/static/checker-white.svg", {
+                    width: 128,
+                    height: 128
+                });
+                this.load.svg("checker-black", "/static/checker-black.svg", {
+                    width: 128,
+                    height: 128
+                });
             }
 
             create() {
@@ -516,74 +524,34 @@
             }
 
             drawChecker(position, y, color, selected) {
-                const g = this.add.graphics();
+                const texture = color === "white"
+                    ? "checker-white"
+                    : "checker-black";
 
-                const isWhite = color === "white";
-
-                const fill = isWhite ? 0xf0dfbb : 0x292e30;
-                const edge = isWhite ? 0x987b50 : 0x101415;
-                const highlight = isWhite ? 0xfff4dc : 0x596061;
-
-                g.fillStyle(0x000000, 0.34);
-                g.fillEllipse(position.x + 3, y + 7, 45, 17);
-
-                g.fillStyle(edge);
-                g.fillCircle(position.x, y + 2, 22);
-
-                g.fillStyle(fill);
-                g.fillCircle(position.x, y, 21);
-
-                g.lineStyle(
-                    1.5,
-                    isWhite ? 0xffe6b8 : 0x929999,
-                    0.95
-                );
-                g.strokeCircle(position.x, y, 21);
-
-                g.lineStyle(
-                    2,
-                    isWhite ? 0xb69a6b : 0x555d5e,
-                    0.9
-                );
-                g.strokeCircle(position.x, y, 17);
-
-                g.fillStyle(highlight, 0.24);
-                g.fillEllipse(position.x - 3, y - 5, 29, 21);
-
-                g.lineStyle(
-                    1,
-                    isWhite ? 0xc3a77a : 0x737b7c,
-                    0.55
-                );
-                g.strokeCircle(position.x, y, 11);
-
-                g.fillStyle(0xffffff, isWhite ? 0.48 : 0.2);
-                g.fillEllipse(position.x - 7, y - 10, 10, 4);
-
-                g.fillStyle(0xffffff, 0.12);
-                g.fillCircle(position.x + 6, y + 5, 3);
+                const checker = this.add.image(position.x, y, texture);
+                checker.setDisplaySize(46, 46);
+                checker.setDepth(10);
+                this.addDynamic(checker);
 
                 if (selected) {
-                    g.lineStyle(3, C.selected, 1);
-                    g.strokeCircle(position.x, y, 26);
+                    const ring = this.add.graphics();
+                    ring.lineStyle(3, C.selected, 1);
+                    ring.strokeCircle(position.x, y, 27);
+                    ring.fillStyle(C.selected, 0.1);
+                    ring.fillCircle(position.x, y, 30);
+                    ring.setDepth(11);
+                    this.addDynamic(ring);
 
-                    g.fillStyle(C.selected, 0.12);
-                    g.fillCircle(position.x, y, 29);
-                }
-
-                this.addDynamic(g);
-
-                if (selected) {
                     this.tweens.add({
-                        targets: g,
-                        alpha: { from: 0.72, to: 1 },
-                        duration: 700,
+                        targets: ring,
+                        alpha: { from: 0.62, to: 1 },
+                        duration: 720,
                         yoyo: true,
                         repeat: -1
                     });
                 }
 
-                return g;
+                return checker;
             }
 
             drawCheckerStack(position, count, color, selected) {
