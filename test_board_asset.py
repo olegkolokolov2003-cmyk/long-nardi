@@ -108,6 +108,16 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("updateBoard(data);", continuation)
         self.assertNotIn("boardScene.renderState(data)", continuation)
 
+    def test_selected_checker_survives_using_one_die_from_same_roll(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        start = source.index("const previousDice = [...(previousGame?.dice || [])];")
+        end = source.index("lastTurnKey = newTurnKey;", start)
+        selection_logic = source[start:end]
+        self.assertIn("remainingDiceBelongToRoll", selection_logic)
+        self.assertIn("previousGame.turn !== game.turn", selection_logic)
+        self.assertIn("previousDice.splice(index, 1)", selection_logic)
+        self.assertNotIn("previousTurnKey !== newTurnKey", selection_logic)
+
     def test_client_loads_both_beveled_checker_assets(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg"', source)
