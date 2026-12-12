@@ -246,7 +246,11 @@ class TestLongNardiApp(unittest.TestCase):
         room = game_app.rooms[created["room_id"]]
         self.assertTrue(room["bot"])
         self.assertEqual(room["players"][engine.BLACK], game_app.BOT_SID)
-        self.assertEqual(room["players"][engine.WHITE], client.eio_sid)
+        self.assertIn(room["players"][engine.WHITE], game_app.sid_to_room)
+        self.assertEqual(
+            game_app.sid_to_room[room["players"][engine.WHITE]],
+            created["room_id"]
+        )
         self.assertEqual(room["game"]["status"], "playing")
         self.assertTrue(game_app.both_players_connected(room))
 
@@ -288,7 +292,7 @@ class TestLongNardiApp(unittest.TestCase):
 
         created = self.find_event(client, "game_created")
         room = game_app.rooms[created["room_id"]]
-        room["players"][engine.WHITE] = None
+        client.disconnect()
         self.assertFalse(game_app.both_players_connected(room))
 
         replacement = self.make_client()
