@@ -301,14 +301,18 @@ document.getElementById("join-confirm").addEventListener("click", () => {
     }
 });
 
-document.getElementById("back-to-menu").addEventListener("click", () => {
+    document.getElementById("back-to-menu").addEventListener("click", () => {
     manuallyReturnedToMenu = true;
     requestPending = false;
     connectionIntent = null;
+
+    if (socket.connected) {
+        socket.disconnect();
+    }
+
     showScreen(menuScreen);
     showMenuMessage("Ты вернулся в меню. Твоя партия сохранена.");
-});
-
+}); 
 document.getElementById("copy-invite").addEventListener("click", async () => {
     const url = window.nardiState.inviteUrl;
 
