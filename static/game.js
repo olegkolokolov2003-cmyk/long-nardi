@@ -35,6 +35,7 @@
     let boardScene = null;
     let selectedPoint = null;
     let preferredNextPoint = null;
+    let pendingAnimationMoves = null;
     let currentState = null;
     let gameStarted = false;
     let pendingAction = false;
@@ -76,12 +77,13 @@
 
     function getLegalMoves() {
         if (!currentState) return [];
-
-        const moves =
-            currentState.game?.legal_moves ??
-            currentState.legal_moves;
-
+        const moves = currentState.game?.legal_moves ?? currentState.legal_moves;
         return Array.isArray(moves) ? moves : [];
+    }
+
+    function getLegalRoutes() {
+        const routes = currentState?.game?.legal_routes;
+        return Array.isArray(routes) ? routes : [];
     }
 
     function showMessage(message) {
@@ -346,10 +348,12 @@
 
                     zone.setInteractive(
                         new Phaser.Geom.Rectangle(
-                            -29, -150, 58, 300
+                            -32, -155, 64, 310
                         ),
                         Phaser.Geom.Rectangle.Contains
                     );
+                    zone.setDepth(50);
+                    zone.input.cursor = "pointer";
 
                     zone.on("pointerdown", () => {
                         this.handlePointClick(point);
@@ -393,7 +397,7 @@
                     return;
                 }
 
-                const moves = getLegalMoves();
+                const moves = getLegalRoutes();
                 const ownCount = game.board[point - 1][player];
 
                 if (selectedPoint === null) {
@@ -414,16 +418,16 @@
                     return;
                 }
 
-                const matchingMove = moves.find(move => {
-                    return (
-                        move.from === selectedPoint &&
-                        move.to === point &&
-                        move.bear_off === false
-                    );
-                });
+                const matchingRoutes = moves
+                    .filter(route =>
+                        route.from === selectedPoint &&
+                        route.to === point &&
+                        route.bear_off === false
+                    )
+                    .sort((a, b) => b.moves.length - a.moves.length);
 
-                if (matchingMove) {
-                    this.sendMove(matchingMove);
+                if (matchingRoutes.length) {
+                    this.sendMoveSequence(matchingRoutes[0]);
                     return;
                 }
 
@@ -435,9 +439,9 @@
                 showMessage("Этот ход запрещён правилами.");
             }
 
-            selectPoint(point, moves) {
-                const available = moves.filter(
-                    move => move.from === point
+            selectPoint(point, routes) {
+                const available = routes.filter(
+                    route => route.from === point
                 );
 
                 if (!available.length) {
@@ -448,7 +452,7 @@
                 selectedPoint = point;
                 this.renderState(currentState);
 
-                showMessage("Выбери подсвеченный пункт назначения.");
+                showMessage("Выбери конечный пункт маршрута — можно пройти обе кости одной шашкой.");
             }
 
             handleBearOffClick(player) {
@@ -476,34 +480,36 @@
                     return;
                 }
 
-                const move = getLegalMoves().find(candidate => {
-                    return (
+                const route = getLegalRoutes()
+                    .filter(candidate =>
                         candidate.from === selectedPoint &&
                         candidate.bear_off === true
-                    );
-                });
+                    )
+                    .sort((a, b) => b.moves.length - a.moves.length)[0];
 
-                if (!move) {
+                if (!route) {
                     showMessage("Эту шашку пока нельзя снять.");
                     return;
                 }
 
-                this.sendMove(move);
+                this.sendMoveSequence(route);
             }
 
-            sendMove(move) {
-                if (!beginPendingAction("Отправляем ход...")) {
+            sendMoveSequence(route) {
+                if (!beginPendingAction("Выполняем ход: " + route.dice.join(" + ") + "...")) {
                     return;
                 }
 
                 selectedPoint = null;
-                preferredNextPoint = move.bear_off ? null : move.to;
-
+                preferredNextPoint = null;
+                pendingAnimationMoves = route.moves;
                 this.renderState(currentState);
 
-                socket.emit("move_checker", {
-                    from: move.from,
-                    die: move.die
+                socket.emit("move_sequence", {
+                    moves: route.moves.map(move => ({
+                        from: move.from,
+                        die: move.die
+                    }))
                 });
 
                 updateControls();
@@ -691,6 +697,66 @@
                 }
             }
 
+            animateCheckerSequence(previousGame, game, moves) {
+                if (!previousGame?.board || !moves?.length) return;
+
+                const color = currentState?.player;
+                const startPoint = moves[0].from;
+                const startPosition = pointPosition(startPoint);
+                const startCount = previousGame.board[startPoint - 1][color] || 1;
+                const startY = startPosition.side === "top"
+                    ? 78 + (startCount - 1) * 16
+                    : 602 - (startCount - 1) * 16;
+
+                const ghost = this.drawChecker(startPosition, startY, color, false);
+                ghost.setDepth(60);
+
+                const targets = [];
+                let simulated = previousGame;
+                for (const move of moves) {
+                    if (move.bear_off || move.to === null) {
+                        targets.push({
+                            x: color === "white" ? 100 : 1100,
+                            y: color === "white" ? 515 : 160
+                        });
+                        break;
+                    }
+
+                    const position = pointPosition(move.to);
+                    const count = simulated.board[move.to - 1][color] || 0;
+                    const y = position.side === "top"
+                        ? 78 + count * 16
+                        : 602 - count * 16;
+                    targets.push({ x: position.x, y });
+
+                    simulated = {
+                        ...simulated,
+                        board: simulated.board.map((point, index) => ({
+                            ...point,
+                            [color]: (point[color] || 0)
+                                - (index === move.from - 1 ? 1 : 0)
+                                + (index === move.to - 1 ? 1 : 0)
+                        }))
+                    };
+                }
+
+                const fly = index => {
+                    if (index >= targets.length || !ghost.active) {
+                        if (ghost.active) ghost.destroy();
+                        return;
+                    }
+                    this.tweens.add({
+                        targets: ghost,
+                        x: targets[index].x,
+                        y: targets[index].y,
+                        duration: 520,
+                        ease: "Cubic.easeInOut",
+                        onComplete: () => fly(index + 1)
+                    });
+                };
+                fly(0);
+            }
+
             drawLegalHints(game, player) {
                 if (
                     game.status !== "playing" ||
@@ -699,12 +765,12 @@
                     return;
                 }
 
-                const moves = getLegalMoves();
+                const moves = getLegalRoutes();
                 const g = this.add.graphics();
 
                 if (selectedPoint !== null) {
                     const selectedMoves = moves.filter(
-                        move => move.from === selectedPoint
+                        route => route.from === selectedPoint
                     );
 
                     for (const move of selectedMoves) {
@@ -754,7 +820,7 @@
                         const dieLabel = this.add.text(
                             pos.x,
                             hintY - 38,
-                            String(move.die),
+                            move.dice.join("+"),
                             {
                                 fontFamily: "Arial",
                                 fontSize: "16px",
@@ -984,7 +1050,12 @@
                 this.drawLegalHints(game, player);
                 this.drawOffCounters(game);
                 const boardDice = this.drawBoardDice(game);
-                this.animateCheckerMove(previousGame, game);
+                if (pendingAnimationMoves) {
+                    this.animateCheckerSequence(previousGame, game, pendingAnimationMoves);
+                    pendingAnimationMoves = null;
+                } else {
+                    this.animateCheckerMove(previousGame, game);
+                }
                 if (boardDiceRollRequested && boardDice.length) {
                     boardDice.forEach((die, index) => {
                         const targetY = die.y;
