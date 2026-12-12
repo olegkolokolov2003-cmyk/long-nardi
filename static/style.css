@@ -739,12 +739,11 @@ footer span {
 
     .game-stage {
         width: calc(100% - 12px);
-        min-height: 220px;
         border-radius: 10px;
     }
 
     #board-container {
-        min-height: 220px;
+        min-height: 0;
     }
 
     .game-controls {
