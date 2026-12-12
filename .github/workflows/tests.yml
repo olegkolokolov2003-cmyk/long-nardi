@@ -53,7 +53,7 @@ jobs:
           import secrets
           import storage
 
-          room_id = "TEST_" + secrets.token_hex(4).upper()
+          room_id = secrets.token_hex(4).upper()
 
           try:
               storage.initialize_database()
