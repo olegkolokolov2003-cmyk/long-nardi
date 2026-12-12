@@ -1017,9 +1017,23 @@
                     boardDiceRollRequested = true;
                 }
 
+                // A reduced dice list means a die was just used, not a new turn.
+                // Keep the selected checker when the remaining dice are a subset
+                // of the previous roll (including repeated values on doubles).
+                const previousDice = [...(previousGame?.dice || [])];
+                const remainingDiceBelongToRoll = (game.dice || []).every(value => {
+                    const index = previousDice.indexOf(value);
+                    if (index < 0) return false;
+                    previousDice.splice(index, 1);
+                    return true;
+                });
+
                 if (
-                    previousTurnKey !== null &&
-                    previousTurnKey !== newTurnKey
+                    previousGame &&
+                    (
+                        previousGame.turn !== game.turn ||
+                        !remainingDiceBelongToRoll
+                    )
                 ) {
                     selectedPoint = null;
                 }
