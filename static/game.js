@@ -1078,7 +1078,8 @@
             backgroundColor: "#153b32",
             transparent: false,
             antialias: true,
-            resolution: Math.min(3, Math.max(2, window.devicePixelRatio || 1)),
+            // 1200 × 675 logical canvas at 3.2× renders exactly 3840 × 2160.
+            resolution: 3.2,
             scale: {
                 mode: Phaser.Scale.FIT,
                 autoCenter: Phaser.Scale.CENTER_BOTH,
