@@ -249,7 +249,9 @@
                 // Board-wide hit testing keeps clicks reliable even when
                 // the visible checker stack or its count label is on top.
                 this.input.on("pointerdown", pointer => {
-                    if (!pointer.leftButtonDown()) return;
+                    // isDown works for mouse, touch and pen pointers.
+                    // leftButtonDown() can be false for some touch browsers.
+                    if (!pointer.isDown) return;
                     const x = pointer.worldX;
                     const y = pointer.worldY;
                     if (x < 135 || x > 1065 || y < 35 || y > 640) return;
