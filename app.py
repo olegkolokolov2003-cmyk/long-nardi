@@ -148,11 +148,39 @@ def get_allowed_first_moves(game, player):
         if not move:
             continue
 
-        key = (move["from"], move["die"])
+        start = move["from"]
+        die = move["die"]
 
-        if key not in seen:
-            seen.add(key)
-            result.append(move)
+        key = (start, die)
+
+        if key in seen:
+            continue
+
+        seen.add(key)
+
+        bear_off = engine.can_bear_off(
+            game,
+            player,
+            start,
+            die
+        )
+
+        destination = (
+            None
+            if bear_off
+            else engine.get_destination(
+                player,
+                start,
+                die
+            )
+        )
+
+        result.append({
+            "from": start,
+            "die": die,
+            "to": destination,
+            "bear_off": bear_off
+        })
 
     return result
 
