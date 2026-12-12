@@ -158,6 +158,12 @@ def _validate_game(game):
     if status in ("waiting", "opening") and (dice or used_dice):
         return False
 
+    # An active turn starts with two dice (or four for doubles).
+    # Used dice remain recorded until the turn is completed.
+    if status == "playing" and (dice or used_dice):
+        if len(dice) + len(used_dice) not in (2, 4):
+            return False
+
     head_moves = game.get("head_moves", 0)
     if type(head_moves) is not int or not 0 <= head_moves <= 4:
         return False
