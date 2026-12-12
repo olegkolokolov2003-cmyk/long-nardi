@@ -99,6 +99,13 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("Number.isInteger(route.moves[0].to)", source)
         self.assertIn("nextMoves.some(move => move.from === continuationPoint)", source)
 
+    def test_checker_continuation_reads_top_level_server_legal_moves(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        self.assertIn(
+            "data.game?.legal_moves ?? data.legal_moves ?? []",
+            source
+        )
+
     def test_checker_continuation_is_selected_before_single_board_render(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         start = source.index("const continuationPoint = preferredNextPoint;")
