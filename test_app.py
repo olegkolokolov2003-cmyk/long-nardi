@@ -295,6 +295,39 @@ class TestLongNardiApp(unittest.TestCase):
 
         self.assertTrue(self.has_error(client))
 
+    def test_join_rolls_back_when_database_save_fails(self):
+        creator = self.make_client()
+        creator.emit("create_game")
+        created = self.find_event(creator, "game_created")
+        self.assertIsNotNone(created)
+
+        room_id = created["room_id"]
+        room_before = deepcopy(game_app.rooms[room_id])
+        joiner = self.make_client()
+
+        self.save_mock.side_effect = RuntimeError(
+            "Database unavailable"
+        )
+
+        joiner.emit(
+            "join_game",
+            {"room_id": room_id}
+        )
+
+        self.assertTrue(self.has_error(joiner))
+        self.assertEqual(
+            game_app.rooms[room_id],
+            room_before
+        )
+        self.assertNotIn(
+            joiner.eio_sid,
+            game_app.sid_to_room
+        )
+        self.assertEqual(
+            game_app.rooms[room_id]["game"]["status"],
+            "waiting"
+        )
+
     def test_second_player_joins_and_starts_game(self):
         white, black, room_id, created = (
             self.create_two_players()
