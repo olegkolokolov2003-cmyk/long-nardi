@@ -172,6 +172,26 @@ class TestStorage(unittest.TestCase):
         self.assertNotIn("INVALID01", rooms)
 
     @patch("storage.get_connection")
+    def test_save_room_accepts_waiting_room(self, mock_connection):
+        waiting_room = deepcopy(self.room)
+        waiting_room["game"]["status"] = "waiting"
+
+        connection = MagicMock()
+        mock_connection.return_value.__enter__.return_value = connection
+
+        self.assertTrue(
+            storage.save_room("ROOM1234", waiting_room)
+        )
+        connection.execute.assert_called_once()
+
+        saved_data = json.loads(
+            connection.execute.call_args[0][1][1]
+        )
+        self.assertEqual(saved_data["game"]["status"], "waiting")
+        self.assertIsNone(saved_data["players"]["white"])
+        self.assertIsNone(saved_data["players"]["black"])
+
+    @patch("storage.get_connection")
     def test_delete_room(self, mock_connection):
         connection = MagicMock()
         mock_connection.return_value.__enter__.return_value = connection
