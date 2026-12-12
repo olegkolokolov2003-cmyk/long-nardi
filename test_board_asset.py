@@ -151,6 +151,14 @@ class TestBoardAsset(unittest.TestCase):
         self.assertEqual(root.attrib.get("height"), "2160")
         self.assertEqual(root.attrib.get("viewBox"), "0 0 1200 675")
 
+    def test_turn_pass_is_automatic_and_manual_button_is_removed(self):
+        html = (Path(__file__).parent / "templates" / "index.html").read_text()
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        self.assertNotIn('id="finish-turn"', html)
+        self.assertIn('socket.emit("finish_turn")', source)
+        self.assertIn("data.players?.white", source)
+        self.assertIn("data.players?.black", source)
+
     def test_client_uses_the_same_24_point_coordinate_map(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         expected = (
