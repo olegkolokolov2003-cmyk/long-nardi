@@ -447,8 +447,9 @@ def get_legal_turns(game, player):
       если из двух можно использовать только одну.
     """
 
-    if (
-        game["status"] != "playing"
+        if (
+        player not in PLAYERS
+        or game["status"] != "playing"
         or game["turn"] != player
     ):
         return []
