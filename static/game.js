@@ -716,7 +716,7 @@
                 for (const move of moves) {
                     if (move.bear_off || move.to === null) {
                         targets.push({
-                            x: color === "white" ? 100 : 1100,
+                            x: color === "white" ? 1100 : 100,
                             y: color === "white" ? 515 : 160
                         });
                         break;
