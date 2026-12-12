@@ -204,6 +204,12 @@ class TestLongNardiNetwork(unittest.TestCase):
             white_events = white.get_received()
             black_events = black.get_received()
 
+            self.assertFalse(
+                any(event["name"] == "game_error" for event in white_events)
+            )
+            self.assertFalse(
+                any(event["name"] == "game_error" for event in black_events)
+            )
             self.assertTrue(
                 any(event["name"] == "game_state" for event in white_events)
             )
@@ -229,10 +235,6 @@ class TestLongNardiNetwork(unittest.TestCase):
                     }
                 )
 
-                self.assertNotIn(
-                    "game_error",
-                    [event["name"] for event in client.get_received()]
-                )
                 drain_state_events()
 
             client.emit("finish_turn")
