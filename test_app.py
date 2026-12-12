@@ -438,6 +438,51 @@ class TestLongNardiApp(unittest.TestCase):
         self.assertIsNotNone(error)
         self.assertEqual(room["game"], before)
 
+    def test_bot_evaluation_prefers_connected_made_points(self):
+        made_points = engine.new_game()
+        made_points["board"] = [
+            {engine.WHITE: 0, engine.BLACK: 0}
+            for _ in range(engine.POINTS_COUNT)
+        ]
+        made_points["off"] = {engine.WHITE: 0, engine.BLACK: 0}
+
+        scattered = deepcopy(made_points)
+        connected_counts = [2, 2, 2, 2, 2, 5]
+        scattered_counts = [1, 1, 1, 1, 1, 10]
+
+        for progress, (connected, loose) in enumerate(
+            zip(connected_counts, scattered_counts)
+        ):
+            point_number = (
+                (engine.HEADS[engine.BLACK] - 1 - progress)
+                % engine.POINTS_COUNT
+            ) + 1
+            made_points["board"][point_number - 1][engine.BLACK] = connected
+            scattered["board"][point_number - 1][engine.BLACK] = loose
+
+        self.assertGreater(
+            game_app.evaluate_bot_position(made_points),
+            game_app.evaluate_bot_position(scattered)
+        )
+
+    def test_bot_evaluation_strongly_prefers_bearing_off(self):
+        on_board = engine.new_game()
+        on_board["board"] = [
+            {engine.WHITE: 0, engine.BLACK: 0}
+            for _ in range(engine.POINTS_COUNT)
+        ]
+        on_board["off"] = {engine.WHITE: 0, engine.BLACK: 0}
+        on_board["board"][engine.HEADS[engine.BLACK] - 1][engine.BLACK] = 15
+
+        borne_off = deepcopy(on_board)
+        borne_off["board"][engine.HEADS[engine.BLACK] - 1][engine.BLACK] = 14
+        borne_off["off"][engine.BLACK] = 1
+
+        self.assertGreater(
+            game_app.evaluate_bot_position(borne_off),
+            game_app.evaluate_bot_position(on_board)
+        )
+
     def test_bot_completes_legal_turn_and_returns_turn_to_human(self):
         client = self.make_client()
         with patch.object(game_app, "schedule_bot_turn"):
