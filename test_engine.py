@@ -374,6 +374,14 @@ class TestHomeAndBearingOff(unittest.TestCase):
         self.assertEqual(updated["off"][WHITE], 15)
         self.assertEqual(updated["status"], "finished")
         self.assertEqual(updated["winner"], WHITE)
+    def test_cannot_bear_off_from_empty_point(self):
+        game = empty_playing_game()
+        game["board"][17][WHITE] = 1
+        game["dice"] = [6]
+
+        self.assertFalse(
+            can_bear_off(game, WHITE, 18, 6)
+        )
 
     def test_cannot_bear_off_before_all_checkers_reach_home(self):
         game = empty_playing_game()
