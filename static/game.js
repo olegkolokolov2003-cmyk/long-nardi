@@ -58,7 +58,7 @@
     container.style.aspectRatio = "1200 / 675";
 
     function pointPosition(point) {
-        // White head 12: bottom-left. Black head 24: top-right.
+        // White head 24: top-right. Black head 12: bottom-left.
         if (point >= 1 && point <= 6) {
             return { x: 1020 - (point - 1) * 70, y: 612, side: "bottom" };
         }
@@ -362,14 +362,14 @@
             }
 
             createOffZones() {
-                const whiteZone = this.add.zone(100, 515, 90, 120);
+                const whiteZone = this.add.zone(1100, 515, 90, 120);
                 whiteZone.setInteractive();
 
                 whiteZone.on("pointerdown", () => {
                     this.handleBearOffClick("white");
                 });
 
-                const blackZone = this.add.zone(1100, 160, 90, 120);
+                const blackZone = this.add.zone(100, 160, 90, 120);
                 blackZone.setInteractive();
 
                 blackZone.on("pointerdown", () => {
@@ -675,7 +675,7 @@
                             : 602 - (newCount - 1) * 16;
                     } else {
                         targetPosition = {
-                            x: color === "white" ? 100 : 1100,
+                            x: color === "white" ? 1100 : 100,
                             side: color === "white" ? "bottom" : "top"
                         };
                         targetY = color === "white" ? 515 : 160;
@@ -775,7 +775,7 @@
 
                     for (const move of selectedMoves) {
                         if (move.bear_off === true) {
-                            const x = player === "white" ? 100 : 1100;
+                            const x = player === "white" ? 1100 : 100;
                             const y = player === "white" ? 515 : 160;
 
                             g.lineStyle(4, C.legal, 0.95);
@@ -937,19 +937,19 @@
 
                 const whitePlate = this.add.graphics();
                 whitePlate.fillStyle(0x4b2818, 0.96);
-                whitePlate.fillRoundedRect(55, 472, 90, 56, 6);
+                whitePlate.fillRoundedRect(1055, 472, 90, 56, 6);
                 whitePlate.lineStyle(1, 0xd0a66a, 0.55);
-                whitePlate.strokeRoundedRect(55, 472, 90, 56, 6);
+                whitePlate.strokeRoundedRect(1055, 472, 90, 56, 6);
                 this.addDynamic(whitePlate);
 
                 const blackPlate = this.add.graphics();
                 blackPlate.fillStyle(0x4b2818, 0.96);
-                blackPlate.fillRoundedRect(1055, 117, 90, 56, 6);
+                blackPlate.fillRoundedRect(55, 117, 90, 56, 6);
                 blackPlate.lineStyle(1, 0xd0a66a, 0.55);
-                blackPlate.strokeRoundedRect(1055, 117, 90, 56, 6);
+                blackPlate.strokeRoundedRect(55, 117, 90, 56, 6);
                 this.addDynamic(blackPlate);
 
-                const whiteText = this.add.text(100, 500, "БЕЛЫЕ\n" + whiteOff + " / 15", {
+                const whiteText = this.add.text(1100, 500, "БЕЛЫЕ\n" + whiteOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "13px",
                     color: "#f4e4c4",
@@ -957,7 +957,7 @@
                     align: "center"
                 }).setOrigin(0.5);
 
-                const blackText = this.add.text(1100, 145, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
+                const blackText = this.add.text(100, 145, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "13px",
                     color: "#f4e4c4",
@@ -968,7 +968,7 @@
                 this.addDynamic(whiteText);
                 this.addDynamic(blackText);
 
-                const activeX = game.turn === "white" ? 100 : 1100;
+                const activeX = game.turn === "white" ? 1100 : 100;
                 const activeColor = game.turn === "white" ? C.cream : C.black;
                 const marker = this.add.graphics();
                 marker.fillStyle(activeColor, 0.95);
