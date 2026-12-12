@@ -266,7 +266,7 @@ class TestLongNardiNetwork(unittest.TestCase):
         self.assertEqual(game["dice"], [])
         self.assertEqual(game["used_dice"], [])
 
-        for player in server.PLAYERS:
+        for player in server.engine.PLAYERS:
             on_board = sum(point[player] for point in game["board"])
             self.assertEqual(
                 on_board + game["off"][player],
