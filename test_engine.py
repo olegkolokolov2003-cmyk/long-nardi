@@ -503,37 +503,50 @@ class TestLegalTurns(unittest.TestCase):
             []
         )
 
+    
     def test_only_higher_die_is_used_when_lower_die_is_blocked(self):
         game = empty_playing_game()
         game["board"][10][WHITE] = 1
+
+        # Блокируем ход на 1 и последующий ход на 1
+        # после перемещения на 6.
         game["board"][9][BLACK] = 1
-        game["dice"] = [1, 6]
+        game["board"][3][BLACK] = 1
 
-        turns = get_legal_turns(game, WHITE)
+       game["dice"] = [1, 6]
 
-        self.assertTrue(turns)
-        self.assertTrue(
-            all(len(turn) == 1 for turn in turns)
-        )
-        self.assertTrue(
-            all(turn[0]["die"] == 6 for turn in turns)
-        )
+       turns = get_legal_turns(game, WHITE)
+ 
+       self.assertTrue(turns)
+       self.assertTrue(
+       all(len(turn) == 1 for turn in turns)
+    )
+       self.assertTrue(
+       all(turn[0]["die"] == 6 for turn in turns)
+    )
+
 
     def test_lower_die_is_used_if_higher_die_is_blocked(self):
         game = empty_playing_game()
         game["board"][10][WHITE] = 1
+
+        # Блокируем ход на 6 и последующий ход на 6
+        # после перемещения на 1.
         game["board"][4][BLACK] = 1
+        game["board"][3][BLACK] = 1
+
         game["dice"] = [1, 6]
 
         turns = get_legal_turns(game, WHITE)
 
         self.assertTrue(turns)
         self.assertTrue(
-            all(len(turn) == 1 for turn in turns)
-        )
+        all(len(turn) == 1 for turn in turns)
+    )
         self.assertTrue(
-            all(turn[0]["die"] == 1 for turn in turns)
-        )
+        all(turn[0]["die"] == 1 for turn in turns)
+    )
+
 
     def test_invalid_player_has_no_legal_turns(self):
         game = empty_playing_game()
