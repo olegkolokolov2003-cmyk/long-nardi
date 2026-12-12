@@ -133,6 +133,7 @@ def all_in_home(game, player):
     return True
 
 
+
 def can_bear_off(game, player, start_point, dice_value):
     if player not in PLAYERS:
         return False
@@ -149,7 +150,6 @@ def can_bear_off(game, player, start_point, dice_value):
     if not 1 <= dice_value <= 6:
         return False
 
-    # На выбранном пункте должна находиться наша шашка.
     if game["board"][start_point - 1][player] <= 0:
         return False
 
@@ -182,6 +182,7 @@ def can_bear_off(game, player, start_point, dice_value):
             return False
 
     return True
+
 
 
     progress = get_progress(player, start_point)
