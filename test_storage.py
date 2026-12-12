@@ -97,6 +97,66 @@ class TestStorage(unittest.TestCase):
         )
 
     @patch("storage.get_connection")
+    def test_save_and_load_preserves_mid_turn_state_after_restart(
+        self,
+        mock_connection
+    ):
+        connection = MagicMock()
+        mock_connection.return_value.__enter__.return_value = connection
+
+        game, _ = game_engine.start_game()
+        player = game["turn"]
+        legal_turns = game_engine.get_legal_turns(game, player)
+        self.assertTrue(legal_turns)
+        first_move = legal_turns[0][0]
+
+        game = game_engine.move_checker(
+            game,
+            player,
+            first_move["from"],
+            first_move["die"]
+        )
+
+        room = {
+            "players": {
+                "white": "live-white-socket",
+                "black": "live-black-socket"
+            },
+            "player_tokens": {
+                "white": "white-reconnect-token",
+                "black": "black-reconnect-token"
+            },
+            "game": game
+        }
+
+        self.assertTrue(storage.save_room("ROOM1234", room))
+
+        saved_data = json.loads(
+            connection.execute.call_args[0][1][1]
+        )
+        self.assertEqual(saved_data["game"], game)
+        self.assertIsNone(saved_data["players"]["white"])
+        self.assertIsNone(saved_data["players"]["black"])
+
+        connection.execute.return_value.fetchall.return_value = [
+            {
+                "room_id": "ROOM1234",
+                "room_data": json.dumps(saved_data)
+            }
+        ]
+
+        restored_rooms = storage.load_rooms()
+        restored = restored_rooms["ROOM1234"]
+
+        self.assertEqual(restored["game"], game)
+        self.assertEqual(
+            restored["player_tokens"],
+            room["player_tokens"]
+        )
+        self.assertIsNone(restored["players"]["white"])
+        self.assertIsNone(restored["players"]["black"])
+
+    @patch("storage.get_connection")
     def test_load_rooms_accepts_json_string(self, mock_connection):
         connection = MagicMock()
         mock_connection.return_value.__enter__.return_value = connection
