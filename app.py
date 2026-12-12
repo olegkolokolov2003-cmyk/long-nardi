@@ -507,11 +507,18 @@ def on_reconnect_game(data=None):
             return
 
         room_id = get_room_code(data)
-        player_token = str(data.get("player_token") or "").strip()
+        raw_player_token = data.get("player_token")
 
-        if not room_id or not player_token:
-            send_error("Не хватает данных для переподключения.")
+        if (
+            not room_id
+            or not isinstance(raw_player_token, str)
+            or not raw_player_token.strip()
+            or len(raw_player_token) > 128
+        ):
+            send_error("Не хватает корректных данных для переподключения.")
             return
+
+        player_token = raw_player_token.strip()
 
         room = rooms.get(room_id)
 
