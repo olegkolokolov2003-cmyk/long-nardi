@@ -247,7 +247,14 @@ def get_allowed_turn_routes(game, player):
                 break
             current_point = destination
 
-    return list(routes.values())
+    return sorted(
+        routes.values(),
+        key=lambda route: (
+            route["from"],
+            route["to"] or 0,
+            tuple(route["dice"])
+        )
+    )
 
 
 def public_game_state(game):
