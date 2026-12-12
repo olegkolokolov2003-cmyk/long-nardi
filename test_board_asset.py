@@ -181,6 +181,15 @@ class TestBoardAsset(unittest.TestCase):
                 }
                 self.assertEqual(centers, expected_centers[value])
 
+    def test_checker_moves_use_smooth_arcing_hops(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("animateCheckerHop(checker, targetX, targetY", source)
+        self.assertIn("Math.sin(Math.PI * t) * 0.08", source)
+        self.assertIn("() => fly(index + 1)", source)
+        self.assertNotIn("duration: 850,\n                        ease: \"Cubic.easeInOut\"", source)
+
     def test_board_is_a_4k_vector_asset(self):
         path = Path(__file__).parent / "static" / "board.svg"
         root = ET.parse(path).getroot()
