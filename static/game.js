@@ -532,8 +532,13 @@
                 const checker = this.add.image(position.x, y, texture);
                 checker.setDisplaySize(44, 44);
                 checker.setDepth(10);
-                // Use the sprite's real displayed bounds as its hit area.
-                checker.setInteractive({ useHandCursor: true });
+                // Enlarge the click target without reaching the neighboring point.
+                // All checkers in a stack share the same destination point.
+                checker.setInteractive(
+                    new Phaser.Geom.Circle(22, 22, 29),
+                    Phaser.Geom.Circle.Contains
+                );
+                checker.input.cursor = "pointer";
                 if (Number.isInteger(point)) {
                     checker.on("pointerdown", () => this.handlePointClick(point));
                 }
