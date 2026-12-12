@@ -187,6 +187,36 @@ class TestHeadRule(unittest.TestCase):
         self.assertTrue(
             can_move(game, BLACK, 24, 3)
         )
+        
+    def test_second_player_exception_works_after_opening_turn(self):
+        with patch(
+            "game_engine.roll_die",
+            side_effect=[5, 2]
+        ):
+            game, _ = start_game()
+
+        # Первый игрок использует обе кости.
+        game = move_checker(game, WHITE, 12, 5)
+        game = move_checker(game, WHITE, 7, 2)
+
+        game = change_turn(game)
+
+        # Второй игрок получает дубль 3-3.
+        with patch(
+            "game_engine.roll_dice",
+            return_value=[3, 3, 3, 3]
+        ):
+            game = begin_turn(game, BLACK)
+
+        self.assertEqual(
+            get_head_limit(game, BLACK),
+            2
+        )
+
+        self.assertTrue(
+            can_move(game, BLACK, 24, 3)
+        )
+
 
     def test_second_player_cannot_move_third_from_head(self):
         game = self.make_opening_game()
