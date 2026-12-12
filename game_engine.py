@@ -100,8 +100,14 @@ def get_destination(player, start_point, dice_value):
     if player not in PLAYERS:
         raise ValueError("Неизвестный игрок")
 
+    if type(start_point) is not int:
+        raise ValueError("Неверный пункт")
+
     if not 1 <= start_point <= POINTS_COUNT:
         raise ValueError("Неверный пункт")
+
+    if type(dice_value) is not int:
+        raise ValueError("Неверное значение кубика")
 
     if not 1 <= dice_value <= 6:
         raise ValueError("Неверное значение кубика")
@@ -128,6 +134,21 @@ def all_in_home(game, player):
 
 
 def can_bear_off(game, player, start_point, dice_value):
+    if player not in PLAYERS:
+        return False
+
+    if type(start_point) is not int:
+        return False
+
+    if type(dice_value) is not int:
+        return False
+
+    if not 1 <= start_point <= POINTS_COUNT:
+        return False
+
+    if not 1 <= dice_value <= 6:
+        return False
+
     if not all_in_home(game, player):
         return False
 
@@ -200,7 +221,6 @@ def would_lock_all_opponent_checkers(board, player, off):
 
     # Проверяем все возможные блоки из шести пунктов.
     for first in range(1, POINTS_COUNT + 1):
-
         block = [
             ((first - offset - 1) % POINTS_COUNT) + 1
             for offset in range(6)
@@ -220,8 +240,6 @@ def would_lock_all_opponent_checkers(board, player, off):
 
         start_progress = progress_values[0]
 
-        # Проверяем шесть последовательных значений
-        # с учётом перехода через границу 23 -> 0.
         expected_progress = [
             (start_progress + offset) % POINTS_COUNT
             for offset in range(6)
@@ -251,16 +269,22 @@ def can_move(game, player, start_point, dice_value):
     if game["status"] != "playing":
         return False
 
-    if player != game["turn"]:
-        return False
-
     if player not in PLAYERS:
         return False
 
-    if not isinstance(start_point, int):
+    if player != game["turn"]:
+        return False
+
+    if type(start_point) is not int:
+        return False
+
+    if type(dice_value) is not int:
         return False
 
     if not 1 <= start_point <= POINTS_COUNT:
+        return False
+
+    if not 1 <= dice_value <= 6:
         return False
 
     if dice_value not in game["dice"]:
@@ -277,7 +301,6 @@ def can_move(game, player, start_point, dice_value):
     in_home = all_in_home(game, player)
 
     if in_home:
-
         if can_bear_off(
             game,
             player,
@@ -308,7 +331,6 @@ def can_move(game, player, start_point, dice_value):
         return False
 
     # Проверяем промежуточную позицию после перемещения.
-    # Даже временно запирать все 15 шашек нельзя.
     board = deepcopy(game["board"])
 
     board[start_point - 1][player] -= 1
@@ -375,7 +397,6 @@ def get_legal_moves(game, player):
 
     for point in range(1, POINTS_COUNT + 1):
         for die in sorted(set(game["dice"])):
-
             if can_move(game, player, point, die):
                 moves.append({
                     "from": point,
@@ -440,7 +461,6 @@ def get_legal_turns(game, player):
     # Если можно использовать только одну из двух
     # разных костей, используется большая.
     if max_length == 1 and len(game["dice"]) == 2:
-
         higher_die = max(game["dice"])
 
         if any(
@@ -460,14 +480,20 @@ def begin_turn(game, player=None):
     if game["status"] != "playing":
         raise ValueError("Партия не активна")
 
-    player = player or game["turn"]
+    current_player = game["turn"]
 
-    if player not in PLAYERS:
-        raise ValueError("Неизвестный игрок")
+    if current_player not in PLAYERS:
+        raise ValueError("Не определён игрок")
+
+    if player is not None and player != current_player:
+        raise ValueError("Сейчас ход другого игрока")
+
+    # Нельзя повторно бросать кости до завершения хода.
+    if game["dice"] or game["used_dice"]:
+        raise ValueError("Предыдущий ход ещё не завершён")
 
     result = deepcopy(game)
 
-    result["turn"] = player
     result["dice"] = roll_dice()
     result["used_dice"] = []
     result["head_moves"] = 0
