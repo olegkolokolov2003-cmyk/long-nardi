@@ -147,6 +147,86 @@ class TestLongNardiReliability(unittest.TestCase):
             room_id
         )
 
+    def test_old_connection_disconnect_does_not_remove_replacement(self):
+        white, black, room_id, white_token, black_token = (
+            self.create_two_players()
+        )
+
+        saved_game = deepcopy(server.rooms[room_id]["game"])
+
+        reconnect = self.new_client()
+        reconnect.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": white_token
+            }
+        )
+
+        result = self.get_event(reconnect, "game_rejoined")
+        self.assertIsNotNone(result)
+
+        new_sid = server.rooms[room_id]["players"]["white"]
+
+        white.disconnect()
+
+        self.assertTrue(reconnect.is_connected())
+
+        self.assertEqual(
+            server.rooms[room_id]["players"]["white"],
+            new_sid
+        )
+        self.assertEqual(
+            server.sid_to_room.get(new_sid),
+            room_id
+        )
+        self.assertEqual(
+            server.rooms[room_id]["game"],
+            saved_game
+        )
+
+    def test_failed_reconnect_save_keeps_old_connection(self):
+        white, black, room_id, white_token, black_token = (
+            self.create_two_players()
+        )
+
+        saved_room = deepcopy(server.rooms[room_id])
+        saved_sid_to_room = deepcopy(server.sid_to_room)
+
+        reconnect = self.new_client()
+
+        self.mock_save.side_effect = RuntimeError(
+            "Database unavailable"
+        )
+
+        reconnect.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": white_token
+            }
+        )
+
+        error = self.get_event(reconnect, "game_error")
+        self.assertIsNotNone(error)
+
+        self.assertEqual(
+            server.rooms[room_id],
+            saved_room
+        )
+        self.assertEqual(
+            server.sid_to_room,
+            saved_sid_to_room
+        )
+
+        self.assertTrue(white.is_connected())
+        self.assertTrue(black.is_connected())
+        self.assertTrue(reconnect.is_connected())
+
+        self.assertIsNone(
+            self.get_event(white, "session_replaced")
+        )
+
     def test_third_player_cannot_join_active_game(self):
         white, black, room_id, white_token, black_token = (
             self.create_two_players()
