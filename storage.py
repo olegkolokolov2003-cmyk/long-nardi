@@ -11,7 +11,7 @@ from psycopg.rows import dict_row
 
 _storage_lock = threading.RLock()
 
-ROOM_CODE_PATTERN = re.compile(r"^[A-F0-9]{8}$")
+ROOM_CODE_PATTERN = re.compile(r"^[A-Z0-9]{8}$")
 PLAYERS = ("white", "black")
 GAME_STATUSES = ("waiting", "opening", "playing", "finished")
 
@@ -50,12 +50,6 @@ def initialize_database():
                     updated_at TIMESTAMPTZ NOT NULL
                         DEFAULT CURRENT_TIMESTAMP
                 )
-            """)
-
-            connection.execute("""
-                CREATE INDEX IF NOT EXISTS
-                idx_rooms_updated_at
-                ON rooms (updated_at)
             """)
 
 
@@ -106,7 +100,7 @@ def _validate_off(off):
     for player in PLAYERS:
         count = off.get(player)
 
-        if type(count) is not int or count < 0 or count > 15:
+        if type(count) is not int or not 0 <= count <= 15:
             return False
 
     return True
@@ -116,9 +110,7 @@ def _validate_game(game):
     if not isinstance(game, dict):
         return False
 
-    status = game.get("status")
-
-    if status not in GAME_STATUSES:
+    if game.get("status") not in GAME_STATUSES:
         return False
 
     if "board" in game and not _validate_board(game["board"]):
@@ -171,8 +163,6 @@ def save_room(room_id, room):
 
     data = deepcopy(room)
 
-    # SID соединений нельзя сохранять:
-    # после перезапуска сервера они недействительны.
     data["players"] = {
         "white": None,
         "black": None
@@ -231,8 +221,6 @@ def load_rooms():
             if not _validate_room(room):
                 continue
 
-            # Старые сетевые соединения после перезапуска
-            # не восстанавливаются.
             room["players"] = {
                 "white": None,
                 "black": None
