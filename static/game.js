@@ -260,14 +260,20 @@
 
                 for (let point = 1; point <= 24; point++) {
                     const pos = pointPosition(point);
-                    this.add.text(pos.x, pos.side === "top" ? 22 : 651, String(point), {
+                    const labelY = pos.side === "top" ? 22 : 651;
+                    const plate = this.add.graphics();
+                    plate.fillStyle(0x4b2818, 0.98);
+                    plate.fillRoundedRect(pos.x - 12, labelY - 8, 24, 16, 3);
+                    plate.lineStyle(1, 0xd0a66a, 0.65);
+                    plate.strokeRoundedRect(pos.x - 12, labelY - 8, 24, 16, 3);
+                    plate.setDepth(3);
+
+                    this.add.text(pos.x, labelY, String(point), {
                         fontFamily: "Georgia",
-                        fontSize: "11px",
+                        fontSize: "10px",
                         color: "#f0d7a8",
-                        fontStyle: "bold",
-                        stroke: "#2b160b",
-                        strokeThickness: 2
-                    }).setOrigin(0.5).setDepth(2);
+                        fontStyle: "bold"
+                    }).setOrigin(0.5).setDepth(4);
                 }
             }
 
@@ -784,6 +790,20 @@
             drawOffCounters(game) {
                 const whiteOff = game.off.white || 0;
                 const blackOff = game.off.black || 0;
+
+                const whitePlate = this.add.graphics();
+                whitePlate.fillStyle(0x4b2818, 0.96);
+                whitePlate.fillRoundedRect(55, 472, 90, 56, 6);
+                whitePlate.lineStyle(1, 0xd0a66a, 0.55);
+                whitePlate.strokeRoundedRect(55, 472, 90, 56, 6);
+                this.addDynamic(whitePlate);
+
+                const blackPlate = this.add.graphics();
+                blackPlate.fillStyle(0x4b2818, 0.96);
+                blackPlate.fillRoundedRect(1055, 117, 90, 56, 6);
+                blackPlate.lineStyle(1, 0xd0a66a, 0.55);
+                blackPlate.strokeRoundedRect(1055, 117, 90, 56, 6);
+                this.addDynamic(blackPlate);
 
                 const whiteText = this.add.text(100, 500, "БЕЛЫЕ\n" + whiteOff + " / 15", {
                     fontFamily: "Arial",
