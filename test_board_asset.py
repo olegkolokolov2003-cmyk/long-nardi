@@ -64,7 +64,8 @@ class TestBoardAsset(unittest.TestCase):
     def test_player_turn_message_matches_the_actual_dice_state(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn('showMessage("Твой ход — брось кости.")', source)
-        self.assertIn('Нет доступных ходов. Нажми «Завершить ход».', source)
+        self.assertIn('Нет доступных ходов — автоматически передаём ход.', source)
+        self.assertIn('socket.emit("finish_turn")', source)
         self.assertIn('Обе кости можно пройти одной шашкой.', source)
 
     def test_client_uses_combined_routes_and_renders_dice_on_the_board(self):
@@ -74,7 +75,9 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn('this.add.text(centerX, 289, "БРОСОК КОСТЕЙ"', source)
         self.assertIn("const centerX = 600;", source)
         self.assertIn("ease: \"Bounce.easeOut\"", source)
-        self.assertIn("die.x += index % 2 ? 105 : -105;", source)
+        self.assertIn("die.x += index % 2 ? 118 : -118;", source)
+        self.assertIn('this.load.svg(`die-${value}`', source)
+        self.assertIn('setDisplaySize(size, size)', source)
 
     def test_duplicate_dice_below_the_board_are_hidden(self):
         source = (Path(__file__).parent / "static" / "style.css").read_text()
@@ -85,11 +88,13 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn("g.setDepth(20);", source)
         self.assertIn("setDepth(21)", source)
-        self.assertIn("zone.setDepth(5)", source)
-        self.assertIn('checker.on("pointerdown", () => this.handlePointClick(point))', source)
-        self.assertIn("new Phaser.Geom.Circle(64, 64, 84)", source)
-        self.assertIn("Phaser.Geom.Circle.Contains", source)
-        self.assertIn('checker.input.cursor = "pointer"', source)
+        self.assertIn("zone.setDepth(50)", source)
+        self.assertIn("new Phaser.Geom.Rectangle(-33, -137, 66, 274)", source)
+        self.assertIn("zone.input.cursor = \"pointer\"", source)
+        self.assertNotIn("checker.setInteractive(", source)
+        self.assertIn("checker.setDisplaySize(48, 48)", source)
+        self.assertIn("marker.strokeCircle(0, 0, 12)", source)
+        self.assertIn("duration: 820", source)
         self.assertIn("const spacing = 13.5;", source)
 
     def test_single_die_step_keeps_checker_selected_for_legal_continuation(self):
@@ -125,11 +130,26 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("previousDice.splice(index, 1)", selection_logic)
         self.assertNotIn("previousTurnKey !== newTurnKey", selection_logic)
 
-    def test_client_loads_both_beveled_checker_assets(self):
+    def test_client_loads_hires_checker_and_six_dice_assets(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg"', source)
         self.assertIn('this.load.svg("checker-black", "/static/checker-black.svg"', source)
+        self.assertIn('this.load.svg(`die-${value}`', source)
+        self.assertIn('resolution: Math.min(3, Math.max(2, window.devicePixelRatio || 1))', source)
         self.assertIn('this.add.image(position.x, y, texture)', source)
+        for value in range(1, 7):
+            path = Path(__file__).parent / "static" / f"die-{value}.svg"
+            root = ET.parse(path).getroot()
+            self.assertEqual(root.attrib.get("viewBox"), "0 0 128 128")
+            self.assertEqual(root.attrib.get("width"), "256")
+            self.assertEqual(root.attrib.get("height"), "256")
+
+    def test_board_is_a_4k_vector_asset(self):
+        path = Path(__file__).parent / "static" / "board.svg"
+        root = ET.parse(path).getroot()
+        self.assertEqual(root.attrib.get("width"), "3840")
+        self.assertEqual(root.attrib.get("height"), "2160")
+        self.assertEqual(root.attrib.get("viewBox"), "0 0 1200 675")
 
     def test_client_uses_the_same_24_point_coordinate_map(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
