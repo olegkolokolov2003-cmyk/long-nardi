@@ -510,7 +510,14 @@
                 }
 
                 selectedPoint = null;
-                preferredNextPoint = null;
+                // If the player chose only the first die of a multi-step route,
+                // keep that checker selected when it can legally continue.
+                preferredNextPoint =
+                    route.moves.length === 1 &&
+                    !route.moves[0].bear_off &&
+                    Number.isInteger(route.moves[0].to)
+                        ? route.moves[0].to
+                        : null;
                 this.renderState(currentState);
                 pendingAnimationMoves = route.moves;
 
