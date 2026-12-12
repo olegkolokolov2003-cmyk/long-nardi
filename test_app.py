@@ -870,7 +870,7 @@ class TestLongNardiApp(unittest.TestCase):
             for _ in range(engine.POINTS_COUNT)
         ]
 
-        game["board"][18 - 1][engine.WHITE] = 1
+        game["board"][6 - 1][engine.WHITE] = 1
 
         moves = game_app.get_allowed_first_moves(
             game,
@@ -879,7 +879,7 @@ class TestLongNardiApp(unittest.TestCase):
 
         self.assertEqual(len(moves), 1)
 
-        self.assertEqual(moves[0]["from"], 18)
+        self.assertEqual(moves[0]["from"], 6)
         self.assertEqual(moves[0]["die"], 6)
         self.assertIsNone(moves[0]["to"])
         self.assertTrue(moves[0]["bear_off"])
