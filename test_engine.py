@@ -630,7 +630,7 @@ class TestLegalTurns(unittest.TestCase):
             get_legal_turns(game, WHITE),
             []
         )
-            def test_uses_both_different_dice_when_possible(self):
+    def test_uses_both_different_dice_when_possible(self):
         game = empty_playing_game()
         game["board"][9][WHITE] = 1
         game["dice"] = [1, 2]
