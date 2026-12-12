@@ -149,9 +149,17 @@ class TestLongNardiDatabaseErrors(unittest.TestCase):
         white.emit("create_game")
 
         created = self.get_event(white, "game_created")
+        self.assertIsNotNone(created)
+
         room_id = created["room_id"]
 
-        saved_game = deepcopy(server.rooms[room_id]["game"])
+        saved_game = deepcopy(
+            server.rooms[room_id]["game"]
+        )
+        saved_players = deepcopy(
+            server.rooms[room_id]["players"]
+        )
+        saved_sid_mapping = dict(server.sid_to_room)
 
         self.mock_save.side_effect = RuntimeError(
             "Database unavailable"
@@ -168,14 +176,18 @@ class TestLongNardiDatabaseErrors(unittest.TestCase):
             saved_game
         )
 
-        self.assertIsNone(
-            server.rooms[room_id]["players"]["black"]
+        self.assertEqual(
+            server.rooms[room_id]["players"],
+            saved_players
         )
 
-        self.assertNotIn(
-            room_id,
-            server.sid_to_room.values()
-            if black not in self.clients else []
+        self.assertEqual(
+            server.sid_to_room,
+            saved_sid_mapping
+        )
+
+        self.assertIsNone(
+            server.rooms[room_id]["players"]["black"]
         )
 
 
