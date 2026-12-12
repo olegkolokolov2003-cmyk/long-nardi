@@ -1094,18 +1094,20 @@
                     boardDice.forEach((die, index) => {
                         const targetX = die.x;
                         const targetY = die.y;
+                        const baseScaleX = die.scaleX;
+                        const baseScaleY = die.scaleY;
                         const direction = index % 2 ? 1 : -1;
                         die.x += direction * (124 + (index % 3) * 16);
                         die.y -= 86 + index * 11;
                         die.angle = index % 2 ? -900 : 1080;
-                        die.setScale(0.52);
+                        die.setScale(baseScaleX * 0.52, baseScaleY * 0.52);
                         this.tweens.add({
                             targets: die,
                             x: targetX,
                             y: targetY,
                             angle: index % 2 ? 2 : -2,
-                            scaleX: 1,
-                            scaleY: 1,
+                            scaleX: baseScaleX,
+                            scaleY: baseScaleY,
                             duration: 920,
                             delay: index * 65,
                             ease: "Bounce.easeOut"
