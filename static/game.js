@@ -576,7 +576,7 @@
                         position,
                         y,
                         color,
-                        selected && i === 0
+                        selected && i === visible - 1
                     );
                 }
 
@@ -672,14 +672,17 @@
                 } else {
                     for (const move of moves) {
                         const pos = pointPosition(move.from);
-                        const hintY =
-                            pos.side === "top" ? 185 : 495;
+                        const count = game.board[move.from - 1][player] || 1;
+                        const visible = Math.min(count, 12);
+                        const hintY = pos.side === "top"
+                            ? 78 + (visible - 1) * 18
+                            : 602 - (visible - 1) * 18;
 
-                        g.lineStyle(2, C.gold, 0.85);
-                        g.strokeCircle(pos.x, hintY, 24);
+                        g.lineStyle(3, C.gold, 0.95);
+                        g.strokeCircle(pos.x, hintY, 27);
 
-                        g.fillStyle(C.gold, 0.12);
-                        g.fillCircle(pos.x, hintY, 27);
+                        g.fillStyle(C.gold, 0.18);
+                        g.fillCircle(pos.x, hintY, 30);
                     }
                 }
 
