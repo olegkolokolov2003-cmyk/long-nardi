@@ -191,6 +191,65 @@ def get_allowed_first_moves(game, player):
     return result
 
 
+def get_allowed_turn_routes(game, player):
+    """
+    Возвращает допустимые непрерывные маршруты одной шашки.
+    Каждый шаг всё равно проверяется движком отдельно, поэтому
+    маршрут на сумму костей никогда не перепрыгивает закрытый пункт.
+    """
+    routes = {}
+    for sequence in engine.get_legal_turns(game, player):
+        if not sequence:
+            continue
+
+        simulated = deepcopy(game)
+        start_point = sequence[0]["from"]
+        current_point = start_point
+        route_moves = []
+
+        for raw_move in sequence:
+            if raw_move["from"] != current_point:
+                break
+
+            die = raw_move["die"]
+            bear_off = engine.can_bear_off(
+                simulated, player, current_point, die
+            )
+            destination = (
+                None if bear_off
+                else engine.get_destination(player, current_point, die)
+            )
+            route_moves.append({
+                "from": current_point,
+                "die": die,
+                "to": destination,
+                "bear_off": bear_off
+            })
+
+            key = (
+                start_point,
+                destination,
+                bear_off,
+                tuple(move["die"] for move in route_moves)
+            )
+            routes[key] = {
+                "from": start_point,
+                "to": destination,
+                "bear_off": bear_off,
+                "dice": [move["die"] for move in route_moves],
+                "moves": deepcopy(route_moves)
+            }
+
+            simulated = engine.move_checker(
+                simulated, player, current_point, die
+            )
+            if bear_off:
+                break
+            current_point = destination
+
+    return list(routes.values())
+
+
 def public_game_state(game):
     return {
         "board": deepcopy(game["board"]),
@@ -220,6 +279,10 @@ def broadcast_state(room_id):
 
         state = public_game_state(game)
         state["legal_moves"] = get_allowed_first_moves(
+            game,
+            color
+        )
+        state["legal_routes"] = get_allowed_turn_routes(
             game,
             color
         )
@@ -910,6 +973,87 @@ def on_move_checker(data=None):
             )
             return
 
+        broadcast_state(room_id)
+
+
+@socketio.on("move_sequence")
+def on_move_sequence(data=None):
+    with rooms_lock:
+        sid = request.sid
+        room_id = sid_to_room.get(sid)
+        room = rooms.get(room_id)
+
+        if not room:
+            send_error("Комната не найдена.")
+            return
+
+        player = get_player(room, sid)
+        if not player:
+            send_error("Игрок не найден.")
+            return
+
+        if not both_players_connected(room):
+            send_error("Ожидаем подключения второго игрока.")
+            return
+
+        if not isinstance(data, dict) or not isinstance(data.get("moves"), list):
+            send_error("Некорректный маршрут шашки.")
+            return
+
+        raw_moves = data["moves"]
+        if not 1 <= len(raw_moves) <= 4:
+            send_error("В маршруте должно быть от одного до четырёх шагов.")
+            return
+
+        parsed_moves = []
+        for raw_move in raw_moves:
+            move = normalize_move(raw_move)
+            if not move or not 1 <= move["from"] <= engine.POINTS_COUNT or not 1 <= move["die"] <= 6:
+                send_error("Некорректный шаг маршрута.")
+                return
+            parsed_moves.append(move)
+
+        game = room["game"]
+        if game.get("status") != "playing" or game.get("turn") != player:
+            send_error("Сейчас нельзя выполнить этот маршрут.")
+            return
+
+        legal_sequences = engine.get_legal_turns(game, player)
+        if not any(
+            sequence[:len(parsed_moves)] == parsed_moves
+            for sequence in legal_sequences
+        ):
+            send_error("Такой маршрут не соответствует правилам или доступным костям.")
+            return
+
+        previous_game = deepcopy(game)
+        try:
+            updated = game
+            for move in parsed_moves:
+                updated = engine.move_checker(
+                    updated, player, move["from"], move["die"]
+                )
+                if updated.get("status") == "finished":
+                    break
+
+            room["game"] = updated
+        except (ValueError, KeyError, IndexError) as error:
+            room["game"] = previous_game
+            send_error(str(error))
+            return
+
+        if not save_room_safely(room_id, room):
+            room["game"] = previous_game
+            send_error("Не удалось сохранить маршрут. Попробуй ещё раз.")
+            return
+
+        for color, target_sid in room["players"].items():
+            if target_sid and target_sid != BOT_SID:
+                socketio.emit(
+                    "move_animation",
+                    {"player": player, "moves": parsed_moves},
+                    to=target_sid
+                )
         broadcast_state(room_id)
 
 
