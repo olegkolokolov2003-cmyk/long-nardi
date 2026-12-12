@@ -1,5 +1,6 @@
 
 import unittest
+from copy import deepcopy
 from unittest.mock import patch
 
 import app as server
@@ -16,7 +17,6 @@ class TestLongNardiNetwork(unittest.TestCase):
             return_value=None
         )
         self.save_patcher.start()
-
         self.addCleanup(self.save_patcher.stop)
 
         self.clients = []
@@ -96,11 +96,15 @@ class TestLongNardiNetwork(unittest.TestCase):
         first.emit("create_game")
 
         created = self.find_event(first, "game_created")
+        room_id = created["room_id"]
+
+        saved_room = deepcopy(server.rooms[room_id])
+        saved_mapping = deepcopy(server.sid_to_room)
 
         second.emit(
             "reconnect_game",
             {
-                "room_id": created["room_id"],
+                "room_id": room_id,
                 "player_token": "wrong-token"
             }
         )
@@ -108,6 +112,8 @@ class TestLongNardiNetwork(unittest.TestCase):
         error = self.find_event(second, "game_error")
 
         self.assertIsNotNone(error)
+        self.assertEqual(server.rooms[room_id], saved_room)
+        self.assertEqual(server.sid_to_room, saved_mapping)
 
     def test_player_can_reconnect(self):
         first = self.new_client()
@@ -137,9 +143,50 @@ class TestLongNardiNetwork(unittest.TestCase):
         self.assertEqual(result["room_id"], room_id)
         self.assertEqual(result["player"], "white")
 
-        self.assertIsNotNone(
-    server.rooms[room_id]["players"]["white"]
-)
+        new_sid = server.rooms[room_id]["players"]["white"]
+
+        self.assertIsNotNone(new_sid)
+        self.assertEqual(
+            server.sid_to_room.get(new_sid),
+            room_id
+        )
+
+    def test_reconnect_preserves_game_state(self):
+        first = self.new_client()
+        second = self.new_client()
+
+        first.emit("create_game")
+
+        created = self.find_event(first, "game_created")
+        room_id = created["room_id"]
+        token = created["player_token"]
+
+        second.emit("join_game", {"room_id": room_id})
+        self.find_event(second, "game_joined")
+        self.find_event(first, "game_joined")
+
+        saved_game = deepcopy(server.rooms[room_id]["game"])
+
+        first.disconnect()
+
+        reconnect = self.new_client()
+
+        reconnect.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": token
+            }
+        )
+
+        result = self.find_event(reconnect, "game_rejoined")
+
+        self.assertIsNotNone(result)
+        self.assertEqual(
+            server.rooms[room_id]["game"],
+            saved_game
+        )
+
     def test_player_cannot_join_same_connection_twice(self):
         client = self.new_client()
 
