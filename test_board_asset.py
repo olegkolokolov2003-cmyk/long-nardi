@@ -153,7 +153,19 @@ class TestBoardAsset(unittest.TestCase):
             self.assertEqual(root.attrib.get("width"), "256")
             self.assertEqual(root.attrib.get("height"), "256")
 
-    def test_each_die_face_has_the_exact_number_of_centered_pips(self):
+    def test_each_die_face_has_correctly_arranged_pips(self):
+        expected_centers = {
+            1: {(64, 64)},
+            2: {(38, 38), (90, 90)},
+            3: {(38, 38), (64, 64), (90, 90)},
+            4: {(38, 38), (90, 38), (38, 90), (90, 90)},
+            5: {(38, 38), (90, 38), (64, 64), (38, 90), (90, 90)},
+            6: {
+                (38, 34), (90, 34),
+                (38, 64), (90, 64),
+                (38, 94), (90, 94)
+            }
+        }
         for value in range(1, 7):
             with self.subTest(die=value):
                 path = Path(__file__).parent / "static" / f"die-{value}.svg"
@@ -163,16 +175,11 @@ class TestBoardAsset(unittest.TestCase):
                     if element.tag.endswith("circle")
                     and element.attrib.get("r") == "8.5"
                 ]
-                self.assertEqual(len(pips), value)
-
-                centers = [
+                centers = {
                     (float(pip.attrib["cx"]), float(pip.attrib["cy"]))
                     for pip in pips
-                ]
-                self.assertTrue(all(
-                    20 <= x <= 108 and 20 <= y <= 108
-                    for x, y in centers
-                ))
+                }
+                self.assertEqual(centers, expected_centers[value])
 
     def test_board_is_a_4k_vector_asset(self):
         path = Path(__file__).parent / "static" / "board.svg"
