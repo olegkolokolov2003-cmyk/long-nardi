@@ -130,7 +130,26 @@ class TestLongNardiDisconnect(unittest.TestCase):
             server.rooms[room_id]["game"],
             saved_game
         )
+    def test_return_to_menu_allows_creating_new_game(self):
+        white, black, room_id = self.create_two_players()
 
+        white.disconnect()
+
+        self.assertIn(room_id, server.rooms)
+        self.assertIsNone(
+            server.rooms[room_id]["players"]["white"]
+        )
+
+        returning_client = self.new_client()
+        returning_client.emit("create_game")
+
+        created = self.get_event(
+            returning_client,
+            "game_created"
+        )
+
+        self.assertIsNotNone(created)
+        self.assertNotEqual(created["room_id"], room_id)
     def test_old_connection_cannot_disconnect_replacement(self):
         white, black, room_id = self.create_two_players()
 
