@@ -97,7 +97,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("preferredNextPoint =", source)
         self.assertIn("route.moves.length === 1", source)
         self.assertIn("Number.isInteger(route.moves[0].to)", source)
-        self.assertIn("nextMoves.some(move => move.from === preferredNextPoint)", source)
+        self.assertIn("nextMoves.some(move => move.from === continuationPoint)", source)
 
     def test_checker_continuation_is_selected_before_single_board_render(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
