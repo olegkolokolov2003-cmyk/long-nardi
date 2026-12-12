@@ -87,7 +87,9 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("setDepth(21)", source)
         self.assertIn("zone.setDepth(5)", source)
         self.assertIn('checker.on("pointerdown", () => this.handlePointClick(point))', source)
-        self.assertIn('checker.setInteractive({ useHandCursor: true })', source)
+        self.assertIn("new Phaser.Geom.Circle(22, 22, 29)", source)
+        self.assertIn("Phaser.Geom.Circle.Contains", source)
+        self.assertIn('checker.input.cursor = "pointer"', source)
         self.assertIn("const spacing = 13.5;", source)
 
     def test_client_loads_both_beveled_checker_assets(self):
