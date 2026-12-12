@@ -4,35 +4,16 @@ import unittest
 from unittest.mock import patch, MagicMock
 
 import storage
+import game_engine
 
 
 class TestStorage(unittest.TestCase):
 
     def setUp(self):
         self.room = {
-            "players": {
-                "white": "socket-white",
-                "black": "socket-black"
-            },
-            "player_tokens": {
-                "white": "white-token",
-                "black": "black-token"
-            },
-            "game": {
-                "board": [
-    {
-        "white": 15 if point == 11 else 0,
-        "black": 0
-    }
-    for point in range(24)
-],
-                "off": {"white": 0, "black": 0},
-                "turn": "white",
-                "dice": [3, 5],
-                "used_dice": [],
-                "status": "playing",
-                "winner": None
-            }
+            "players": {"white": "socket-white", "black": "socket-black"},
+            "player_tokens": {"white": "white-token", "black": "black-token"},
+            "game": game_engine.new_game()
         }
 
     @patch("storage.get_connection")
@@ -181,6 +162,33 @@ class TestStorage(unittest.TestCase):
         query = connection.execute.call_args[0][0]
 
         self.assertIn("CREATE TABLE IF NOT EXISTS rooms", query)
+
+    @patch("storage.get_connection")
+    def test_save_rejects_incomplete_board(self, mock_connection):
+        invalid = deepcopy(self.room)
+        invalid["game"]["board"].pop()
+        with self.assertRaises(ValueError):
+            storage.save_room("ROOM1234", invalid)
+        mock_connection.assert_not_called()
+
+    @patch("storage.get_connection")
+    def test_save_rejects_wrong_checker_total(self, mock_connection):
+        invalid = deepcopy(self.room)
+        invalid["game"]["board"][11]["white"] -= 1
+        with self.assertRaises(ValueError):
+            storage.save_room("ROOM1234", invalid)
+        mock_connection.assert_not_called()
+
+    @patch("storage.get_connection")
+    def test_load_skips_corrupted_checker_total(self, mock_connection):
+        invalid = deepcopy(self.room)
+        invalid["game"]["board"][11]["white"] -= 1
+        connection = MagicMock()
+        mock_connection.return_value.__enter__.return_value = connection
+        connection.execute.return_value.fetchall.return_value = [
+            {"room_id": "ROOM1234", "room_data": invalid}
+        ]
+        self.assertNotIn("ROOM1234", storage.load_rooms())
 
     @patch("storage.get_connection")
     def test_database_connection_error_is_propagated(self, mock_connection):
