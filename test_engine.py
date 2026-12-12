@@ -901,6 +901,27 @@ class TestHomeAndBearingOff(unittest.TestCase):
         self.assertFalse(all_in_home(game, BLACK))
         self.assertFalse(can_move(game, BLACK, 18, 6))
 
+    def test_white_home_checker_cannot_overshoot_exit_while_others_are_outside(self):
+        game = empty_playing_game()
+        game["board"][4][WHITE] = 1
+        game["board"][10][WHITE] = 14
+        game["dice"] = [6]
+
+        self.assertTrue(is_in_home(WHITE, 5))
+        self.assertFalse(all_in_home(game, WHITE))
+        self.assertFalse(can_move(game, WHITE, 5, 6))
+
+    def test_black_home_checker_cannot_overshoot_exit_while_others_are_outside(self):
+        game = empty_playing_game()
+        game["turn"] = BLACK
+        game["board"][16][BLACK] = 1
+        game["board"][22][BLACK] = 14
+        game["dice"] = [6]
+
+        self.assertTrue(is_in_home(BLACK, 17))
+        self.assertFalse(all_in_home(game, BLACK))
+        self.assertFalse(can_move(game, BLACK, 17, 6))
+
     def test_checker_already_home_can_move_inside_home_before_all_arrive(self):
         game = empty_playing_game()
         game["board"][5][WHITE] = 1
