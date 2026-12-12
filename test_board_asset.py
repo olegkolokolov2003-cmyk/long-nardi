@@ -71,7 +71,7 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn("currentState?.legal_routes", source)
         self.assertIn('socket.emit("move_sequence"', source)
-        self.assertIn('this.add.text(centerX, 286, "БРОСОК КОСТЕЙ"', source)
+        self.assertIn('this.add.text(centerX, 289, "БРОСОК КОСТЕЙ"', source)
         self.assertIn("const centerX = 600;", source)
         self.assertIn("ease: \"Bounce.easeOut\"", source)
         self.assertIn("die.x += index % 2 ? 105 : -105;", source)
