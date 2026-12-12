@@ -41,6 +41,8 @@ storage.initialize_database()
 rooms = storage.load_rooms()
 sid_to_room = {}
 rooms_lock = threading.RLock()
+bot_turns_pending = set()
+BOT_SID = "LONG_NARDI_BOT"
 
 WHITE = engine.WHITE
 BLACK = engine.BLACK
@@ -91,10 +93,9 @@ def parse_integer(value):
 
 
 def both_players_connected(room):
-    return all(
-        room["players"].get(color)
-        for color in (WHITE, BLACK)
-    )
+    if room.get("bot"):
+        return bool(room["players"].get(WHITE)) and room["players"].get(BLACK) == BOT_SID
+    return all(room["players"].get(color) for color in (WHITE, BLACK))
 
 
 def normalize_move(move):
@@ -214,7 +215,7 @@ def broadcast_state(room_id):
     game = room["game"]
 
     for color, sid in room["players"].items():
-        if not sid:
+        if not sid or sid == BOT_SID:
             continue
 
         state = public_game_state(game)
@@ -232,6 +233,7 @@ def broadcast_state(room_id):
                     WHITE: bool(room["players"][WHITE]),
                     BLACK: bool(room["players"][BLACK])
                 },
+                "bot": bool(room.get("bot")),
                 "game": state
             },
             to=sid
@@ -410,6 +412,125 @@ def on_create_game(data=None):
         broadcast_state(room_id)
 
 
+@socketio.on("create_bot_game")
+def on_create_bot_game(data=None):
+    with rooms_lock:
+        sid = request.sid
+        if sid in sid_to_room:
+            send_error("Ты уже находишься в комнате.")
+            return
+
+        room_id = secrets.token_hex(4).upper()
+        while room_id in rooms:
+            room_id = secrets.token_hex(4).upper()
+
+        try:
+            game, opening = engine.start_game()
+            room = {
+                "players": {WHITE: sid, BLACK: BOT_SID},
+                "player_tokens": {
+                    WHITE: secrets.token_urlsafe(32),
+                    BLACK: secrets.token_urlsafe(32)
+                },
+                "game": game,
+                "bot": True
+            }
+            rooms[room_id] = room
+            if not save_room_safely(room_id, room):
+                rooms.pop(room_id, None)
+                send_error("Не удалось создать игру с ботом. Попробуй ещё раз.")
+                return
+
+            sid_to_room[sid] = room_id
+            emit("game_created", {
+                "room_id": room_id,
+                "player": WHITE,
+                "player_token": room["player_tokens"][WHITE],
+                "bot": True
+            })
+            broadcast_state(room_id)
+            if game["turn"] == BLACK:
+                schedule_bot_turn(room_id)
+        except (ValueError, KeyError):
+            rooms.pop(room_id, None)
+            logger.exception("Не удалось создать игру с ботом")
+            send_error("Не удалось начать игру с ботом.")
+
+
+def choose_bot_turn(game):
+    player = BLACK
+    sequences = engine.get_legal_turns(game, player)
+    if not sequences:
+        return []
+
+    scored = []
+    best_score = None
+    for sequence in sequences:
+        candidate = game
+        for move in sequence:
+            candidate = engine.move_checker(candidate, player, move["from"], move["die"])
+        score = (
+            candidate["off"][player] * engine.POINTS_COUNT
+            + sum(point[player] * engine.get_progress(player, index + 1)
+                  for index, point in enumerate(candidate["board"]))
+        )
+        if best_score is None or score > best_score:
+            best_score = score
+            scored = [sequence]
+        elif score == best_score:
+            scored.append(sequence)
+
+    return scored[secrets.randbelow(len(scored))]
+
+
+def schedule_bot_turn(room_id):
+    if room_id in bot_turns_pending:
+        return
+    bot_turns_pending.add(room_id)
+    socketio.start_background_task(run_bot_turn, room_id)
+
+
+def run_bot_turn(room_id):
+    try:
+        socketio.sleep(0.7)
+        with rooms_lock:
+            room = rooms.get(room_id)
+            if (not room or not room.get("bot") or not both_players_connected(room)
+                    or room["game"].get("status") != "playing"
+                    or room["game"].get("turn") != BLACK):
+                return
+
+            previous_game = deepcopy(room["game"])
+            try:
+                game = room["game"]
+                if not game["dice"] and not game["used_dice"]:
+                    game = engine.begin_turn(game, BLACK)
+                sequence = choose_bot_turn(game)
+                for move in sequence:
+                    game = engine.move_checker(game, BLACK, move["from"], move["die"])
+                    if game["status"] == "finished":
+                        break
+                if game["status"] == "playing":
+                    game = engine.change_turn(game)
+
+                room["game"] = game
+                if not save_room_safely(room_id, room):
+                    room["game"] = previous_game
+                    socketio.emit("game_error", {
+                        "message": "Не удалось сохранить ход бота. Обнови страницу и попробуй восстановить игру."
+                    }, to=room["players"].get(WHITE))
+                    return
+                broadcast_state(room_id)
+            except (ValueError, KeyError, IndexError):
+                room["game"] = previous_game
+                logger.exception("Ошибка хода бота в комнате %s", room_id)
+                socketio.emit("game_error", {
+                    "message": "Не удалось выполнить ход бота. Состояние партии сохранено."
+                }, to=room["players"].get(WHITE))
+    finally:
+        bot_turns_pending.discard(room_id)
+
+
 @socketio.on("join_game")
 def on_join_game(data=None):
     with rooms_lock:
@@ -546,6 +667,8 @@ def on_reconnect_game(data=None):
         old_sid = room["players"].get(player)
 
         room["players"][player] = sid
+        if room.get("bot"):
+            room["players"][BLACK] = BOT_SID
 
         if not save_room_safely(room_id, room):
             rooms[room_id] = previous_room
@@ -580,6 +703,8 @@ def on_reconnect_game(data=None):
         )
 
         broadcast_state(room_id)
+        if room.get("bot") and room["game"].get("turn") == BLACK and room["game"].get("status") == "playing":
+            schedule_bot_turn(room_id)
 
 
 @socketio.on("roll_dice")
@@ -772,6 +897,8 @@ def on_finish_turn(data=None):
             return
 
         broadcast_state(room_id)
+        if room.get("bot") and room["game"].get("turn") == BLACK and room["game"].get("status") == "playing":
+            schedule_bot_turn(room_id)
 
 
 @socketio.on("disconnect")
