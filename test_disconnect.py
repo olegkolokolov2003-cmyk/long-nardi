@@ -162,6 +162,17 @@ class TestLongNardiDisconnect(unittest.TestCase):
 
         current.disconnect()
 
+        disconnect_events = opponent.get_received()
+        disconnect_event_names = [
+            event["name"] for event in disconnect_events
+        ]
+        self.assertIn(
+            "game_state",
+            disconnect_event_names,
+            "Соперник должен получить состояние после отключения игрока: "
+            f"{disconnect_event_names}"
+        )
+
         returning = self.new_client()
         returning.emit(
             "reconnect_game",
