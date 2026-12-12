@@ -187,6 +187,8 @@ class TestBoardAsset(unittest.TestCase):
         )
         self.assertIn("animateCheckerHop(checker, targetX, targetY", source)
         self.assertIn("Math.sin(Math.PI * t) * 0.08", source)
+        self.assertIn("const baseScaleX = checker.scaleX;", source)
+        self.assertIn("checker.setScale(baseScaleX, baseScaleY);", source)
         self.assertIn("() => fly(index + 1)", source)
         self.assertNotIn("duration: 850,\n                        ease: \"Cubic.easeInOut\"", source)
 
