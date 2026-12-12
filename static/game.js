@@ -534,10 +534,11 @@
                 this.addDynamic(checker);
 
                 if (selected) {
-                    const ring = this.add.graphics();
-                    ring.lineStyle(2.2, C.selected, 0.98);
-                    ring.strokeCircle(position.x, y, 25);
-                    ring.setDepth(11);
+                    const ring = this.add.container(position.x, y).setDepth(11);
+                    const outline = this.add.graphics();
+                    outline.lineStyle(2.2, C.selected, 0.98);
+                    outline.strokeCircle(0, 0, 25);
+                    ring.add(outline);
                     this.addDynamic(ring);
                     this.tweens.add({
                         targets: ring,
