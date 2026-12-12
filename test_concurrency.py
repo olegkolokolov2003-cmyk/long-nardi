@@ -165,7 +165,7 @@ class TestLongNardiConcurrency(unittest.TestCase):
         )
 
     
-        def test_separate_rooms_do_not_affect_each_other(self):
+    def test_separate_rooms_do_not_affect_each_other(self):
         white_one, black_one, room_one = self.create_two_players()
         white_two, black_two, room_two = self.create_two_players()
 
