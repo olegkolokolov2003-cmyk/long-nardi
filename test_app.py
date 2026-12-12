@@ -694,7 +694,7 @@ class TestLongNardiApp(unittest.TestCase):
             for _ in range(engine.POINTS_COUNT)
         ]
 
-        start_point = 11 if player == engine.WHITE else 1
+        start_point = 11 if player == engine.WHITE else 7
         game["board"][start_point - 1][player] = 1
 
         for die in (1, 2):
