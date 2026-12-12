@@ -54,6 +54,24 @@ class TestStorage(unittest.TestCase):
         self.assertEqual(self.room, original)
 
     @patch("storage.get_connection")
+    def test_load_rooms_skips_legacy_reversed_orientation(self, mock_connection):
+        legacy_room = deepcopy(self.room)
+        legacy_room["game"].pop("rules_version", None)
+
+        connection = MagicMock()
+        mock_connection.return_value.__enter__.return_value = connection
+        connection.execute.return_value.fetchall.return_value = [
+            {
+                "room_id": "OLDROOM1",
+                "room_data": legacy_room
+            }
+        ]
+
+        rooms = storage.load_rooms()
+
+        self.assertNotIn("OLDROOM1", rooms)
+
+    @patch("storage.get_connection")
     def test_load_rooms_restores_waiting_room(self, mock_connection):
         waiting_room = deepcopy(self.room)
         waiting_room["game"]["status"] = "waiting"
