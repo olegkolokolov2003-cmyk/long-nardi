@@ -34,6 +34,7 @@
     let gameInstance = null;
     let boardScene = null;
     let selectedPoint = null;
+    let preferredNextPoint = null;
     let currentState = null;
     let gameStarted = false;
     let pendingAction = false;
@@ -407,6 +408,7 @@
 
                 if (selectedPoint === point) {
                     selectedPoint = null;
+                    preferredNextPoint = null;
                     this.renderState(currentState);
                     showMessage("");
                     return;
@@ -495,6 +497,7 @@
                 }
 
                 selectedPoint = null;
+                preferredNextPoint = move.bear_off ? null : move.to;
 
                 this.renderState(currentState);
 
@@ -747,6 +750,21 @@
 
                         g.fillStyle(C.legal, 0.95);
                         g.fillCircle(pos.x, hintY, 5);
+
+                        const dieLabel = this.add.text(
+                            pos.x,
+                            hintY - 38,
+                            String(move.die),
+                            {
+                                fontFamily: "Arial",
+                                fontSize: "16px",
+                                fontStyle: "bold",
+                                color: "#10251c",
+                                backgroundColor: "#73e2ad",
+                                padding: { left: 5, right: 5, top: 2, bottom: 2 }
+                            }
+                        ).setOrigin(0.5);
+                        this.addDynamic(dieLabel);
                     }
                 } else {
                     for (const move of moves) {
@@ -1031,6 +1049,21 @@
 
         updateBoard(data);
 
+        if (preferredNextPoint !== null) {
+            const nextMoves = data.game?.legal_moves || [];
+            const canContinueSameChecker =
+                data.game?.turn === data.player &&
+                nextMoves.some(move => move.from === preferredNextPoint);
+
+            if (canContinueSameChecker) {
+                selectedPoint = preferredNextPoint;
+                if (boardScene) boardScene.renderState(data);
+                showMessage("Продолжи ход этой шашкой: выбери подсвеченный пункт.");
+            } else {
+                preferredNextPoint = null;
+            }
+        }
+
         if (data.game?.status === "finished") {
             selectedPoint = null;
             pendingAction = false;
@@ -1056,6 +1089,7 @@
     socket.on("game_created", () => {
         stopDiceAnimation();
         selectedPoint = null;
+        preferredNextPoint = null;
         finishPendingAction();
         createGame();
     });
@@ -1078,6 +1112,7 @@
     socket.on("game_error", data => {
         stopDiceAnimation();
         boardDiceRollRequested = false;
+        preferredNextPoint = null;
         finishPendingAction();
 
         showMessage(data?.message || "Ошибка игры.");
