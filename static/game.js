@@ -44,6 +44,7 @@
     let disconnected = false;
     let sessionReplaced = false;
     let boardDiceRollRequested = false;
+    let autoFinishTurnKey = null;
 
     const container = document.getElementById("board-container");
     const rollButton = document.getElementById("roll-dice");
@@ -232,10 +233,10 @@
                     width: 128,
                     height: 128
                 });
-                this.load.svg("checker-black", "/static/checker-black.svg", {
-                    width: 128,
-                    height: 128
-                });
+                this.load.svg("checker-black", "/static/checker-black.svg", { width: 256, height: 256 });
+                for (let value = 1; value <= 6; value++) {
+                    this.load.svg(`die-${value}`, `/static/die-${value}.svg`, { width: 256, height: 256 });
+                }
             }
 
             create() {
@@ -344,24 +345,14 @@
                 for (let point = 1; point <= 24; point++) {
                     const pos = pointPosition(point);
 
-                    const zoneY =
-                        pos.side === "top" ? 185 : 495;
-
-                    const zone = this.add.zone(
-                        pos.x,
-                        zoneY,
-                        58,
-                        300
-                    );
-
+                    const zoneY = pos.side === "top" ? 185 : 490;
+                    const zone = this.add.zone(pos.x, zoneY, 66, 274);
                     zone.setInteractive(
-                        new Phaser.Geom.Rectangle(
-                            -32, -155, 64, 310
-                        ),
+                        new Phaser.Geom.Rectangle(-33, -137, 66, 274),
                         Phaser.Geom.Rectangle.Contains
                     );
-                    // Blank-point hit area stays behind visible checker sprites.
-                    zone.setDepth(5);
+                    // Point hit targets sit above the checker stack and own all clicks.
+                    zone.setDepth(50);
                     zone.input.cursor = "pointer";
 
                     zone.on("pointerdown", () => {
@@ -537,35 +528,23 @@
                     : "checker-black";
 
                 const checker = this.add.image(position.x, y, texture);
-                checker.setDisplaySize(44, 44);
+                checker.setDisplaySize(48, 48);
                 checker.setDepth(10);
-                // Enlarge the click target without reaching the neighboring point.
-                // All checkers in a stack share the same destination point.
-                // SVG source is 128x128; Phaser hit areas use texture-local coordinates.
-                // The checker is displayed at 44x44, so radius 84 maps to ~29 screen pixels.
-                checker.setInteractive(
-                    new Phaser.Geom.Circle(64, 64, 84),
-                    Phaser.Geom.Circle.Contains
-                );
-                checker.input.cursor = "pointer";
-                if (Number.isInteger(point)) {
-                    checker.on("pointerdown", () => this.handlePointClick(point));
-                }
+                // Input is handled by the full-point overlay, not tiny stacked sprites.
                 this.addDynamic(checker);
 
                 if (selected) {
                     const ring = this.add.graphics();
-                    ring.lineStyle(3, C.selected, 1);
-                    ring.strokeCircle(position.x, y, 27);
-                    ring.fillStyle(C.selected, 0.1);
-                    ring.fillCircle(position.x, y, 30);
+                    ring.lineStyle(2.2, C.selected, 0.98);
+                    ring.strokeCircle(position.x, y, 25);
                     ring.setDepth(11);
                     this.addDynamic(ring);
-
                     this.tweens.add({
                         targets: ring,
-                        alpha: { from: 0.62, to: 1 },
-                        duration: 720,
+                        alpha: { from: 0.72, to: 1 },
+                        scale: { from: 0.96, to: 1.035 },
+                        duration: 900,
+                        ease: "Sine.easeInOut",
                         yoyo: true,
                         repeat: -1
                     });
@@ -751,98 +730,71 @@
             }
 
             drawLegalHints(game, player) {
-                if (
-                    game.status !== "playing" ||
-                    game.turn !== player
-                ) {
-                    return;
-                }
-
-                const moves = getLegalRoutes();
-                const g = this.add.graphics();
+                if (game.status !== "playing" || game.turn !== player) return;
+                const routes = getLegalRoutes();
 
                 if (selectedPoint !== null) {
-                    const selectedMoves = moves.filter(
-                        route => route.from === selectedPoint
-                    );
-
-                    for (const move of selectedMoves) {
-                        if (move.bear_off === true) {
+                    const targets = new Set();
+                    for (const route of routes) {
+                        if (route.from !== selectedPoint) continue;
+                        if (route.bear_off === true) {
                             const x = player === "white" ? 1100 : 100;
                             const y = player === "white" ? 515 : 160;
-
-                            g.lineStyle(4, C.legal, 0.95);
-                            g.strokeRoundedRect(
-                                x - 42, y - 55, 84, 110, 10
-                            );
-
-                            g.fillStyle(C.legal, 0.12);
-                            g.fillRoundedRect(
-                                x - 42, y - 55, 84, 110, 10
-                            );
-
-                            continue;
+                            const marker = this.add.graphics().setDepth(21);
+                            marker.lineStyle(2, C.legal, 0.95);
+                            marker.strokeRoundedRect(x - 24, y - 24, 48, 48, 8);
+                            marker.fillStyle(C.legal, 0.08);
+                            marker.fillRoundedRect(x - 24, y - 24, 48, 48, 8);
+                            this.addDynamic(marker);
+                        } else if (Number.isInteger(route.to) && route.to >= 1 && route.to <= 24) {
+                            targets.add(route.to);
                         }
+                    }
 
-                        if (
-                            typeof move.to !== "number" ||
-                            move.to < 1 ||
-                            move.to > 24
-                        ) {
-                            continue;
-                        }
-
-                        const pos = pointPosition(move.to);
-                        const targetCount = game.board[move.to - 1][player] || 0;
-                        const visible = Math.min(targetCount, 15);
-                        // Подсветка показывает именно место, куда ляжет новая шашка.
-                        const hintY = pos.side === "top"
+                    for (const point of targets) {
+                        const pos = pointPosition(point);
+                        const count = game.board[point - 1][player] || 0;
+                        const visible = Math.min(count, 15);
+                        const y = pos.side === "top"
                             ? 68 + visible * 13.5
                             : 607 - visible * 13.5;
-
-                        g.fillStyle(C.legal, 0.16);
-                        g.fillCircle(pos.x, hintY, 28);
-
-                        g.lineStyle(3, C.legal, 1);
-                        g.strokeCircle(pos.x, hintY, 25);
-
-                        g.fillStyle(C.legal, 0.95);
-                        g.fillCircle(pos.x, hintY, 5);
-
-                        const dieLabel = this.add.text(
-                            pos.x,
-                            hintY - 38,
-                            move.dice.join("+"),
-                            {
-                                fontFamily: "Arial",
-                                fontSize: "16px",
-                                fontStyle: "bold",
-                                color: "#10251c",
-                                backgroundColor: "#73e2ad",
-                                padding: { left: 5, right: 5, top: 2, bottom: 2 }
-                            }
-                        ).setOrigin(0.5).setDepth(21);
-                        this.addDynamic(dieLabel);
+                        const marker = this.add.container(pos.x, y).setDepth(21);
+                        const halo = this.add.graphics();
+                        halo.fillStyle(C.legal, 0.10);
+                        halo.fillCircle(0, 0, 17);
+                        halo.lineStyle(2, C.legal, 0.98);
+                        halo.strokeCircle(0, 0, 12);
+                        halo.fillStyle(0xf4fff8, 1);
+                        halo.fillCircle(0, 0, 3.2);
+                        marker.add(halo);
+                        this.addDynamic(marker);
+                        this.tweens.add({
+                            targets: marker,
+                            alpha: { from: 0.72, to: 1 },
+                            scale: { from: 0.92, to: 1.06 },
+                            duration: 820,
+                            ease: "Sine.easeInOut",
+                            yoyo: true,
+                            repeat: -1
+                        });
                     }
                 } else {
-                    for (const move of moves) {
-                        const pos = pointPosition(move.from);
-                        const count = game.board[move.from - 1][player] || 1;
+                    const sources = new Set(routes.map(route => route.from));
+                    for (const point of sources) {
+                        const pos = pointPosition(point);
+                        const count = game.board[point - 1][player] || 1;
                         const visible = Math.min(count, 15);
-                        const hintY = pos.side === "top"
+                        const y = pos.side === "top"
                             ? 68 + (visible - 1) * 13.5
                             : 607 - (visible - 1) * 13.5;
-
-                        g.lineStyle(3, C.gold, 0.95);
-                        g.strokeCircle(pos.x, hintY, 27);
-
-                        g.fillStyle(C.gold, 0.18);
-                        g.fillCircle(pos.x, hintY, 30);
+                        const marker = this.add.graphics().setDepth(20);
+                        marker.lineStyle(1.7, C.gold, 0.9);
+                        marker.strokeCircle(pos.x, y, 20);
+                        marker.fillStyle(C.gold, 0.07);
+                        marker.fillCircle(pos.x, y, 22);
+                        this.addDynamic(marker);
                     }
                 }
-
-                g.setDepth(20);
-                this.addDynamic(g);
             }
 
             drawBoardDice(game) {
@@ -851,7 +803,6 @@
                 const values = [...remaining, ...used];
                 const centerX = 600;
                 const centerY = 339;
-
                 const title = this.add.text(centerX, 289, "БРОСОК КОСТЕЙ", {
                     fontFamily: "Arial",
                     fontSize: "11px",
@@ -878,10 +829,8 @@
                     return [];
                 }
 
-                // The center bar is narrow: regular dice sit vertically,
-                // while doubles use a compact two-by-two arrangement.
                 const isDoubleRoll = values.length > 2;
-                const size = isDoubleRoll ? 25 : 38;
+                const size = isDoubleRoll ? 27 : 42;
                 const positions = isDoubleRoll
                     ? values.map((_, index) => ({
                         x: centerX + (index % 2 ? 14 : -14),
@@ -891,55 +840,17 @@
                         x: centerX,
                         y: centerY + (index === 0 ? -23 : 23)
                     }));
-
                 const diceObjects = [];
                 values.forEach((value, index) => {
                     const { x, y } = positions[index];
                     const isUsed = index >= remaining.length;
-                    const alpha = isUsed ? 0.42 : 1;
-                    const half = size / 2;
-                    const die = this.add.container(x, y).setDepth(26);
-                    const face = this.add.graphics();
-
-                    face.fillStyle(0x000000, 0.5 * alpha);
-                    face.fillRoundedRect(-half + 4, -half + 7, size, size, 8);
-                    face.fillStyle(0x725333, alpha);
-                    face.fillRoundedRect(-half + 2, -half + 4, size, size, 8);
-                    face.fillStyle(0xe4d1ad, alpha);
-                    face.fillRoundedRect(-half, -half + 2, size, size, 8);
-                    face.fillStyle(0xfff8e8, alpha);
-                    face.fillRoundedRect(-half, -half - 2, size - 2, size - 2, 8);
-                    face.lineStyle(1.5, 0xb99b6d, alpha);
-                    face.strokeRoundedRect(-half, -half - 2, size - 2, size - 2, 8);
-                    face.lineStyle(1, 0xffffff, 0.62 * alpha);
-                    face.beginPath();
-                    face.moveTo(-half + 7, -half + 3);
-                    face.lineTo(half - 10, -half + 3);
-                    face.strokePath();
-
-                    const p = size * 0.25;
-                    const pip = Math.max(2.4, size * 0.075);
-                    const dots = {
-                        1: [[0, 0]],
-                        2: [[-p, -p], [p, p]],
-                        3: [[-p, -p], [0, 0], [p, p]],
-                        4: [[-p, -p], [p, -p], [-p, p], [p, p]],
-                        5: [[-p, -p], [p, -p], [0, 0], [-p, p], [p, p]],
-                        6: [[-p, -p], [p, -p], [-p, 0], [p, 0], [-p, p], [p, p]]
-                    }[value] || [];
-
-                    for (const [dx, dy] of dots) {
-                        face.fillStyle(0x2d2117, alpha);
-                        face.fillCircle(dx + 0.8, dy + 1, pip + 0.7);
-                        face.fillStyle(0x332315, alpha);
-                        face.fillCircle(dx, dy, pip);
-                    }
-
-                    die.add(face);
+                    const die = this.add.image(x, y, `die-${value}`)
+                        .setDisplaySize(size, size)
+                        .setAlpha(isUsed ? 0.42 : 1)
+                        .setDepth(26);
                     this.addDynamic(die);
                     diceObjects.push(die);
                 });
-
                 return diceObjects;
             }
 
@@ -1109,10 +1020,10 @@
                     boardDice.forEach((die, index) => {
                         const targetX = die.x;
                         const targetY = die.y;
-                        die.x += index % 2 ? 105 : -105;
-                        die.y -= 150 + index * 12;
-                        die.angle = index % 2 ? -900 : 900;
-                        die.setScale(0.45);
+                        die.x += index % 2 ? 118 : -118;
+                        die.y -= 82 + index * 9;
+                        die.angle = index % 2 ? -720 : 720;
+                        die.setScale(0.58);
                         this.tweens.add({
                             targets: die,
                             x: targetX,
@@ -1120,8 +1031,8 @@
                             angle: 0,
                             scaleX: 1,
                             scaleY: 1,
-                            duration: 1250,
-                            delay: index * 90,
+                            duration: 1080,
+                            delay: index * 75,
                             ease: "Bounce.easeOut"
                         });
                     });
@@ -1139,6 +1050,7 @@
             backgroundColor: "#153b32",
             transparent: false,
             antialias: true,
+            resolution: Math.min(3, Math.max(1, window.devicePixelRatio || 1)),
             scale: {
                 mode: Phaser.Scale.FIT,
                 autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -1213,12 +1125,26 @@
             if (!hasDice) {
                 showMessage("Твой ход — брось кости.");
             } else if (!hasMoves) {
-                showMessage("Нет доступных ходов. Нажми «Завершить ход».");
+                showMessage("Нет доступных ходов — автоматически передаём ход.");
             } else {
                 showMessage(
-                    "Выбери подсвеченную шашку, затем конечный пункт. " +
+                    "Выбери шашку, затем подсвеченный пункт назначения. " +
                     "Обе кости можно пройти одной шашкой."
                 );
+            }
+
+            if (
+                data.game?.status === "playing" &&
+                data.game.turn === data.player &&
+                hasDice &&
+                !hasMoves
+            ) {
+                const turnNumber = data.game.turn_number?.[data.player] ?? 0;
+                const finishKey = `${data.game.turn}:${turnNumber}:${(data.game.dice || []).join(",")}:${(data.game.used_dice || []).join(",")}`;
+                if (autoFinishTurnKey !== finishKey && beginPendingAction("Нет доступных ходов — передаём ход...")) {
+                    autoFinishTurnKey = finishKey;
+                    socket.emit("finish_turn");
+                }
             }
         }
 
