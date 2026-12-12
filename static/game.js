@@ -762,7 +762,7 @@
                 const whiteOff = game.off.white || 0;
                 const blackOff = game.off.black || 0;
 
-                const whiteText = this.add.text(1100, 285, "БЕЛЫЕ\n" + whiteOff + " / 15, {
+                const whiteText = this.add.text(1100, 285, "БЕЛЫЕ\n" + whiteOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "13px",
                     color: "#f4e4c4",
