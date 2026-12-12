@@ -54,16 +54,6 @@ class TestStorage(unittest.TestCase):
         self.assertEqual(self.room, original)
 
     @patch("storage.get_connection")
-    def test_save_room_accepts_waiting_room(self, mock_connection):
-        self.room["game"]["status"] = "waiting"
-
-        connection = MagicMock()
-        mock_connection.return_value.__enter__.return_value = connection
-
-        self.assertTrue(storage.save_room("ROOM1234", self.room))
-        connection.execute.assert_called_once()
-
-    @patch("storage.get_connection")
     def test_load_rooms_restores_waiting_room(self, mock_connection):
         waiting_room = deepcopy(self.room)
         waiting_room["game"]["status"] = "waiting"
@@ -190,6 +180,17 @@ class TestStorage(unittest.TestCase):
         self.assertEqual(saved_data["game"]["status"], "waiting")
         self.assertIsNone(saved_data["players"]["white"])
         self.assertIsNone(saved_data["players"]["black"])
+
+    @patch("storage.get_connection")
+    def test_save_rejects_waiting_room_with_dice(self, mock_connection):
+        invalid = deepcopy(self.room)
+        invalid["game"]["status"] = "waiting"
+        invalid["game"]["dice"] = [3, 5]
+
+        with self.assertRaises(ValueError):
+            storage.save_room("ROOM1234", invalid)
+
+        mock_connection.assert_not_called()
 
     @patch("storage.get_connection")
     def test_delete_room(self, mock_connection):
