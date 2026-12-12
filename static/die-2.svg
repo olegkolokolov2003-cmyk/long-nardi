@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9e9"/><stop offset=".22" stop-color="#b9a17c"/><stop offset=".5" stop-color="#fffdf3"/><stop offset=".78" stop-color="#9d8059"/><stop offset="1" stop-color="#e7d5b5"/></linearGradient>
+ <linearGradient id="face" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#fffef8"/><stop offset=".48" stop-color="#f4ead7"/><stop offset="1" stop-color="#d8c6a5"/></linearGradient>
+ <radialGradient id="pip" cx="30%" cy="24%" r="80%"><stop stop-color="#55402b"/><stop offset=".5" stop-color="#21170f"/><stop offset="1" stop-color="#090806"/></radialGradient>
+ <filter id="shadow" x="-35%" y="-35%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dx="2" dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g filter="url(#shadow)">
+ <rect x="8" y="7" width="112" height="114" rx="22" fill="#4a3825"/>
+ <rect x="7" y="5" width="112" height="112" rx="22" fill="url(#edge)" stroke="#776348" stroke-width="1.6"/>
+ <rect x="12" y="9" width="102" height="102" rx="18" fill="url(#face)" stroke="#fffdf2" stroke-width="1.4"/>
+ <rect x="16" y="13" width="94" height="94" rx="15" fill="none" stroke="#b9a585" stroke-opacity=".48" stroke-width="1.2"/>
+ <path d="M24 19 C40 10 76 10 99 23" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+ <circle cx="38" cy="38" r="8.5" fill="url(#pip)" /><circle cx="36" cy="36" r="2.1" fill="#fff" opacity=".32"/><circle cx="90" cy="90" r="8.5" fill="url(#pip)" /><circle cx="88" cy="88" r="2.1" fill="#fff" opacity=".32"/>
+</g></svg>
