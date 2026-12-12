@@ -40,6 +40,9 @@ class TestLongNardiGameCompletion(unittest.TestCase):
             with self.subTest(player=player):
                 game, point = self.make_bearing_off_game(player)
 
+                opponent = engine.get_opponent(player)
+                opponent_off_before = game["off"][opponent]
+
                 result = engine.move_checker(
                     game,
                     player,
@@ -50,6 +53,7 @@ class TestLongNardiGameCompletion(unittest.TestCase):
                 self.assertEqual(result["status"], "finished")
                 self.assertEqual(result["winner"], player)
                 self.assertEqual(result["off"][player], 15)
+                self.assertEqual(result["off"][opponent], opponent_off_before)
 
     def test_finished_game_has_no_legal_moves(self):
         game = engine.new_game()
@@ -115,6 +119,30 @@ class TestLongNardiGameCompletion(unittest.TestCase):
         self.assertEqual(game["turn"], opening["first_player"])
         self.assertEqual(len(game["dice"]), 2)
         self.assertNotEqual(opening["white"], opening["black"])
+
+    def test_game_does_not_finish_while_checkers_remain(self):
+        game, point = self.make_bearing_off_game(engine.WHITE)
+
+        game["off"][engine.WHITE] = 13
+        game["board"][point - 1][engine.WHITE] = 2
+
+        result = engine.move_checker(
+            game,
+            engine.WHITE,
+            point,
+            1
+        )
+
+        self.assertEqual(result["status"], "playing")
+        self.assertIsNone(result.get("winner"))
+        self.assertEqual(result["off"][engine.WHITE], 14)
+
+        remaining = sum(
+            item[engine.WHITE]
+            for item in result["board"]
+        )
+
+        self.assertEqual(remaining, 1)
 
 
 if __name__ == "__main__":
