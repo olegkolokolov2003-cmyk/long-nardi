@@ -856,7 +856,7 @@
                 const remaining = Array.isArray(game.dice) ? game.dice : [];
                 const used = Array.isArray(game.used_dice) ? game.used_dice : [];
                 const values = [...remaining, ...used];
-                const label = this.add.text(600, 270, "ИГРОВЫЕ КОСТИ", {
+                const label = this.add.text(1118, 255, "КОСТИ", {
                     fontFamily: "Arial",
                     fontSize: "10px",
                     color: "#d9b477",
@@ -866,7 +866,7 @@
                 this.addDynamic(label);
 
                 if (!values.length) {
-                    const waiting = this.add.text(600, 340, "БРОСЬТЕ КОСТИ", {
+                    const waiting = this.add.text(1118, 340, "БРОСЬТЕ КОСТИ", {
                         fontFamily: "Arial",
                         fontSize: "10px",
                         color: "#bba17b",
@@ -881,11 +881,11 @@
                 const gap = 10;
                 const positions = values.length > 2
                     ? values.map((_, index) => ({
-                        x: 600 + (index % 2 ? 1 : -1) * (size / 2 + gap / 2),
-                        y: 322 + Math.floor(index / 2) * (size + gap)
+                        x: 1118 + (index % 2 ? 1 : -1) * (size / 2 + gap / 2),
+                        y: 315 + Math.floor(index / 2) * (size + gap)
                     }))
                     : values.map((_, index) => ({
-                        x: 600 + (index === 0 ? -1 : 1) * (size / 2 + gap / 2),
+                        x: 1118 + (index === 0 ? -1 : 1) * (size / 2 + gap / 2),
                         y: 340
                     }));
 
