@@ -56,16 +56,17 @@
     container.style.aspectRatio = "1200 / 675";
 
     function pointPosition(point) {
+        // White head 12: bottom-left. Black head 24: top-right.
         if (point >= 1 && point <= 6) {
-            return { x: 491 - (point - 1) * 61, y: 612, side: "bottom" };
+            return { x: 666 + (point - 1) * 72.2, y: 612, side: "bottom" };
         }
         if (point >= 7 && point <= 12) {
-            return { x: 666 + (point - 7) * 72.2, y: 612, side: "bottom" };
+            return { x: 491 - (point - 7) * 61, y: 612, side: "bottom" };
         }
         if (point >= 13 && point <= 18) {
-            return { x: 1027 - (point - 13) * 72.2, y: 38, side: "top" };
+            return { x: 186 + (point - 13) * 61, y: 38, side: "top" };
         }
-        return { x: 186 + (point - 19) * 61, y: 38, side: "top" };
+        return { x: 666 + (point - 19) * 72.2, y: 38, side: "top" };
     }
 
     function getGame() {
@@ -343,14 +344,14 @@
             }
 
             createOffZones() {
-                const whiteZone = this.add.zone(1100, 160, 90, 120);
+                const whiteZone = this.add.zone(100, 160, 90, 120);
                 whiteZone.setInteractive();
 
                 whiteZone.on("pointerdown", () => {
                     this.handleBearOffClick("white");
                 });
 
-                const blackZone = this.add.zone(100, 515, 90, 120);
+                const blackZone = this.add.zone(1100, 515, 90, 120);
                 blackZone.setInteractive();
 
                 blackZone.on("pointerdown", () => {
@@ -633,7 +634,7 @@
 
                     for (const move of selectedMoves) {
                         if (move.bear_off === true) {
-                            const x = player === "white" ? 1100 : 100;
+                            const x = player === "white" ? 100 : 1100;
                             const y = player === "white" ? 160 : 515;
 
                             g.lineStyle(4, C.legal, 0.95);
@@ -720,8 +721,8 @@
                     return [];
                 }
 
-                const size = values.length > 2 ? 21 : 24;
-                const gap = 4;
+                const size = values.length > 2 ? 30 : 38;
+                const gap = 10;
                 const positions = values.length > 2
                     ? values.map((_, index) => ({
                         x: 600 + (index % 2 ? 1 : -1) * (size / 2 + gap / 2),
@@ -778,7 +779,7 @@
                 const whiteOff = game.off.white || 0;
                 const blackOff = game.off.black || 0;
 
-                const whiteText = this.add.text(1100, 145, "БЕЛЫЕ\n" + whiteOff + " / 15", {
+                const whiteText = this.add.text(100, 145, "БЕЛЫЕ\n" + whiteOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "13px",
                     color: "#f4e4c4",
@@ -786,7 +787,7 @@
                     align: "center"
                 }).setOrigin(0.5);
 
-                const blackText = this.add.text(100, 500, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
+                const blackText = this.add.text(1100, 500, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "13px",
                     color: "#f4e4c4",
@@ -797,7 +798,7 @@
                 this.addDynamic(whiteText);
                 this.addDynamic(blackText);
 
-                const activeX = game.turn === "white" ? 1100 : 100;
+                const activeX = game.turn === "white" ? 100 : 1100;
                 const activeColor = game.turn === "white" ? C.cream : C.black;
                 const marker = this.add.graphics();
                 marker.fillStyle(activeColor, 0.95);
@@ -1054,7 +1055,7 @@
                 !game ||
                 game.status !== "playing" ||
                 game.turn !== currentState?.player ||
-                !(game.dice || []).length ||
+                (!(game.dice || []).length && !(game.used_dice || []).length) ||
                 getLegalMoves().length > 0
             ) {
                 return;
