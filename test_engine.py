@@ -925,7 +925,7 @@ class TestHomeAndBearingOff(unittest.TestCase):
             can_bear_off(game, WHITE, 17, 6)
         )
         self.assertFalse(
-            can_move(game, WHITE, 18, 6)
+            can_move(game, WHITE, 17, 6)
         )
 
     def test_overshoot_allowed_from_farthest_checker(self):
