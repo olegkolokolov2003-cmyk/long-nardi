@@ -117,7 +117,9 @@ class TestLongNardiGameCompletion(unittest.TestCase):
         self.assertEqual(game["status"], "playing")
         self.assertIn(game["turn"], engine.PLAYERS)
         self.assertEqual(game["turn"], opening["first_player"])
-        self.assertEqual(len(game["dice"]), 2)
+        self.assertIn(len(game["dice"]), (2, 4))
+        if len(game["dice"]) == 4:
+            self.assertEqual(len(set(game["dice"])), 1)
         self.assertNotEqual(opening["white"], opening["black"])
 
     def test_bearing_off_preserves_total_checkers(self):
