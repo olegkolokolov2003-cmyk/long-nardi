@@ -733,7 +733,7 @@ class TestBlocking(unittest.TestCase):
     def test_direct_detection_of_six_point_block(self):
         game = empty_playing_game()
 
-        for point in (18, 17, 16, 15, 14, 13):
+        for point in (6, 5, 4, 3, 2, 1):
             game["board"][point - 1][WHITE] = 1
 
         game["board"][11][BLACK] = 15
@@ -749,7 +749,7 @@ class TestBlocking(unittest.TestCase):
     def test_block_does_not_lock_opponent_ahead_of_it(self):
         game = empty_playing_game()
 
-        for point in (18, 17, 16, 15, 14, 13):
+        for point in (6, 5, 4, 3, 2, 1):
             game["board"][point - 1][WHITE] = 1
 
         game["board"][21][BLACK] = 15
@@ -765,7 +765,7 @@ class TestBlocking(unittest.TestCase):
     def test_block_does_not_lock_if_opponent_has_checker_off(self):
         game = empty_playing_game()
 
-        for point in (18, 17, 16, 15, 14, 13):
+        for point in (6, 5, 4, 3, 2, 1):
             game["board"][point - 1][WHITE] = 1
 
         game["board"][11][BLACK] = 14
@@ -830,7 +830,7 @@ class TestBlocking(unittest.TestCase):
     def test_block_detection_does_not_change_board(self):
         game = empty_playing_game()
 
-        for point in (18, 17, 16, 15, 14, 13):
+        for point in (6, 5, 4, 3, 2, 1):
             game["board"][point - 1][WHITE] = 1
 
         game["board"][11][BLACK] = 15
