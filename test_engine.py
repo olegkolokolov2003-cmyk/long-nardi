@@ -650,6 +650,26 @@ class TestLegalTurns(unittest.TestCase):
         self.assertTrue(
             all(turn[0]["die"] == 6 for turn in turns)
         )
+        
+    def test_double_uses_all_four_dice_when_possible(self):
+        game = empty_playing_game()
+        game["board"][10][WHITE] = 1
+        game["dice"] = [1, 1, 1, 1]
+
+        turns = get_legal_turns(game, WHITE)
+
+        self.assertTrue(turns)
+        self.assertTrue(
+            all(len(turn) == 4 for turn in turns)
+        )
+
+        self.assertTrue(
+            all(
+                all(move["die"] == 1 for move in turn)
+                for turn in turns
+            )
+        )
+
 
     def test_lower_die_is_used_if_higher_die_is_blocked(self):
         game = empty_playing_game()
