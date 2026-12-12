@@ -272,25 +272,25 @@ class TestLongNardiApp(unittest.TestCase):
         game_app.broadcast_state(created["room_id"])
         initial_state = self.find_event(client, "game_state")
         self.assertIn(
-            {"from": 12, "die": 2, "to": 10, "bear_off": False},
+            {"from": 24, "die": 2, "to": 22, "bear_off": False},
             initial_state["game"]["legal_moves"]
         )
 
-        client.emit("move_checker", {"from": 12, "die": 2})
+        client.emit("move_checker", {"from": 24, "die": 2})
         after_first = self.find_event(client, "game_state")
         self.assertEqual(after_first["game"]["dice"], [6])
         self.assertEqual(after_first["game"]["used_dice"], [2])
         self.assertIn(
-            {"from": 10, "die": 6, "to": 4, "bear_off": False},
+            {"from": 22, "die": 6, "to": 16, "bear_off": False},
             after_first["game"]["legal_moves"]
         )
 
-        client.emit("move_checker", {"from": 10, "die": 6})
+        client.emit("move_checker", {"from": 22, "die": 6})
         after_second = self.find_event(client, "game_state")
         self.assertEqual(after_second["game"]["dice"], [])
         self.assertEqual(after_second["game"]["used_dice"], [2, 6])
         self.assertEqual(
-            after_second["game"]["board"][3][engine.WHITE],
+            after_second["game"]["board"][15][engine.WHITE],
             1
         )
 
@@ -313,21 +313,21 @@ class TestLongNardiApp(unittest.TestCase):
         routes = game_app.get_allowed_turn_routes(game, engine.WHITE)
         route = next(
             route for route in routes
-            if route["from"] == 12
-            and route["to"] == 4
+            if route["from"] == 24
+            and route["to"] == 16
             and route["dice"] == [2, 6]
         )
         self.assertEqual(
             [(move["from"], move["die"], move["to"])
              for move in route["moves"]],
-            [(12, 2, 10), (10, 6, 4)]
+            [(24, 2, 22), (22, 6, 16)]
         )
 
         client.get_received()
         client.emit("move_sequence", {
             "moves": [
-                {"from": 12, "die": 2},
-                {"from": 10, "die": 6}
+                {"from": 24, "die": 2},
+                {"from": 22, "die": 6}
             ]
         })
 
@@ -339,8 +339,8 @@ class TestLongNardiApp(unittest.TestCase):
         state = payload["game"]
         self.assertEqual(state["dice"], [])
         self.assertEqual(state["used_dice"], [2, 6])
-        self.assertEqual(state["board"][3][engine.WHITE], 1)
-        self.assertEqual(state["board"][11][engine.WHITE], 14)
+        self.assertEqual(state["board"][15][engine.WHITE], 1)
+        self.assertEqual(state["board"][23][engine.WHITE], 14)
         self.assertEqual(payload["legal_routes"], [])
 
     def test_player_cannot_submit_route_that_skips_an_intermediate_point(self):
@@ -361,8 +361,8 @@ class TestLongNardiApp(unittest.TestCase):
 
         client.emit("move_sequence", {
             "moves": [
-                {"from": 12, "die": 2},
-                {"from": 10, "die": 5}
+                {"from": 24, "die": 2},
+                {"from": 22, "die": 5}
             ]
         })
 
