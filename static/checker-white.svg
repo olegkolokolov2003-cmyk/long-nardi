@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
 <defs>
- <radialGradient id="face" cx="32%" cy="24%" r="78%"><stop stop-color="#fffdf0"/><stop offset=".34" stop-color="#f2e3c2"/><stop offset=".72" stop-color="#d8bf91"/><stop offset="1" stop-color="#9d784c"/></radialGradient>
- <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".22" stop-color="#b58a54"/><stop offset=".5" stop-color="#f7e5b7"/><stop offset=".78" stop-color="#8b663c"/><stop offset="1" stop-color="#ead09b"/></linearGradient>
- <radialGradient id="shine" cx="26%" cy="18%" r="75%"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
- <filter id="shadow" x="-35%" y="-35%" width="170%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="3.2"/><feOffset dx="1" dy="4"/><feComponentTransfer><feFuncA type="linear" slope=".42"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="ivory" cx="28%" cy="20%" r="82%"><stop stop-color="#fffef8"/><stop offset=".3" stop-color="#f5e8cb"/><stop offset=".72" stop-color="#d6bd91"/><stop offset="1" stop-color="#92704a"/></radialGradient>
+ <linearGradient id="goldrim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4c9"/><stop offset=".22" stop-color="#a77c43"/><stop offset=".48" stop-color="#f6e1aa"/><stop offset=".76" stop-color="#896338"/><stop offset="1" stop-color="#e5c58b"/></linearGradient>
+ <radialGradient id="gloss" cx="25%" cy="15%" r="80%"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".36" stop-color="#fff" stop-opacity=".17"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="4"/><feOffset dx="1" dy="5"/><feComponentTransfer><feFuncA type="linear" slope=".48"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <g filter="url(#shadow)">
- <circle cx="64" cy="64" r="55" fill="#60401f"/>
- <circle cx="64" cy="61" r="53" fill="url(#rim)" stroke="#6e4c2b" stroke-width="2"/>
- <circle cx="64" cy="59" r="47" fill="url(#face)" stroke="#fff1cb" stroke-width="1.5"/>
- <circle cx="64" cy="59" r="40" fill="none" stroke="#a27c4c" stroke-opacity=".55" stroke-width="2"/>
- <circle cx="64" cy="59" r="35" fill="none" stroke="#fff6dc" stroke-opacity=".72" stroke-width="1.3"/>
- <circle cx="64" cy="59" r="25" fill="none" stroke="#b48b58" stroke-opacity=".48" stroke-width="1.2"/>
- <path d="M31 42 C39 23 62 16 81 25" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="3" stroke-linecap="round"/>
- <ellipse cx="46" cy="38" rx="18" ry="10" fill="url(#shine)"/>
- <circle cx="64" cy="59" r="47" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1"/>
+ <ellipse cx="64" cy="68" rx="55" ry="54" fill="#4d351d"/>
+ <circle cx="64" cy="62" r="54" fill="url(#goldrim)" stroke="#73502b" stroke-width="2"/>
+ <circle cx="64" cy="59" r="48" fill="url(#ivory)" stroke="#fff4d6" stroke-width="1.5"/>
+ <circle cx="64" cy="59" r="41" fill="none" stroke="#9e7848" stroke-opacity=".6" stroke-width="2"/>
+ <circle cx="64" cy="59" r="36" fill="none" stroke="#fff9e7" stroke-opacity=".8" stroke-width="1.5"/>
+ <circle cx="64" cy="59" r="27" fill="none" stroke="#b48b58" stroke-opacity=".48" stroke-width="1.2"/>
+ <path d="M29 43 C37 22 65 14 88 28" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
+ <ellipse cx="45" cy="37" rx="20" ry="12" fill="url(#gloss)"/>
+ <path d="M28 77 C43 91 81 94 99 75" fill="none" stroke="#8f6c43" stroke-opacity=".2" stroke-width="2"/>
 </g></svg>
