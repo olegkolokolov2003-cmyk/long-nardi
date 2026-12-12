@@ -354,7 +354,6 @@
                     // Point hit targets sit above the checker stack and own all clicks.
                     zone.setDepth(50);
                     zone.input.cursor = "pointer";
-                    zone.input.cursor = "pointer";
 
                     zone.on("pointerdown", () => {
                         this.handlePointClick(point);
