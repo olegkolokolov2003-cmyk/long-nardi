@@ -293,34 +293,34 @@ class TestDestinationAndProgress(unittest.TestCase):
         )
 
     def test_white_home_boundary(self):
-        self.assertTrue(is_in_home(WHITE, 18))
-        self.assertFalse(is_in_home(WHITE, 19))
+        self.assertTrue(is_in_home(WHITE, 6))
+        self.assertFalse(is_in_home(WHITE, 7))
 
     def test_black_home_boundary(self):
-        self.assertTrue(is_in_home(BLACK, 6))
-        self.assertFalse(is_in_home(BLACK, 7))
+        self.assertTrue(is_in_home(BLACK, 18))
+        self.assertFalse(is_in_home(BLACK, 19))
 
 
 class TestHeadRule(unittest.TestCase):
 
-    def test_first_player_can_move_one_checker_from_head(self):
+    def test_first_player_can_move_two_checkers_from_head_on_opening_double(self):
         game = opening_game()
         game["turn"] = WHITE
 
         self.assertEqual(
             get_head_limit(game, WHITE),
-            1
+            2
         )
 
-    def test_first_player_cannot_move_second_checker_from_head(self):
+    def test_first_player_can_move_second_checker_from_head_on_opening_double(self):
         game = opening_game()
         game["turn"] = WHITE
         game["head_moves"] = 1
-        game["board"][11][WHITE] = 14
-        game["board"][10][WHITE] = 1
+        game["board"][23][WHITE] = 14
+        game["board"][20][WHITE] = 1
 
-        self.assertFalse(
-            can_move(game, WHITE, 12, 3)
+        self.assertTrue(
+            can_move(game, WHITE, 24, 3)
         )
 
     def test_second_player_has_exception_on_double_three(self):
@@ -377,13 +377,13 @@ class TestHeadRule(unittest.TestCase):
             1
         )
 
-    def test_exception_does_not_apply_to_first_player(self):
+    def test_opening_double_exception_applies_to_first_player(self):
         game = opening_game((3, 3, 3, 3))
         game["turn"] = WHITE
 
         self.assertEqual(
             get_head_limit(game, WHITE),
-            1
+            2
         )
 
     def test_exception_does_not_apply_after_first_turn(self):
@@ -402,7 +402,7 @@ class TestHeadRule(unittest.TestCase):
         game["head_moves"] = 1
 
         self.assertTrue(
-            can_move(game, BLACK, 24, 3)
+            can_move(game, BLACK, 12, 3)
         )
 
     def test_second_player_cannot_move_third_from_head(self):
@@ -419,7 +419,7 @@ class TestHeadRule(unittest.TestCase):
         game["turn"] = WHITE
         game["head_moves"] = 0
 
-        updated = move_checker(game, WHITE, 12, 1)
+        updated = move_checker(game, WHITE, 24, 1)
 
         self.assertEqual(updated["head_moves"], 1)
 
@@ -849,7 +849,7 @@ class TestHomeAndBearingOff(unittest.TestCase):
 
     def test_checker_outside_home(self):
         game = empty_playing_game()
-        game["board"][17][WHITE] = 1
+        game["board"][5][WHITE] = 1
         game["board"][10][WHITE] = 1
 
         self.assertFalse(
@@ -858,8 +858,8 @@ class TestHomeAndBearingOff(unittest.TestCase):
 
     def test_all_white_checkers_in_home(self):
         game = empty_playing_game()
-        game["board"][17][WHITE] = 5
-        game["board"][16][WHITE] = 10
+        game["board"][5][WHITE] = 5
+        game["board"][4][WHITE] = 10
 
         self.assertTrue(
             all_in_home(game, WHITE)
@@ -867,8 +867,8 @@ class TestHomeAndBearingOff(unittest.TestCase):
 
     def test_all_black_checkers_in_home(self):
         game = empty_playing_game()
-        game["board"][5][BLACK] = 10
-        game["board"][4][BLACK] = 5
+        game["board"][17][BLACK] = 10
+        game["board"][16][BLACK] = 5
 
         self.assertTrue(
             all_in_home(game, BLACK)
@@ -882,48 +882,48 @@ class TestHomeAndBearingOff(unittest.TestCase):
 
     def test_white_checker_cannot_leave_home_while_other_checkers_are_outside(self):
         game = empty_playing_game()
-        game["board"][17][WHITE] = 1
+        game["board"][5][WHITE] = 1
         game["board"][10][WHITE] = 14
         game["dice"] = [6]
 
-        self.assertTrue(is_in_home(WHITE, 18))
+        self.assertTrue(is_in_home(WHITE, 6))
         self.assertFalse(all_in_home(game, WHITE))
-        self.assertFalse(can_move(game, WHITE, 18, 6))
+        self.assertFalse(can_move(game, WHITE, 6, 6))
 
     def test_black_checker_cannot_leave_home_while_other_checkers_are_outside(self):
         game = empty_playing_game()
         game["turn"] = BLACK
-        game["board"][5][BLACK] = 1
+        game["board"][17][BLACK] = 1
         game["board"][10][BLACK] = 14
         game["dice"] = [6]
 
-        self.assertTrue(is_in_home(BLACK, 6))
+        self.assertTrue(is_in_home(BLACK, 18))
         self.assertFalse(all_in_home(game, BLACK))
-        self.assertFalse(can_move(game, BLACK, 6, 6))
+        self.assertFalse(can_move(game, BLACK, 18, 6))
 
     def test_checker_already_home_can_move_inside_home_before_all_arrive(self):
         game = empty_playing_game()
-        game["board"][17][WHITE] = 1
+        game["board"][5][WHITE] = 1
         game["board"][10][WHITE] = 14
         game["dice"] = [2]
 
-        self.assertTrue(can_move(game, WHITE, 18, 2))
-        updated = move_checker(game, WHITE, 18, 2)
-        self.assertEqual(updated["board"][15][WHITE], 1)
-        self.assertEqual(updated["board"][17][WHITE], 0)
+        self.assertTrue(can_move(game, WHITE, 6, 2))
+        updated = move_checker(game, WHITE, 6, 2)
+        self.assertEqual(updated["board"][3][WHITE], 1)
+        self.assertEqual(updated["board"][5][WHITE], 0)
         self.assertEqual(updated["off"][WHITE], 0)
 
     def test_exact_bearing_off(self):
         game = empty_playing_game()
-        game["board"][17][WHITE] = 1
+        game["board"][5][WHITE] = 1
         game["off"][WHITE] = 14
         game["dice"] = [6]
 
         self.assertTrue(
-            can_bear_off(game, WHITE, 18, 6)
+            can_bear_off(game, WHITE, 6, 6)
         )
 
-        updated = move_checker(game, WHITE, 18, 6)
+        updated = move_checker(game, WHITE, 6, 6)
 
         self.assertEqual(updated["off"][WHITE], 15)
         self.assertEqual(updated["status"], "finished")
@@ -931,52 +931,52 @@ class TestHomeAndBearingOff(unittest.TestCase):
 
     def test_cannot_bear_off_from_empty_point(self):
         game = empty_playing_game()
-        game["board"][16][WHITE] = 1
+        game["board"][4][WHITE] = 1
         game["dice"] = [6]
 
         self.assertFalse(
-            can_bear_off(game, WHITE, 18, 6)
+            can_bear_off(game, WHITE, 6, 6)
         )
 
     def test_cannot_bear_off_before_all_checkers_reach_home(self):
         game = empty_playing_game()
-        game["board"][17][WHITE] = 1
+        game["board"][5][WHITE] = 1
         game["board"][10][WHITE] = 1
         game["dice"] = [6]
 
         self.assertFalse(
-            can_bear_off(game, WHITE, 18, 6)
+            can_bear_off(game, WHITE, 6, 6)
         )
 
     def test_cannot_overshoot_if_farther_checker_exists(self):
         game = empty_playing_game()
-        game["board"][17][WHITE] = 1
-        game["board"][16][WHITE] = 1
+        game["board"][5][WHITE] = 1
+        game["board"][4][WHITE] = 1
         game["dice"] = [6]
 
         self.assertFalse(
-            can_bear_off(game, WHITE, 17, 6)
+            can_bear_off(game, WHITE, 5, 6)
         )
         self.assertFalse(
-            can_move(game, WHITE, 17, 6)
+            can_move(game, WHITE, 5, 6)
         )
 
     def test_overshoot_allowed_from_farthest_checker(self):
         game = empty_playing_game()
-        game["board"][16][WHITE] = 1
+        game["board"][4][WHITE] = 1
         game["dice"] = [6]
 
         self.assertTrue(
-            can_bear_off(game, WHITE, 17, 6)
+            can_bear_off(game, WHITE, 5, 6)
         )
 
     def test_exact_bearing_off_from_last_home_point(self):
         game = empty_playing_game()
-        game["board"][17][WHITE] = 1
+        game["board"][5][WHITE] = 1
         game["dice"] = [6]
 
         self.assertTrue(
-            can_bear_off(game, WHITE, 18, 6)
+            can_bear_off(game, WHITE, 6, 6)
         )
 
     def test_black_can_bear_off_last_checker(self):
@@ -986,7 +986,7 @@ class TestHomeAndBearingOff(unittest.TestCase):
         game["off"][BLACK] = 14
         game["dice"] = [1]
 
-        updated = move_checker(game, BLACK, 1, 1)
+        updated = move_checker(game, BLACK, 13, 1)
 
         self.assertEqual(updated["off"][BLACK], 15)
         self.assertEqual(updated["status"], "finished")
@@ -1000,23 +1000,23 @@ class TestHomeAndBearingOff(unittest.TestCase):
         game["dice"] = [1]
 
         self.assertFalse(
-            can_bear_off(game, BLACK, 1, 1)
+            can_bear_off(game, BLACK, 13, 1)
         )
 
     def test_bearing_off_increments_off_count_once(self):
         game = empty_playing_game()
-        game["board"][17][WHITE] = 2
+        game["board"][5][WHITE] = 2
         game["off"][WHITE] = 13
         game["dice"] = [6]
 
-        updated = move_checker(game, WHITE, 18, 6)
+        updated = move_checker(game, WHITE, 6, 6)
 
         self.assertEqual(updated["off"][WHITE], 14)
-        self.assertEqual(updated["board"][17][WHITE], 1)
+        self.assertEqual(updated["board"][5][WHITE], 1)
 
     def test_invalid_player_cannot_bear_off(self):
         game = empty_playing_game()
-        game["board"][17][WHITE] = 1
+        game["board"][5][WHITE] = 1
 
         self.assertFalse(
             can_bear_off(game, "unknown", 18, 6)
@@ -1024,7 +1024,7 @@ class TestHomeAndBearingOff(unittest.TestCase):
 
     def test_boolean_point_cannot_bear_off(self):
         game = empty_playing_game()
-        game["board"][17][WHITE] = 1
+        game["board"][5][WHITE] = 1
 
         self.assertFalse(
             can_bear_off(game, WHITE, True, 6)
@@ -1032,7 +1032,7 @@ class TestHomeAndBearingOff(unittest.TestCase):
 
     def test_boolean_die_cannot_bear_off(self):
         game = empty_playing_game()
-        game["board"][17][WHITE] = 1
+        game["board"][5][WHITE] = 1
 
         self.assertFalse(
             can_bear_off(game, WHITE, 18, True)
@@ -1176,7 +1176,7 @@ class TestLegalTurns(unittest.TestCase):
         game = empty_playing_game()
         game["board"][10][WHITE] = 1
 
-        game["board"][4][BLACK] = 1
+        game["board"][16][BLACK] = 1
         game["board"][3][BLACK] = 1
         game["dice"] = [1, 6]
 
