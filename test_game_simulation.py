@@ -146,7 +146,7 @@ class TestLongNardiSimulation(unittest.TestCase):
                 )
             )
 
-        for turn_number in range(120):
+        for turn_number in range(500):
             if game["status"] == "finished":
                 break
 
@@ -203,14 +203,10 @@ class TestLongNardiSimulation(unittest.TestCase):
 
             self.assert_board_integrity(game)
 
-        if game["status"] == "finished":
-            self.assert_finished_game_integrity(game)
-        else:
-            self.assertEqual(game["status"], "playing")
-            self.assert_board_integrity(game)
+        self.assert_finished_game_integrity(game)
         return game
 
-    def test_long_simulations_preserve_integrity(self):
+    def test_complete_random_games_reach_a_valid_winner(self):
         for seed in (101, 202):
             with self.subTest(seed=seed):
                 self.simulate_complete_game(seed)
