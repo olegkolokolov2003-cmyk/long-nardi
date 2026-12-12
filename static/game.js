@@ -532,10 +532,8 @@
                 const checker = this.add.image(position.x, y, texture);
                 checker.setDisplaySize(44, 44);
                 checker.setDepth(10);
-                checker.setInteractive(
-                    new Phaser.Geom.Circle(64, 59, 45),
-                    Phaser.Geom.Circle.Contains
-                );
+                // Use the sprite's real displayed bounds as its hit area.
+                checker.setInteractive({ useHandCursor: true });
                 if (Number.isInteger(point)) {
                     checker.on("pointerdown", () => this.handlePointClick(point));
                 }
