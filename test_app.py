@@ -131,6 +131,30 @@ class TestLongNardiApp(unittest.TestCase):
             else black_client
         )
 
+    @staticmethod
+    def make_simple_white_game():
+        game = engine.new_game()
+
+        game["status"] = "playing"
+        game["turn"] = engine.WHITE
+        game["dice"] = [1]
+        game["used_dice"] = []
+        game["head_moves"] = 0
+
+        game["board"] = [
+            {
+                engine.WHITE: 0,
+                engine.BLACK: 0
+            }
+            for _ in range(engine.POINTS_COUNT)
+        ]
+
+        game["board"][engine.HEADS[engine.WHITE] - 1][
+            engine.WHITE
+        ] = engine.CHECKERS_PER_PLAYER
+
+        return game
+
     def test_home_page(self):
         response = game_app.app.test_client().get("/")
 
@@ -430,6 +454,11 @@ class TestLongNardiApp(unittest.TestCase):
 
         move = moves[0]
 
+        self.assertIn("from", move)
+        self.assertIn("die", move)
+        self.assertIn("to", move)
+        self.assertIn("bear_off", move)
+
         previous_board = [
             point.copy()
             for point in game["board"]
@@ -451,6 +480,94 @@ class TestLongNardiApp(unittest.TestCase):
             move["die"],
             updated_game["used_dice"]
         )
+
+    def test_server_move_metadata_contains_correct_destination(self):
+        game = self.make_simple_white_game()
+
+        moves = game_app.get_allowed_first_moves(
+            game,
+            engine.WHITE
+        )
+
+        self.assertTrue(moves)
+
+        for move in moves:
+            self.assertEqual(
+                move["to"],
+                engine.get_destination(
+                    engine.WHITE,
+                    move["from"],
+                    move["die"]
+                )
+            )
+            self.assertFalse(move["bear_off"])
+
+    def test_server_move_metadata_marks_bearing_off(self):
+        game = engine.new_game()
+
+        game["status"] = "playing"
+        game["turn"] = engine.WHITE
+        game["dice"] = [6]
+        game["used_dice"] = []
+        game["head_moves"] = 0
+
+        game["board"] = [
+            {
+                engine.WHITE: 0,
+                engine.BLACK: 0
+            }
+            for _ in range(engine.POINTS_COUNT)
+        ]
+
+        game["board"][18 - 1][engine.WHITE] = 1
+
+        moves = game_app.get_allowed_first_moves(
+            game,
+            engine.WHITE
+        )
+
+        self.assertEqual(len(moves), 1)
+
+        self.assertEqual(moves[0]["from"], 18)
+        self.assertEqual(moves[0]["die"], 6)
+        self.assertIsNone(moves[0]["to"])
+        self.assertTrue(moves[0]["bear_off"])
+
+    def test_server_does_not_mark_normal_move_as_bearing_off(self):
+        game = self.make_simple_white_game()
+
+        moves = game_app.get_allowed_first_moves(
+            game,
+            engine.WHITE
+        )
+
+        self.assertTrue(moves)
+
+        for move in moves:
+            self.assertIs(move["bear_off"], False)
+            self.assertIsNotNone(move["to"])
+
+    def test_opponent_does_not_receive_current_player_legal_moves(self):
+        game = self.make_simple_white_game()
+
+        game["dice"] = [1, 2]
+
+        current_player_moves = (
+            game_app.get_allowed_first_moves(
+                game,
+                engine.WHITE
+            )
+        )
+
+        opponent_moves = (
+            game_app.get_allowed_first_moves(
+                game,
+                engine.BLACK
+            )
+        )
+
+        self.assertTrue(current_player_moves)
+        self.assertEqual(opponent_moves, [])
 
     def test_cannot_finish_turn_before_using_available_moves(self):
         white, black, room_id, created = (
