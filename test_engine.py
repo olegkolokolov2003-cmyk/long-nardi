@@ -1474,5 +1474,64 @@ class TestTurnManagement(unittest.TestCase):
         self.assertEqual(game, original)
 
 
+
+class TestRandomizedGameIntegrity(unittest.TestCase):
+
+    def test_seeded_full_game_simulations_preserve_all_checkers(self):
+        import random
+
+        rng = random.Random(20261212)
+
+        for game_number in range(20):
+            game, _ = start_game()
+
+            for turn_index in range(250):
+                if game["status"] == "finished":
+                    break
+
+                player = game["turn"]
+                if not game["dice"] and not game["used_dice"]:
+                    game = begin_turn(game, player)
+
+                sequences = get_legal_turns(game, player)
+                self.assertTrue(sequences)
+
+                sequence = rng.choice(sequences)
+                for move in sequence:
+                    game = move_checker(
+                        game,
+                        player,
+                        move["from"],
+                        move["die"]
+                    )
+                    self.assertEqual(
+                        sum(point[player] for point in game["board"])
+                        + game["off"][player],
+                        CHECKERS_PER_PLAYER,
+                        msg=f"game={game_number}, turn={turn_index}, player={player}"
+                    )
+                    self.assertGreaterEqual(game["off"][player], 0)
+                    self.assertTrue(
+                        all(
+                            point[WHITE] >= 0 and point[BLACK] >= 0
+                            for point in game["board"]
+                        )
+                    )
+
+                    if game["status"] == "finished":
+                        break
+
+                if game["status"] != "finished":
+                    game = change_turn(game)
+
+            self.assertIn(game["status"], ("playing", "finished"))
+            for player in (WHITE, BLACK):
+                self.assertEqual(
+                    sum(point[player] for point in game["board"])
+                    + game["off"][player],
+                    CHECKERS_PER_PLAYER
+                )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
