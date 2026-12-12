@@ -92,6 +92,13 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn('checker.input.cursor = "pointer"', source)
         self.assertIn("const spacing = 13.5;", source)
 
+    def test_single_die_step_keeps_checker_selected_for_legal_continuation(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        self.assertIn("preferredNextPoint =", source)
+        self.assertIn("route.moves.length === 1", source)
+        self.assertIn("Number.isInteger(route.moves[0].to)", source)
+        self.assertIn("nextMoves.some(move => move.from === preferredNextPoint)", source)
+
     def test_client_loads_both_beveled_checker_assets(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg"', source)
