@@ -47,7 +47,7 @@ jobs:
 
           html = Path("templates/index.html").read_text()
           match = re.search(
-              r"<script>\\s*(.*?)\\s*</script>",
+              r"<script>\s*(.*?)\s*</script>",
               html,
               re.DOTALL
           )
@@ -55,7 +55,7 @@ jobs:
               raise SystemExit("Inline client script was not found.")
 
           source = re.sub(
-              r"\\{\\{.*?\\}\\}",
+              r"\{\{.*?\}\}",
               '""',
               match.group(1),
               flags=re.DOTALL
