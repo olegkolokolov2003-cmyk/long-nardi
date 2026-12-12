@@ -849,7 +849,9 @@ class TestLongNardiApp(unittest.TestCase):
 
         room = game_app.rooms[room_id]
         old_sid = room["players"][engine.WHITE]
+        other_sid = room["players"][engine.BLACK]
         self.assertIsNotNone(old_sid)
+        self.assertIsNotNone(other_sid)
 
         new_client = self.make_client()
         self.save_mock.side_effect = RuntimeError(
@@ -876,9 +878,9 @@ class TestLongNardiApp(unittest.TestCase):
             game_app.sid_to_room.get(old_sid),
             room_id
         )
-        self.assertNotIn(
-            new_client.eio_sid,
-            game_app.sid_to_room
+        self.assertEqual(
+            set(game_app.sid_to_room),
+            {old_sid, other_sid}
         )
 
     def test_invalid_reconnect_token_is_rejected(self):
