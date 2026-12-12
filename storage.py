@@ -13,7 +13,9 @@ _storage_lock = threading.RLock()
 
 ROOM_CODE_PATTERN = re.compile(r"^[A-Z0-9]{8}$")
 PLAYERS = ("white", "black")
-GAME_STATUSES = ("waiting", "opening", "playing", "finished")
+GAME_STATUSES = ("opening", "playing", "finished")
+CHECKERS_PER_PLAYER = 15
+POINTS_COUNT = 24
 
 
 def get_connection():
@@ -113,34 +115,61 @@ def _validate_game(game):
     if game.get("status") not in GAME_STATUSES:
         return False
 
-    if "board" in game and not _validate_board(game["board"]):
+    board = game.get("board")
+    off = game.get("off")
+    if not _validate_board(board) or not _validate_off(off):
         return False
 
-    if "off" in game and not _validate_off(game["off"]):
-        return False
-
-    turn = game.get("turn")
-
-    if turn is not None and turn not in PLAYERS:
-        return False
-
-    for field in ("dice", "used_dice"):
-        values = game.get(field, [])
-
-        if not isinstance(values, list):
+    # Every saved position must account for all 15 checkers per player.
+    for player in PLAYERS:
+        if sum(point[player] for point in board) + off[player] != CHECKERS_PER_PLAYER:
             return False
 
-        if any(
-            type(value) is not int or not 1 <= value <= 6
-            for value in values
-        ):
+    if game.get("turn") not in PLAYERS:
+        return False
+
+    dice = game.get("dice")
+    used_dice = game.get("used_dice")
+    if not isinstance(dice, list) or not isinstance(used_dice, list):
+        return False
+    if len(dice) > 4 or len(used_dice) > 4:
+        return False
+    if any(type(value) is not int or not 1 <= value <= 6 for value in dice + used_dice):
+        return False
+
+    status = game["status"]
+    winner = game.get("winner")
+    if status == "finished":
+        if winner not in PLAYERS or off[winner] != CHECKERS_PER_PLAYER or dice:
             return False
+    else:
+        if winner is not None or any(off[p] == CHECKERS_PER_PLAYER for p in PLAYERS):
+            return False
+
+    if status == "opening" and (dice or used_dice):
+        return False
+
+    head_moves = game.get("head_moves", 0)
+    if type(head_moves) is not int or not 0 <= head_moves <= 4:
+        return False
+
+    turn_number = game.get("turn_number", {p: 0 for p in PLAYERS})
+    if not isinstance(turn_number, dict):
+        return False
+    if any(type(turn_number.get(p, 0)) is not int or turn_number.get(p, 0) < 0 for p in PLAYERS):
+        return False
 
     return True
 
 
 def _validate_room(room):
     if not isinstance(room, dict):
+        return False
+
+    players = room.get("players")
+    if not isinstance(players, dict):
+        return False
+    if any(players.get(player) is not None and not isinstance(players.get(player), str) for player in PLAYERS):
         return False
 
     if not _validate_player_tokens(
@@ -158,8 +187,8 @@ def save_room(room_id, room):
     if not _validate_room_id(room_id):
         raise ValueError("Некорректный код комнаты")
 
-    if not isinstance(room, dict):
-        raise ValueError("Некорректные данные комнаты")
+    if not _validate_room(room):
+        raise ValueError("Некорректное или неполное состояние комнаты")
 
     data = deepcopy(room)
 
@@ -221,6 +250,7 @@ def load_rooms():
             if not _validate_room(room):
                 continue
 
+            room = deepcopy(room)
             room["players"] = {
                 "white": None,
                 "black": None
