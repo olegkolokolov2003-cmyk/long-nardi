@@ -8,8 +8,14 @@ os.environ.setdefault(
     "test-secret-key-for-long-nardi-123456789"
 )
 
-import app as game_app
+import storage
+
+with patch.object(storage, "initialize_database"), \
+     patch.object(storage, "load_rooms", return_value={}):
+    import app as game_app
+
 import game_engine as engine
+
 
 
 class TestLongNardiApp(unittest.TestCase):
