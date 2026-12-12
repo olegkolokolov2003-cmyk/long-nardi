@@ -493,6 +493,9 @@ def schedule_bot_turn(room_id):
 def run_bot_turn(room_id):
     try:
         socketio.sleep(0.7)
+
+        # First publish the bot's dice. The player should see the bot begin
+        # its turn instead of receiving one unexplained final position.
         with rooms_lock:
             room = rooms.get(room_id)
             if (not room or not room.get("bot") or not both_players_connected(room)
@@ -505,31 +508,92 @@ def run_bot_turn(room_id):
                 game = room["game"]
                 if not game["dice"] and not game["used_dice"]:
                     game = engine.begin_turn(game, BLACK)
-                sequence = choose_bot_turn(game)
-                for move in sequence:
-                    game = engine.move_checker(game, BLACK, move["from"], move["die"])
-                    if game["status"] == "finished":
-                        break
-                if game["status"] == "playing":
-                    game = engine.change_turn(game)
-
                 room["game"] = game
                 if not save_room_safely(room_id, room):
                     room["game"] = previous_game
                     socketio.emit("game_error", {
-                        "message": "Не удалось сохранить ход бота. Обнови страницу и попробуй восстановить игру."
+                        "message": "Не удалось сохранить бросок бота. Попробуй обновить игру."
                     }, to=room["players"].get(WHITE))
                     return
                 broadcast_state(room_id)
             except (ValueError, KeyError, IndexError):
                 room["game"] = previous_game
-                logger.exception("Ошибка хода бота в комнате %s", room_id)
+                logger.exception("Ошибка броска бота в комнате %s", room_id)
                 socketio.emit("game_error", {
-                    "message": "Не удалось выполнить ход бота. Состояние партии сохранено."
+                    "message": "Не удалось выполнить бросок бота."
+                }, to=room["players"].get(WHITE))
+                return
+
+        socketio.sleep(0.65)
+
+        with rooms_lock:
+            room = rooms.get(room_id)
+            if (not room or not room.get("bot") or not both_players_connected(room)
+                    or room["game"].get("status") != "playing"
+                    or room["game"].get("turn") != BLACK):
+                return
+            sequence = choose_bot_turn(room["game"])
+
+        # Apply and publish every checker movement separately, with a short
+        # pause so the board visibly animates the bot's turn.
+        for move in sequence:
+            socketio.sleep(0.55)
+            with rooms_lock:
+                room = rooms.get(room_id)
+                if (not room or not room.get("bot") or not both_players_connected(room)
+                        or room["game"].get("status") != "playing"
+                        or room["game"].get("turn") != BLACK):
+                    return
+
+                previous_game = deepcopy(room["game"])
+                try:
+                    game = engine.move_checker(
+                        room["game"], BLACK, move["from"], move["die"]
+                    )
+                    room["game"] = game
+                    if not save_room_safely(room_id, room):
+                        room["game"] = previous_game
+                        socketio.emit("game_error", {
+                            "message": "Не удалось сохранить ход бота."
+                        }, to=room["players"].get(WHITE))
+                        return
+                    broadcast_state(room_id)
+                    if game["status"] == "finished":
+                        return
+                except (ValueError, KeyError, IndexError):
+                    room["game"] = previous_game
+                    logger.exception("Ошибка хода бота в комнате %s", room_id)
+                    socketio.emit("game_error", {
+                        "message": "Не удалось выполнить ход бота."
+                    }, to=room["players"].get(WHITE))
+                    return
+
+        with rooms_lock:
+            room = rooms.get(room_id)
+            if (not room or not room.get("bot") or not both_players_connected(room)
+                    or room["game"].get("status") != "playing"
+                    or room["game"].get("turn") != BLACK):
+                return
+
+            previous_game = deepcopy(room["game"])
+            try:
+                game = engine.change_turn(room["game"])
+                room["game"] = game
+                if not save_room_safely(room_id, room):
+                    room["game"] = previous_game
+                    socketio.emit("game_error", {
+                        "message": "Не удалось завершить ход бота."
+                    }, to=room["players"].get(WHITE))
+                    return
+                broadcast_state(room_id)
+            except (ValueError, KeyError, IndexError):
+                room["game"] = previous_game
+                logger.exception("Ошибка завершения хода бота в комнате %s", room_id)
+                socketio.emit("game_error", {
+                    "message": "Не удалось завершить ход бота."
                 }, to=room["players"].get(WHITE))
     finally:
         bot_turns_pending.discard(room_id)
-
 
 @socketio.on("join_game")
 def on_join_game(data=None):
