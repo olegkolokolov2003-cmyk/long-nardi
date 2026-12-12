@@ -471,7 +471,7 @@ socket.on("game_state", data => {
         showGameMessage(
             (data.game.legal_moves || []).length > 0
                 ? "Твой ход: выбери подсвеченную шашку, затем конечный пункт. Обе кости можно пройти одной шашкой."
-                : "Нет доступных ходов. Нажми «Завершить ход»."
+                : "Нет доступных ходов — автоматически передаём ход."
         );
     } else if (data.game.status === "playing") {
         showGameMessage(
