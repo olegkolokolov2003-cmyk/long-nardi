@@ -181,6 +181,30 @@ class TestLongNardiApp(unittest.TestCase):
             )
         )
 
+    def test_turn_routes_do_not_skip_blocked_intermediate_point(self):
+        game = self.make_simple_white_game()
+        game["board"] = [
+            {engine.WHITE: 0, engine.BLACK: 0}
+            for _ in range(engine.POINTS_COUNT)
+        ]
+        game["board"][11][engine.WHITE] = 1
+        game["board"][9][engine.BLACK] = 1
+        game["dice"] = [2, 6]
+
+        routes = game_app.get_allowed_turn_routes(
+            game,
+            engine.WHITE
+        )
+
+        self.assertFalse(
+            any(
+                route["from"] == 12
+                and route["to"] == 4
+                and [move["die"] for move in route["moves"]] == [2, 6]
+                for route in routes
+            )
+        )
+
     def test_home_page(self):
         response = game_app.app.test_client().get("/")
 
