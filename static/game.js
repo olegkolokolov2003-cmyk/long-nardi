@@ -41,6 +41,7 @@
     let actionTimeout = null;
     let disconnected = false;
     let sessionReplaced = false;
+    let boardDiceRollRequested = false;
 
     const container = document.getElementById("board-container");
     const rollButton = document.getElementById("roll-dice");
@@ -689,7 +690,6 @@
                 const remaining = Array.isArray(game.dice) ? game.dice : [];
                 const used = Array.isArray(game.used_dice) ? game.used_dice : [];
                 const values = [...remaining, ...used];
-                const graphics = this.add.graphics();
                 const label = this.add.text(600, 270, "ИГРОВЫЕ КОСТИ", {
                     fontFamily: "Arial",
                     fontSize: "10px",
@@ -708,7 +708,7 @@
                         align: "center"
                     }).setOrigin(0.5);
                     this.addDynamic(waiting);
-                    return;
+                    return [];
                 }
 
                 const size = values.length > 2 ? 21 : 24;
@@ -723,24 +723,27 @@
                         y: 340
                     }));
 
+                const diceObjects = [];
                 values.forEach((value, index) => {
                     const { x, y } = positions[index];
                     const isUsed = index >= remaining.length;
                     const alpha = isUsed ? 0.32 : 1;
                     const half = size / 2;
+                    const die = this.add.container(x, y);
+                    const face = this.add.graphics();
 
-                    graphics.fillStyle(0x000000, 0.38 * alpha);
-                    graphics.fillRoundedRect(x - half + 3, y - half + 5, size, size, 7);
-                    graphics.fillStyle(0x8e7048, alpha);
-                    graphics.fillRoundedRect(x - half, y - half + 2, size, size, 7);
-                    graphics.fillStyle(0xf4e6c8, alpha);
-                    graphics.fillRoundedRect(x - half, y - half - 1, size, size, 7);
-                    graphics.lineStyle(1.2, 0xc4a777, alpha);
-                    graphics.strokeRoundedRect(x - half, y - half - 1, size, size, 7);
-                    graphics.fillStyle(0x38291d, alpha);
+                    face.fillStyle(0x000000, 0.38 * alpha);
+                    face.fillRoundedRect(-half + 3, -half + 5, size, size, 6);
+                    face.fillStyle(0x8e7048, alpha);
+                    face.fillRoundedRect(-half, -half + 2, size, size, 6);
+                    face.fillStyle(0xf4e6c8, alpha);
+                    face.fillRoundedRect(-half, -half - 1, size, size, 6);
+                    face.lineStyle(1.2, 0xc4a777, alpha);
+                    face.strokeRoundedRect(-half, -half - 1, size, size, 6);
+                    face.fillStyle(0x38291d, alpha);
 
                     const p = size * 0.25;
-                    const pip = Math.max(2.2, size * 0.075);
+                    const pip = Math.max(2, size * 0.075);
                     const dots = {
                         1: [[0, 0]],
                         2: [[-p, -p], [p, p]],
@@ -751,11 +754,15 @@
                     }[value] || [];
 
                     for (const [dx, dy] of dots) {
-                        graphics.fillCircle(x + dx, y + dy, pip);
+                        face.fillCircle(dx, dy, pip);
                     }
+
+                    die.add(face);
+                    this.addDynamic(die);
+                    diceObjects.push(die);
                 });
 
-                this.addDynamic(graphics);
+                return diceObjects;
             }
 
             drawOffCounters(game) {
@@ -848,6 +855,24 @@
                 }
 
                 this.drawOffCounters(game);
+                const boardDice = this.drawBoardDice(game);
+                if (boardDiceRollRequested && boardDice.length) {
+                    boardDice.forEach((die, index) => {
+                        const targetY = die.y;
+                        die.y -= 42 + index * 7;
+                        die.angle = index % 2 ? -160 : 160;
+                        die.setScale(0.72);
+                        this.tweens.add({
+                            targets: die,
+                            y: targetY,
+                            angle: 0,
+                            scale: 1,
+                            duration: 720,
+                            ease: "Bounce.easeOut"
+                        });
+                    });
+                    boardDiceRollRequested = false;
+                }
                 updateControls();
             }
         }
@@ -929,6 +954,7 @@
 
     socket.on("game_error", data => {
         stopDiceAnimation();
+        boardDiceRollRequested = false;
         finishPendingAction();
 
         showMessage(data?.message || "Ошибка игры.");
@@ -1004,7 +1030,7 @@
 
             selectedPoint = null;
 
-            animateDice();
+            boardDiceRollRequested = true;
 
             socket.emit("roll_dice");
         });
