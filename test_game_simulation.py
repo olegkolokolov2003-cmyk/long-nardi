@@ -130,6 +130,56 @@ class TestLongNardiSimulation(unittest.TestCase):
 
         return game
 
+    def simulate_complete_game(self, seed):
+        rng = random.Random(seed)
+        game, opening = engine.start_game()
+
+        self.assert_board_integrity(game)
+        self.assertIn(opening["first_player"], engine.PLAYERS)
+
+        for turn_number in range(2000):
+            if game["status"] == "finished":
+                break
+
+            player = game["turn"]
+            self.assertIn(player, engine.PLAYERS)
+
+            if not game["dice"]:
+                game = engine.begin_turn(game, player)
+
+            legal_turns = engine.get_legal_turns(game, player)
+            self.assertTrue(
+                legal_turns,
+                f"Нет вариантов хода в полной партии, ход {turn_number}"
+            )
+
+            sequence = rng.choice(legal_turns)
+
+            for move in sequence:
+                game = engine.move_checker(
+                    game,
+                    player,
+                    move["from"],
+                    move["die"]
+                )
+                self.assert_board_integrity(game)
+
+                if game["status"] == "finished":
+                    break
+
+            if game["status"] == "playing":
+                game = engine.change_turn(game)
+
+            self.assert_board_integrity(game)
+
+        self.assert_finished_game_integrity(game)
+        return game
+
+    def test_complete_random_games_reach_a_valid_winner(self):
+        for seed in (101, 202):
+            with self.subTest(seed=seed):
+                self.simulate_complete_game(seed)
+
     def test_random_games_preserve_checker_counts(self):
         for game_number in range(8):
             with self.subTest(game=game_number):
