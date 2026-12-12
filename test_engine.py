@@ -880,6 +880,39 @@ class TestHomeAndBearingOff(unittest.TestCase):
         self.assertTrue(all_in_home(game, WHITE))
         self.assertTrue(all_in_home(game, BLACK))
 
+    def test_white_checker_cannot_leave_home_while_other_checkers_are_outside(self):
+        game = empty_playing_game()
+        game["board"][17][WHITE] = 1
+        game["board"][10][WHITE] = 14
+        game["dice"] = [6]
+
+        self.assertTrue(is_in_home(WHITE, 18))
+        self.assertFalse(all_in_home(game, WHITE))
+        self.assertFalse(can_move(game, WHITE, 18, 6))
+
+    def test_black_checker_cannot_leave_home_while_other_checkers_are_outside(self):
+        game = empty_playing_game()
+        game["turn"] = BLACK
+        game["board"][5][BLACK] = 1
+        game["board"][10][BLACK] = 14
+        game["dice"] = [6]
+
+        self.assertTrue(is_in_home(BLACK, 6))
+        self.assertFalse(all_in_home(game, BLACK))
+        self.assertFalse(can_move(game, BLACK, 6, 6))
+
+    def test_checker_already_home_can_move_inside_home_before_all_arrive(self):
+        game = empty_playing_game()
+        game["board"][17][WHITE] = 1
+        game["board"][10][WHITE] = 14
+        game["dice"] = [2]
+
+        self.assertTrue(can_move(game, WHITE, 18, 2))
+        updated = move_checker(game, WHITE, 18, 2)
+        self.assertEqual(updated["board"][15][WHITE], 1)
+        self.assertEqual(updated["board"][17][WHITE], 0)
+        self.assertEqual(updated["off"][WHITE], 0)
+
     def test_exact_bearing_off(self):
         game = empty_playing_game()
         game["board"][17][WHITE] = 1
