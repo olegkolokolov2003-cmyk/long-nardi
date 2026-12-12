@@ -292,6 +292,30 @@ class TestStorage(unittest.TestCase):
         mock_connection.assert_not_called()
 
     @patch("storage.get_connection")
+    def test_save_rejects_malformed_double(self, mock_connection):
+        invalid = deepcopy(self.room)
+        invalid["game"]["status"] = "playing"
+        invalid["game"]["turn"] = game_engine.WHITE
+        invalid["game"]["dice"] = [4, 4, 4, 5]
+
+        with self.assertRaises(ValueError):
+            storage.save_room("ROOM1234", invalid)
+
+        mock_connection.assert_not_called()
+
+    @patch("storage.get_connection")
+    def test_save_rejects_duplicate_non_double(self, mock_connection):
+        invalid = deepcopy(self.room)
+        invalid["game"]["status"] = "playing"
+        invalid["game"]["turn"] = game_engine.WHITE
+        invalid["game"]["dice"] = [3, 3]
+
+        with self.assertRaises(ValueError):
+            storage.save_room("ROOM1234", invalid)
+
+        mock_connection.assert_not_called()
+
+    @patch("storage.get_connection")
     def test_load_skips_incomplete_active_turn_dice(self, mock_connection):
         invalid = deepcopy(self.room)
         invalid["game"]["status"] = "playing"
