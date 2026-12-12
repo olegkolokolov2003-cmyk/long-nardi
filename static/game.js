@@ -672,7 +672,7 @@
 
                         const pos = pointPosition(move.to);
                         const targetCount = game.board[move.to - 1][player] || 0;
-                        const visible = Math.min(targetCount, 12);
+                        const visible = Math.min(targetCount, 15);
                         const hintY = targetCount > 0
                             ? (pos.side === "top"
                                 ? 78 + (visible - 1) * 16
@@ -846,6 +846,19 @@
                 const newTurnKey =
                     `${game.turn}:${(game.dice || []).join(",")}`;
 
+                const previousHadDice =
+                    previousTurnKey !== null &&
+                    previousTurnKey.split(":").slice(1).join(":").length > 0;
+                const hasDice = (game.dice || []).length > 0;
+
+                if (
+                    game.status === "playing" &&
+                    hasDice &&
+                    (previousTurnKey === null || !previousHadDice)
+                ) {
+                    boardDiceRollRequested = true;
+                }
+
                 if (
                     previousTurnKey !== null &&
                     previousTurnKey !== newTurnKey
@@ -866,14 +879,6 @@
                 }
 
                 this.clearDynamicObjects();
-
-                if (
-                    previousTurnKey === null &&
-                    game.status === "playing" &&
-                    (game.dice || []).length > 0
-                ) {
-                    boardDiceRollRequested = true;
-                }
 
                 for (let point = 1; point <= 24; point++) {
                     const position = pointPosition(point);
