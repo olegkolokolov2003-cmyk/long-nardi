@@ -125,6 +125,8 @@ def _validate_game(game):
         if sum(point[player] for point in board) + off[player] != CHECKERS_PER_PLAYER:
             return False
 
+    status = game["status"]
+
     turn = game.get("turn")
     if status == "opening":
         if turn is not None and turn not in PLAYERS:
@@ -141,7 +143,6 @@ def _validate_game(game):
     if any(type(value) is not int or not 1 <= value <= 6 for value in dice + used_dice):
         return False
 
-    status = game["status"]
     winner = game.get("winner")
     if status == "finished":
         if winner not in PLAYERS or off[winner] != CHECKERS_PER_PLAYER or dice:
