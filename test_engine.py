@@ -457,13 +457,13 @@ class TestMovement(unittest.TestCase):
 
     def test_move_wraps_around_board(self):
         game = empty_playing_game()
-        game["board"][0][WHITE] = 1
+        game["board"][12][WHITE] = 1
         game["dice"] = [1]
 
-        updated = move_checker(game, WHITE, 1, 1)
+        updated = move_checker(game, WHITE, 13, 1)
 
-        self.assertEqual(updated["board"][0][WHITE], 0)
-        self.assertEqual(updated["board"][23][WHITE], 1)
+        self.assertEqual(updated["board"][12][WHITE], 0)
+        self.assertEqual(updated["board"][11][WHITE], 1)
 
     def test_cannot_enter_opponent_point(self):
         game = empty_playing_game()
@@ -660,74 +660,74 @@ class TestBlocking(unittest.TestCase):
 
     def test_cannot_lock_all_fifteen_opponent_checkers(self):
         game = empty_playing_game()
-        game["board"][23][BLACK] = 15
+        game["board"][11][BLACK] = 15
 
-        for point in (18, 17, 16, 15, 14):
+        for point in (6, 5, 4, 3, 2):
             game["board"][point - 1][WHITE] = 1
 
-        game["board"][18][WHITE] = 1
+        game["board"][6][WHITE] = 1
         game["dice"] = [6]
 
         self.assertFalse(
-            can_move(game, WHITE, 19, 6)
+            can_move(game, WHITE, 7, 6)
         )
 
     def test_six_point_block_is_allowed_if_opponent_has_passed(self):
         game = empty_playing_game()
-        game["board"][23][BLACK] = 1
-        game["board"][10][BLACK] = 14
+        game["board"][11][BLACK] = 1
+        game["board"][22][BLACK] = 14
 
-        for point in (18, 17, 16, 15, 14):
+        for point in (6, 5, 4, 3, 2):
             game["board"][point - 1][WHITE] = 1
 
-        game["board"][18][WHITE] = 1
+        game["board"][6][WHITE] = 1
         game["dice"] = [6]
 
         self.assertTrue(
-            can_move(game, WHITE, 19, 6)
+            can_move(game, WHITE, 7, 6)
         )
 
     def test_cannot_lock_all_checkers_with_block_crossing_boundary(self):
         game = empty_playing_game()
-        game["board"][18][BLACK] = 15
+        game["board"][6][BLACK] = 15
 
-        for point in (2, 1, 24, 23, 22):
+        for point in (14, 13, 12, 11, 10):
             game["board"][point - 1][WHITE] = 1
 
-        game["board"][3][WHITE] = 1
+        game["board"][15][WHITE] = 1
         game["dice"] = [1]
 
         self.assertFalse(
-            can_move(game, WHITE, 4, 1)
+            can_move(game, WHITE, 16, 1)
         )
 
     def test_wrapped_block_is_not_allowed_if_opponent_is_before_it(self):
         game = empty_playing_game()
 
-        for point in (3, 2, 1, 24, 23):
+        for point in (15, 14, 13, 12, 11):
             game["board"][point - 1][WHITE] = 1
 
-        game["board"][4][WHITE] = 1
-        game["board"][9][BLACK] = 15
+        game["board"][16][WHITE] = 1
+        game["board"][21][BLACK] = 15
         game["dice"] = [1]
 
         self.assertFalse(
-            can_move(game, WHITE, 5, 1)
+            can_move(game, WHITE, 17, 1)
         )
 
     def test_block_is_allowed_if_opponent_has_checker_off(self):
         game = empty_playing_game()
-        game["board"][23][BLACK] = 14
+        game["board"][11][BLACK] = 14
         game["off"][BLACK] = 1
 
-        for point in (18, 17, 16, 15, 14):
+        for point in (6, 5, 4, 3, 2):
             game["board"][point - 1][WHITE] = 1
 
-        game["board"][18][WHITE] = 1
+        game["board"][6][WHITE] = 1
         game["dice"] = [6]
 
         self.assertTrue(
-            can_move(game, WHITE, 19, 6)
+            can_move(game, WHITE, 7, 6)
         )
 
     def test_direct_detection_of_six_point_block(self):
@@ -736,7 +736,7 @@ class TestBlocking(unittest.TestCase):
         for point in (18, 17, 16, 15, 14, 13):
             game["board"][point - 1][WHITE] = 1
 
-        game["board"][23][BLACK] = 15
+        game["board"][11][BLACK] = 15
 
         self.assertTrue(
             would_lock_all_opponent_checkers(
@@ -752,7 +752,7 @@ class TestBlocking(unittest.TestCase):
         for point in (18, 17, 16, 15, 14, 13):
             game["board"][point - 1][WHITE] = 1
 
-        game["board"][9][BLACK] = 15
+        game["board"][21][BLACK] = 15
 
         self.assertFalse(
             would_lock_all_opponent_checkers(
@@ -768,7 +768,7 @@ class TestBlocking(unittest.TestCase):
         for point in (18, 17, 16, 15, 14, 13):
             game["board"][point - 1][WHITE] = 1
 
-        game["board"][23][BLACK] = 14
+        game["board"][11][BLACK] = 14
         game["off"][BLACK] = 1
 
         self.assertFalse(
@@ -782,10 +782,10 @@ class TestBlocking(unittest.TestCase):
     def test_direct_detection_of_block_crossing_boundary(self):
         game = empty_playing_game()
 
-        for point in (3, 2, 1, 24, 23, 22):
+        for point in (15, 14, 13, 12, 11, 10):
             game["board"][point - 1][WHITE] = 1
 
-        game["board"][9][BLACK] = 15
+        game["board"][21][BLACK] = 15
 
         self.assertTrue(
             would_lock_all_opponent_checkers(
@@ -798,10 +798,10 @@ class TestBlocking(unittest.TestCase):
     def test_black_six_point_block_locks_all_white_checkers(self):
         game = empty_playing_game()
 
-        for point in (6, 5, 4, 3, 2, 1):
+        for point in (18, 17, 16, 15, 14, 13):
             game["board"][point - 1][BLACK] = 1
 
-        game["board"][11][WHITE] = 15
+        game["board"][23][WHITE] = 15
 
         self.assertTrue(
             would_lock_all_opponent_checkers(
@@ -814,10 +814,10 @@ class TestBlocking(unittest.TestCase):
     def test_black_block_does_not_lock_white_checkers_after_it(self):
         game = empty_playing_game()
 
-        for point in (6, 5, 4, 3, 2, 1):
+        for point in (18, 17, 16, 15, 14, 13):
             game["board"][point - 1][BLACK] = 1
 
-        game["board"][17][WHITE] = 15
+        game["board"][5][WHITE] = 15
 
         self.assertFalse(
             would_lock_all_opponent_checkers(
@@ -833,7 +833,7 @@ class TestBlocking(unittest.TestCase):
         for point in (18, 17, 16, 15, 14, 13):
             game["board"][point - 1][WHITE] = 1
 
-        game["board"][23][BLACK] = 15
+        game["board"][11][BLACK] = 15
         original = deepcopy(game["board"])
 
         would_lock_all_opponent_checkers(
@@ -1156,10 +1156,10 @@ class TestLegalTurns(unittest.TestCase):
 
     def test_only_higher_die_is_used_when_lower_die_is_blocked(self):
         game = empty_playing_game()
-        game["board"][10][WHITE] = 1
+        game["board"][22][WHITE] = 1
 
-        game["board"][9][BLACK] = 1
-        game["board"][3][BLACK] = 1
+        game["board"][21][BLACK] = 1
+        game["board"][15][BLACK] = 1
         game["dice"] = [1, 6]
 
         turns = get_legal_turns(game, WHITE)
@@ -1174,10 +1174,10 @@ class TestLegalTurns(unittest.TestCase):
 
     def test_lower_die_is_used_if_higher_die_is_blocked(self):
         game = empty_playing_game()
-        game["board"][10][WHITE] = 1
+        game["board"][22][WHITE] = 1
 
-        game["board"][16][BLACK] = 1
-        game["board"][3][BLACK] = 1
+        game["board"][4][BLACK] = 1
+        game["board"][15][BLACK] = 1
         game["dice"] = [1, 6]
 
         turns = get_legal_turns(game, WHITE)
