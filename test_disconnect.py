@@ -130,6 +130,69 @@ class TestLongNardiDisconnect(unittest.TestCase):
             server.rooms[room_id]["game"],
             saved_game
         )
+    def test_reconnect_restores_partially_played_turn_to_both_players(self):
+        white, black, room_id = self.create_two_players()
+
+        game = server.rooms[room_id]["game"]
+        player = game["turn"]
+        current = white if player == "white" else black
+        opponent = black if player == "white" else white
+        token = server.rooms[room_id]["player_tokens"][player]
+
+        current.emit("roll_dice")
+        self.assertIsNotNone(self.get_event(current, "game_state"))
+        self.get_event(opponent, "game_state")
+
+        game = server.rooms[room_id]["game"]
+        moves = server.get_allowed_first_moves(game, player)
+        self.assertTrue(moves)
+
+        move = moves[0]
+        current.emit(
+            "move_checker",
+            {
+                "from": move["from"],
+                "die": move["die"]
+            }
+        )
+
+        self.assertIsNotNone(self.get_event(current, "game_state"))
+        self.assertIsNotNone(self.get_event(opponent, "game_state"))
+
+        saved_game = deepcopy(server.rooms[room_id]["game"])
+        self.assertTrue(saved_game["used_dice"])
+
+        current.disconnect()
+
+        returning = self.new_client()
+        returning.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": token
+            }
+        )
+
+        returning_events = returning.get_received()
+        opponent_events = opponent.get_received()
+
+        self.assertIn(
+            "game_rejoined",
+            [event["name"] for event in returning_events]
+        )
+        self.assertIn(
+            "game_state",
+            [event["name"] for event in returning_events]
+        )
+        self.assertIn(
+            "game_state",
+            [event["name"] for event in opponent_events]
+        )
+        self.assertEqual(
+            server.rooms[room_id]["game"],
+            saved_game
+        )
+
     def test_return_to_menu_allows_creating_new_game(self):
         white, black, room_id = self.create_two_players()
 
