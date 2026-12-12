@@ -351,6 +351,32 @@ class TestHeadRule(unittest.TestCase):
             2
         )
 
+    def test_opening_double_head_exception_survives_first_actual_move(self):
+        game = opening_game((3, 3, 3, 3))
+        game["turn"] = BLACK
+        game["board"][11][BLACK] = 14
+        game["board"][8][BLACK] = 1
+
+        after_first = move_checker(game, BLACK, 12, 3)
+
+        self.assertEqual(after_first["dice"], [3, 3, 3])
+        self.assertEqual(after_first["used_dice"], [3])
+        self.assertEqual(get_head_limit(after_first, BLACK), 2)
+        self.assertTrue(can_move(after_first, BLACK, 12, 3))
+
+    def test_opening_double_head_exception_stops_after_two_head_moves(self):
+        game = opening_game((4, 4, 4, 4))
+        game["turn"] = BLACK
+        game["board"][11][BLACK] = 13
+        game["board"][7][BLACK] = 1
+        game["board"][3][BLACK] = 1
+
+        after_first = move_checker(game, BLACK, 12, 4)
+        after_second = move_checker(after_first, BLACK, 12, 4)
+
+        self.assertEqual(after_second["head_moves"], 2)
+        self.assertFalse(can_move(after_second, BLACK, 12, 4))
+
     def test_second_player_can_move_second_checker_from_head_on_first_turn_double(self):
         game = opening_game((3, 3, 3, 3))
         game["turn"] = BLACK
