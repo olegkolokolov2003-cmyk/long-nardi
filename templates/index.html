@@ -461,6 +461,22 @@ socket.on("game_state", data => {
                 ? "Поздравляем! Ты победил!"
                 : "Партия завершена."
         );
+    } else if (
+        data.game.status === "playing" &&
+        data.game.turn === data.player &&
+        (data.game.dice || []).length > 0
+    ) {
+        showGameMessage(
+            (data.game.legal_moves || []).length > 0
+                ? "Твой ход: нажми на подсвеченную шашку, затем на подсвеченный пункт."
+                : "Нет доступных ходов. Нажми «Завершить ход»."
+        );
+    } else if (data.game.status === "playing") {
+        showGameMessage(
+            data.game.turn === data.player
+                ? "Твой ход. Нажми «Бросить кости»."
+                : "Ход соперника. Ожидаем его ход."
+        );
     }
 });
 
