@@ -81,6 +81,7 @@ def new_game():
         "status": "opening",
         "winner": None,
         "opening": None,
+        "rules_version": 2,
     }
 
 
