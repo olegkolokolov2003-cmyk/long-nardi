@@ -1,5 +1,6 @@
 
 import unittest
+from copy import deepcopy
 from unittest.mock import patch
 
 import app as server
@@ -93,7 +94,9 @@ class TestFinishedGameNetwork(unittest.TestCase):
 
         self.finish_game(room_id)
 
-        game_before = server.rooms[room_id]["game"].copy()
+        game_before = deepcopy(
+            server.rooms[room_id]["game"]
+        )
 
         for client in (white, black):
             for event_name, payload in (
@@ -101,22 +104,41 @@ class TestFinishedGameNetwork(unittest.TestCase):
                 ("move_checker", {"from": 12, "die": 1}),
                 ("finish_turn", None)
             ):
-                client.emit(event_name, payload)
+                with self.subTest(
+                    event=event_name,
+                    client=client
+                ):
+                    client.emit(event_name, payload)
 
-                error = self.find_event(client, "game_error")
+                    error = self.find_event(
+                        client,
+                        "game_error"
+                    )
 
-                self.assertIsNotNone(
-                    error,
-                    f"{event_name} должен быть отклонён"
-                )
+                    self.assertIsNotNone(
+                        error,
+                        f"{event_name} должен быть отклонён"
+                    )
 
         self.assertEqual(
-            server.rooms[room_id]["game"]["status"],
-            game_before["status"]
+            server.rooms[room_id]["game"],
+            game_before
         )
+
+    def test_finished_game_does_not_change_after_broadcast(self):
+        white, black, room_id = self.start_game()
+
+        self.finish_game(room_id)
+
+        game_before = deepcopy(
+            server.rooms[room_id]["game"]
+        )
+
+        server.broadcast_state(room_id)
+
         self.assertEqual(
-            server.rooms[room_id]["game"]["winner"],
-            game_before["winner"]
+            server.rooms[room_id]["game"],
+            game_before
         )
 
 
