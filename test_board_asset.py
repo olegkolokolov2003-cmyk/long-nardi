@@ -61,6 +61,12 @@ class TestBoardAsset(unittest.TestCase):
                     for element in root.iter()
                 ))
 
+    def test_legal_move_hints_render_above_checker_images(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        self.assertIn("g.setDepth(20);", source)
+        self.assertIn("setDepth(21)", source)
+        self.assertIn("zone.setDepth(50)", source)
+
     def test_client_loads_both_beveled_checker_assets(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg"', source)
