@@ -10,7 +10,7 @@
     }
 
     const WIDTH = 1200;
-    const HEIGHT = 680;
+    const HEIGHT = 675;
 
     const C = {
         woodDark: 0x211109,
@@ -52,38 +52,19 @@
     }
 
     container.style.width = "100%";
-    container.style.aspectRatio = "1200 / 680";
+    container.style.aspectRatio = "1200 / 675";
 
     function pointPosition(point) {
         if (point >= 1 && point <= 6) {
-            return {
-                x: 520 - (point - 1) * 65,
-                y: 625,
-                side: "bottom"
-            };
+            return { x: 491 - (point - 1) * 61, y: 612, side: "bottom" };
         }
-
         if (point >= 7 && point <= 12) {
-            return {
-                x: 680 + (point - 7) * 65,
-                y: 625,
-                side: "bottom"
-            };
+            return { x: 666 + (point - 7) * 72.2, y: 612, side: "bottom" };
         }
-
         if (point >= 13 && point <= 18) {
-            return {
-                x: 1010 - (point - 13) * 65,
-                y: 55,
-                side: "top"
-            };
+            return { x: 1027 - (point - 13) * 72.2, y: 38, side: "top" };
         }
-
-        return {
-            x: 120 + (point - 19) * 65,
-            y: 55,
-            side: "top"
-        };
+        return { x: 186 + (point - 19) * 61, y: 38, side: "top" };
     }
 
     function getGame() {
@@ -232,6 +213,10 @@
                 this.dynamicObjects = [];
             }
 
+            preload() {
+                this.load.image("board-art", "/static/board.webp");
+            }
+
             create() {
                 boardScene = this;
 
@@ -260,80 +245,20 @@
             }
 
             drawBoard() {
-                const graphics = this.add.graphics();
-
-                graphics.fillStyle(0x080b09, 0.45);
-                graphics.fillRoundedRect(14, 18, 1172, 650, 22);
-
-                graphics.fillStyle(0x241309);
-                graphics.fillRoundedRect(18, 12, 1164, 650, 20);
-
-                graphics.fillStyle(0x59351f);
-                graphics.fillRoundedRect(25, 19, 1150, 636, 16);
-
-                graphics.fillStyle(0x93633b);
-                graphics.fillRoundedRect(31, 25, 1138, 624, 13);
-
-                graphics.fillStyle(0x3b2417);
-                graphics.fillRoundedRect(38, 32, 1124, 610, 10);
-
-                graphics.lineStyle(2, 0xd5ad70, 0.85);
-                graphics.strokeRoundedRect(29, 23, 1142, 628, 13);
-
-                graphics.lineStyle(1, 0xe2c18e, 0.35);
-                graphics.strokeRoundedRect(42, 36, 1116, 602, 7);
-
-                graphics.fillStyle(0x102b23);
-                graphics.fillRect(48, 42, 1104, 596);
-
-                graphics.fillStyle(0x174236);
-                graphics.fillRect(53, 47, 1094, 586);
-
-                graphics.lineStyle(1, 0x7ca18a, 0.045);
-
-                for (let y = 55; y < 630; y += 9) {
-                    graphics.lineBetween(55, y, 1145, y);
-                }
-
-                graphics.fillStyle(0x24150d);
-                graphics.fillRect(548, 42, 104, 596);
-
-                graphics.fillStyle(0x694329);
-                graphics.fillRect(557, 47, 86, 586);
-
-                graphics.fillStyle(0x3d2719);
-                graphics.fillRect(565, 47, 70, 586);
-
-                graphics.lineStyle(2, 0xc49a61, 0.65);
-                graphics.lineBetween(557, 48, 557, 632);
-                graphics.lineBetween(643, 48, 643, 632);
+                const board = this.add.image(WIDTH / 2, HEIGHT / 2, "board-art");
+                board.setDisplaySize(WIDTH, HEIGHT);
+                board.setDepth(-20);
 
                 for (let point = 1; point <= 24; point++) {
-                    this.drawPoint(graphics, point);
-                }
-
-                this.add.text(600, 340, "LONG NARDI", {
-                    fontFamily: "Georgia",
-                    fontSize: "13px",
-                    color: "#d9b477",
-                    fontStyle: "bold",
-                    letterSpacing: 3
-                }).setOrigin(0.5);
-
-                const rivets = [
-                    [43, 40], [1157, 40],
-                    [43, 630], [1157, 630]
-                ];
-
-                for (const [x, y] of rivets) {
-                    graphics.fillStyle(0x1b1009);
-                    graphics.fillCircle(x, y, 5);
-
-                    graphics.fillStyle(0xd2ad76);
-                    graphics.fillCircle(x, y, 3);
-
-                    graphics.fillStyle(0xffe3ad, 0.7);
-                    graphics.fillCircle(x - 1, y - 1, 1);
+                    const pos = pointPosition(point);
+                    this.add.text(pos.x, pos.side === "top" ? 22 : 651, String(point), {
+                        fontFamily: "Georgia",
+                        fontSize: "11px",
+                        color: "#f0d7a8",
+                        fontStyle: "bold",
+                        stroke: "#2b160b",
+                        strokeThickness: 2
+                    }).setOrigin(0.5).setDepth(2);
                 }
             }
 
@@ -416,14 +341,14 @@
             }
 
             createOffZones() {
-                const whiteZone = this.add.zone(600, 145, 78, 70);
+                const whiteZone = this.add.zone(1100, 340, 90, 120);
                 whiteZone.setInteractive();
 
                 whiteZone.on("pointerdown", () => {
                     this.handleBearOffClick("white");
                 });
 
-                const blackZone = this.add.zone(600, 535, 78, 70);
+                const blackZone = this.add.zone(100, 340, 90, 120);
                 blackZone.setInteractive();
 
                 blackZone.on("pointerdown", () => {
@@ -837,54 +762,33 @@
                 const whiteOff = game.off.white || 0;
                 const blackOff = game.off.black || 0;
 
-                const whiteText = this.add.text(
-                    600, 82, "СНЯТО: " + whiteOff,
-                    {
-                        fontFamily: "Arial",
-                        fontSize: "11px",
-                        color: "#f2e5ca",
-                        fontStyle: "bold"
-                    }
-                ).setOrigin(0.5);
+                const whiteText = this.add.text(1100, 285, "БЕЛЫЕ\n" + whiteOff + " / 15, {
+                    fontFamily: "Arial",
+                    fontSize: "13px",
+                    color: "#f4e4c4",
+                    fontStyle: "bold",
+                    align: "center"
+                }).setOrigin(0.5);
 
-                const blackText = this.add.text(
-                    600, 598, "СНЯТО: " + blackOff,
-                    {
-                        fontFamily: "Arial",
-                        fontSize: "11px",
-                        color: "#f2e5ca",
-                        fontStyle: "bold"
-                    }
-                ).setOrigin(0.5);
+                const blackText = this.add.text(100, 285, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
+                    fontFamily: "Arial",
+                    fontSize: "13px",
+                    color: "#f4e4c4",
+                    fontStyle: "bold",
+                    align: "center"
+                }).setOrigin(0.5);
 
                 this.addDynamic(whiteText);
                 this.addDynamic(blackText);
 
-                const activeY =
-                    game.turn === "white" ? 145 : 535;
-
-                const activeColor =
-                    game.turn === "white" ? C.cream : C.black;
-
-                const tray = this.add.graphics();
-
-                tray.fillStyle(0x000000, 0.3);
-                tray.fillRoundedRect(
-                    565, activeY - 28, 70, 56, 8
-                );
-
-                tray.lineStyle(2, C.gold, 0.75);
-                tray.strokeRoundedRect(
-                    565, activeY - 28, 70, 56, 8
-                );
-
-                tray.fillStyle(activeColor, 0.95);
-                tray.fillCircle(600, activeY, 15);
-
-                tray.lineStyle(2, C.gold, 0.8);
-                tray.strokeCircle(600, activeY, 15);
-
-                this.addDynamic(tray);
+                const activeX = game.turn === "white" ? 1100 : 100;
+                const activeColor = game.turn === "white" ? C.cream : C.black;
+                const marker = this.add.graphics();
+                marker.fillStyle(activeColor, 0.95);
+                marker.fillCircle(activeX, 385, 9);
+                marker.lineStyle(2, C.gold, 0.9);
+                marker.strokeCircle(activeX, 385, 9);
+                this.addDynamic(marker);
             }
 
             renderState(data) {
