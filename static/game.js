@@ -858,14 +858,14 @@
                 }
 
                 const isDoubleRoll = values.length > 2;
-                const size = isDoubleRoll ? 27 : 42;
+                const size = isDoubleRoll ? 30 : 44;
                 const positions = isDoubleRoll
                     ? values.map((_, index) => ({
-                        x: centerX + (index % 2 ? 14 : -14),
-                        y: centerY - 14 + Math.floor(index / 2) * 28
+                        x: centerX + (index % 2 ? 18 : -18),
+                        y: centerY - 18 + Math.floor(index / 2) * 36
                     }))
                     : values.map((_, index) => ({
-                        x: centerX,
+                        x: centerX + (index === 0 ? -10 : 10),
                         y: centerY + (index === 0 ? -23 : 23)
                     }));
                 const diceObjects = [];
@@ -1048,19 +1048,20 @@
                     boardDice.forEach((die, index) => {
                         const targetX = die.x;
                         const targetY = die.y;
-                        die.x += index % 2 ? 118 : -118;
-                        die.y -= 82 + index * 9;
-                        die.angle = index % 2 ? -720 : 720;
-                        die.setScale(0.58);
+                        const direction = index % 2 ? 1 : -1;
+                        die.x += direction * (124 + (index % 3) * 16);
+                        die.y -= 86 + index * 11;
+                        die.angle = index % 2 ? -900 : 1080;
+                        die.setScale(0.52);
                         this.tweens.add({
                             targets: die,
                             x: targetX,
                             y: targetY,
-                            angle: 0,
+                            angle: index % 2 ? 2 : -2,
                             scaleX: 1,
                             scaleY: 1,
-                            duration: 1080,
-                            delay: index * 75,
+                            duration: 920,
+                            delay: index * 65,
                             ease: "Bounce.easeOut"
                         });
                     });
