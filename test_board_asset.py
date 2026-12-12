@@ -101,7 +101,10 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("checker.setDisplaySize(48, 48)", source)
         self.assertIn("halo.strokeCircle(0, 0, 12)", source)
         self.assertIn("duration: 820", source)
-        self.assertIn("const spacing = 13.5;", source)
+        self.assertIn("function getCheckerSpacing(count)", source)
+        self.assertIn("Math.min(27, 189 / (visible - 1))", source)
+        self.assertIn("getCheckerStackY(pos.side, visible)", source)
+        self.assertNotIn("13.5", source)
 
     def test_single_die_step_keeps_checker_selected_for_legal_continuation(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
