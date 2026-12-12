@@ -379,6 +379,20 @@ class TestBlocking(unittest.TestCase):
         game["dice"] = [1]
 
         self.assertFalse(can_move(game, WHITE, 5, 1))
+        
+    def test_block_is_allowed_if_opponent_has_checker_off(self):
+        game = empty_playing_game()
+        game["board"][23][BLACK] = 14
+        game["off"][BLACK] = 1
+
+        for point in (18, 17, 16, 15, 14):
+            game["board"][point - 1][WHITE] = 1
+
+        game["board"][18][WHITE] = 1
+        game["dice"] = [6]
+
+        self.assertTrue(can_move(game, WHITE, 19, 6))
+
 
 
 
