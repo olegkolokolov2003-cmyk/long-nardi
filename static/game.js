@@ -711,6 +711,9 @@
                 const fly = index => {
                     if (index >= targets.length || !ghost.active) {
                         if (ghost.active) ghost.destroy();
+                        if (currentState && boardScene === this) {
+                            this.renderState(currentState);
+                        }
                         return;
                     }
                     this.tweens.add({
@@ -994,13 +997,34 @@
 
                 this.clearDynamicObjects();
 
+                const movingRoute = pendingAnimationMoves;
+                const finalMove = movingRoute?.[movingRoute.length - 1];
+
                 for (let point = 1; point <= 24; point++) {
                     const position = pointPosition(point);
                     const stack = game.board[point - 1];
+                    const whiteCount = Math.max(
+                        0,
+                        stack.white - (
+                            finalMove &&
+                            player === "white" &&
+                            !finalMove.bear_off &&
+                            finalMove.to === point ? 1 : 0
+                        )
+                    );
+                    const blackCount = Math.max(
+                        0,
+                        stack.black - (
+                            finalMove &&
+                            player === "black" &&
+                            !finalMove.bear_off &&
+                            finalMove.to === point ? 1 : 0
+                        )
+                    );
 
                     this.drawCheckerStack(
                         position,
-                        stack.white,
+                        whiteCount,
                         "white",
                         point === selectedPoint &&
                         player === "white"
@@ -1008,7 +1032,7 @@
 
                     this.drawCheckerStack(
                         position,
-                        stack.black,
+                        blackCount,
                         "black",
                         point === selectedPoint &&
                         player === "black"
