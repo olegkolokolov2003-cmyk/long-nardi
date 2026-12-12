@@ -328,6 +328,7 @@ class TestMovement(unittest.TestCase):
         self.assertEqual(updated["used_dice"], [3])
 
 
+
 class TestBlocking(unittest.TestCase):
 
     def test_cannot_lock_all_fifteen_opponent_checkers(self):
@@ -359,13 +360,13 @@ class TestBlocking(unittest.TestCase):
         game = empty_playing_game()
         game["board"][18][BLACK] = 15
 
-        for point in (24, 23, 22, 21, 20):
+        for point in (2, 1, 24, 23, 22):
             game["board"][point - 1][WHITE] = 1
 
-        game["board"][1][WHITE] = 1
+        game["board"][3][WHITE] = 1
         game["dice"] = [1]
 
-        self.assertFalse(can_move(game, WHITE, 2, 1))
+        self.assertFalse(can_move(game, WHITE, 4, 1))
 
     def test_wrapped_block_is_not_allowed_if_opponent_is_before_it(self):
         game = empty_playing_game()
@@ -378,6 +379,7 @@ class TestBlocking(unittest.TestCase):
         game["dice"] = [1]
 
         self.assertFalse(can_move(game, WHITE, 5, 1))
+
 
 
 class TestHomeAndBearingOff(unittest.TestCase):
