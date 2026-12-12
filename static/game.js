@@ -1173,7 +1173,7 @@
 
         const continuationPoint = preferredNextPoint;
         preferredNextPoint = null;
-        const nextMoves = data.game?.legal_moves || [];
+        const nextMoves = data.game?.legal_moves ?? data.legal_moves ?? [];
         const canContinueSameChecker =
             continuationPoint !== null &&
             data.game?.turn === data.player &&
