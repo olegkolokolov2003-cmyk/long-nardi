@@ -184,32 +184,6 @@ def can_bear_off(game, player, start_point, dice_value):
     return True
 
 
-
-    progress = get_progress(player, start_point)
-    distance = POINTS_COUNT - progress
-
-    if dice_value < distance:
-        return False
-
-    if dice_value == distance:
-        return True
-
-    # Большей костью можно снять шашку только
-    # с самого дальнего от выхода занятого пункта.
-    for point in range(1, POINTS_COUNT + 1):
-        count = game["board"][point - 1][player]
-
-        if not count:
-            continue
-
-        other_progress = get_progress(player, point)
-
-        if other_progress < progress:
-            return False
-
-    return True
-
-
 def get_head_limit(game, player):
     """
     Одна шашка с головы за ход.
