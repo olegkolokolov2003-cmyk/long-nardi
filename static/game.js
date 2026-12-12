@@ -759,6 +759,79 @@
                 this.addDynamic(g);
             }
 
+            drawBoardDice(game) {
+                const remaining = Array.isArray(game.dice) ? game.dice : [];
+                const used = Array.isArray(game.used_dice) ? game.used_dice : [];
+                const values = [...remaining, ...used];
+                const graphics = this.add.graphics();
+                const label = this.add.text(600, 270, "ИГРОВЫЕ КОСТИ", {
+                    fontFamily: "Arial",
+                    fontSize: "10px",
+                    color: "#d9b477",
+                    fontStyle: "bold",
+                    letterSpacing: 2
+                }).setOrigin(0.5);
+                this.addDynamic(label);
+
+                if (!values.length) {
+                    const waiting = this.add.text(600, 340, "БРОСЬТЕ КОСТИ", {
+                        fontFamily: "Arial",
+                        fontSize: "10px",
+                        color: "#bba17b",
+                        fontStyle: "bold",
+                        align: "center"
+                    }).setOrigin(0.5);
+                    this.addDynamic(waiting);
+                    return;
+                }
+
+                const size = values.length > 2 ? 27 : 34;
+                const gap = values.length > 2 ? 8 : 10;
+                const positions = values.length > 2
+                    ? values.map((_, index) => ({
+                        x: 600 + (index % 2 ? 1 : -1) * (size / 2 + gap / 2),
+                        y: 322 + Math.floor(index / 2) * (size + gap)
+                    }))
+                    : values.map((_, index) => ({
+                        x: 600 + (index === 0 ? -1 : 1) * (size / 2 + gap / 2),
+                        y: 340
+                    }));
+
+                values.forEach((value, index) => {
+                    const { x, y } = positions[index];
+                    const isUsed = index >= remaining.length;
+                    const alpha = isUsed ? 0.32 : 1;
+                    const half = size / 2;
+
+                    graphics.fillStyle(0x000000, 0.38 * alpha);
+                    graphics.fillRoundedRect(x - half + 3, y - half + 5, size, size, 7);
+                    graphics.fillStyle(0x8e7048, alpha);
+                    graphics.fillRoundedRect(x - half, y - half + 2, size, size, 7);
+                    graphics.fillStyle(0xf4e6c8, alpha);
+                    graphics.fillRoundedRect(x - half, y - half - 1, size, size, 7);
+                    graphics.lineStyle(1.2, 0xc4a777, alpha);
+                    graphics.strokeRoundedRect(x - half, y - half - 1, size, size, 7);
+                    graphics.fillStyle(0x38291d, alpha);
+
+                    const p = size * 0.25;
+                    const pip = Math.max(2.2, size * 0.075);
+                    const dots = {
+                        1: [[0, 0]],
+                        2: [[-p, -p], [p, p]],
+                        3: [[-p, -p], [0, 0], [p, p]],
+                        4: [[-p, -p], [p, -p], [-p, p], [p, p]],
+                        5: [[-p, -p], [p, -p], [0, 0], [-p, p], [p, p]],
+                        6: [[-p, -p], [p, -p], [-p, 0], [p, 0], [-p, p], [p, p]]
+                    }[value] || [];
+
+                    for (const [dx, dy] of dots) {
+                        graphics.fillCircle(x + dx, y + dy, pip);
+                    }
+                });
+
+                this.addDynamic(graphics);
+            }
+
             drawOffCounters(game) {
                 const whiteOff = game.off.white || 0;
                 const blackOff = game.off.black || 0;
