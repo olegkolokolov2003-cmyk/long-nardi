@@ -233,6 +233,74 @@ class TestLongNardiApp(unittest.TestCase):
             result["room_id"]
         )
 
+    def test_create_bot_game_assigns_virtual_opponent(self):
+        client = self.make_client()
+        with patch.object(game_app, "schedule_bot_turn"):
+            client.emit("create_bot_game")
+
+        created = self.find_event(client, "game_created")
+        self.assertIsNotNone(created)
+        self.assertTrue(created["bot"])
+        self.assertEqual(created["player"], engine.WHITE)
+
+        room = game_app.rooms[created["room_id"]]
+        self.assertTrue(room["bot"])
+        self.assertEqual(room["players"][engine.BLACK], game_app.BOT_SID)
+        self.assertEqual(room["players"][engine.WHITE], client.eio_sid)
+        self.assertEqual(room["game"]["status"], "playing")
+        self.assertTrue(game_app.both_players_connected(room))
+
+    def test_bot_completes_legal_turn_and_returns_turn_to_human(self):
+        client = self.make_client()
+        with patch.object(game_app, "schedule_bot_turn"):
+            client.emit("create_bot_game")
+
+        created = self.find_event(client, "game_created")
+        room_id = created["room_id"]
+        room = game_app.rooms[room_id]
+        room["game"]["turn"] = engine.BLACK
+        room["game"]["dice"] = []
+        room["game"]["used_dice"] = []
+        room["game"]["head_moves"] = 0
+
+        before = deepcopy(room["game"]["board"])
+        with patch.object(game_app.socketio, "sleep"):
+            game_app.run_bot_turn(room_id)
+
+        updated = room["game"]
+        self.assertEqual(updated["status"], "playing")
+        self.assertEqual(updated["turn"], engine.WHITE)
+        self.assertEqual(updated["dice"], [])
+        self.assertEqual(updated["used_dice"], [])
+        self.assertNotEqual(updated["board"], before)
+
+        for player in engine.PLAYERS:
+            self.assertEqual(
+                sum(point[player] for point in updated["board"])
+                + updated["off"][player],
+                engine.CHECKERS_PER_PLAYER
+            )
+
+    def test_bot_game_requires_human_connection_after_reconnect(self):
+        client = self.make_client()
+        with patch.object(game_app, "schedule_bot_turn"):
+            client.emit("create_bot_game")
+
+        created = self.find_event(client, "game_created")
+        room = game_app.rooms[created["room_id"]]
+        room["players"][engine.WHITE] = None
+        self.assertFalse(game_app.both_players_connected(room))
+
+        replacement = self.make_client()
+        replacement.emit("reconnect_game", {
+            "room_id": created["room_id"],
+            "player_token": created["player_token"]
+        })
+        rejoined = self.find_event(replacement, "game_rejoined")
+        self.assertIsNotNone(rejoined)
+        self.assertEqual(room["players"][engine.BLACK], game_app.BOT_SID)
+        self.assertTrue(game_app.both_players_connected(room))
+
     def test_create_room_passes_real_storage_validation(self):
         connection_context = MagicMock()
         connection = connection_context.__enter__.return_value
