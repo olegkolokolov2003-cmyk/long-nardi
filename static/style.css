@@ -986,3 +986,30 @@ footer span {
         border-radius: 10px;
     }
 }
+
+
+/* Compact premium control row after automatic turn passing. */
+.game-controls {
+    justify-content: center;
+    max-width: 1060px;
+}
+.game-controls .dice-area {
+    width: auto;
+    justify-content: center;
+    gap: 20px;
+}
+.game-controls .primary-button {
+    min-width: 190px;
+}
+#board-container,
+#board-container canvas {
+    image-rendering: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 650px) {
+    .game-controls .dice-area {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+}
