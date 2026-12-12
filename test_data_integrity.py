@@ -198,7 +198,11 @@ class TestLongNardiDataIntegrity(unittest.TestCase):
         self.assertIsNone(rooms["ROOM0001"]["players"]["white"])
         self.assertIsNone(rooms["ROOM0001"]["players"]["black"])
 
+    
     def test_saving_room_does_not_modify_original_data(self):
+        # Отключаем общую заглушку save_room из setUp.
+        self.save_patcher.stop()
+
         room = self.make_valid_room()
 
         room["players"] = {
@@ -212,6 +216,17 @@ class TestLongNardiDataIntegrity(unittest.TestCase):
         connection = MagicMock()
 
         connection_context.__enter__.return_value = connection
+
+        with patch(
+            "storage.get_connection",
+            return_value=connection_context
+        ) as mock_connection:
+            storage.save_room("ROOM0001", room)
+
+        self.assertEqual(room, original_room)
+        mock_connection.assert_called_once()
+        connection.execute.assert_called_once()
+
 
         with patch(
             "storage.get_connection",
