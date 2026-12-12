@@ -139,7 +139,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg?v=20261212-board-input-fix-03"', source)
         self.assertIn('this.load.svg("checker-black", "/static/checker-black.svg?v=20261212-board-input-fix-03"', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
-        self.assertIn('resolution: Math.min(3, Math.max(2, window.devicePixelRatio || 1))', source)
+        self.assertIn('resolution: 3.2', source)
         self.assertIn('this.add.image(position.x, y, texture)', source)
         for value in range(1, 7):
             path = Path(__file__).parent / "static" / f"die-{value}.svg"
