@@ -1,5 +1,6 @@
 
 import unittest
+from copy import deepcopy
 from unittest.mock import patch
 
 from game_engine import (
@@ -17,6 +18,8 @@ from game_engine import (
     all_in_home,
     can_bear_off,
     get_legal_turns,
+    begin_turn,
+    change_turn,
 )
 
 
@@ -112,6 +115,14 @@ class TestDice(unittest.TestCase):
         self.assertEqual(opening["white"], 6)
         self.assertEqual(opening["black"], 2)
         self.assertEqual(opening["first_player"], WHITE)
+
+    def test_get_destination_rejects_boolean(self):
+        with self.assertRaises(ValueError):
+            get_destination(WHITE, True, 1)
+
+    def test_get_destination_rejects_string(self):
+        with self.assertRaises(ValueError):
+            get_destination(WHITE, 12, "3")
 
 
 class TestHeadRule(unittest.TestCase):
@@ -214,6 +225,24 @@ class TestMovement(unittest.TestCase):
         game["board"][10][WHITE] = 1
 
         self.assertFalse(can_move(game, WHITE, 11, 1))
+
+    def test_boolean_point_is_rejected(self):
+        game = empty_playing_game()
+        game["board"][0][WHITE] = 1
+
+        self.assertFalse(can_move(game, WHITE, True, 1))
+
+    def test_boolean_die_is_rejected(self):
+        game = empty_playing_game()
+        game["board"][10][WHITE] = 1
+
+        self.assertFalse(can_move(game, WHITE, 11, True))
+
+    def test_string_die_is_rejected(self):
+        game = empty_playing_game()
+        game["board"][10][WHITE] = 1
+
+        self.assertFalse(can_move(game, WHITE, 11, "1"))
 
     def test_die_is_removed_after_move(self):
         game = empty_playing_game()
@@ -441,6 +470,105 @@ class TestLegalTurns(unittest.TestCase):
         self.assertTrue(
             all(turn[0]["die"] == 1 for turn in turns)
         )
+
+
+class TestTurnManagement(unittest.TestCase):
+
+    def test_begin_turn_rolls_dice_for_current_player(self):
+        game = empty_playing_game()
+        game["dice"] = []
+        game["used_dice"] = []
+
+        with patch(
+            "game_engine.roll_dice",
+            return_value=[2, 5]
+        ):
+            updated = begin_turn(game, WHITE)
+
+        self.assertEqual(updated["turn"], WHITE)
+        self.assertEqual(updated["dice"], [2, 5])
+        self.assertEqual(updated["used_dice"], [])
+        self.assertEqual(updated["head_moves"], 0)
+
+    def test_begin_turn_rejects_opponent(self):
+        game = empty_playing_game()
+        game["dice"] = []
+        game["used_dice"] = []
+
+        original = deepcopy(game)
+
+        with self.assertRaises(ValueError):
+            begin_turn(game, BLACK)
+
+        self.assertEqual(game, original)
+
+    def test_begin_turn_rejects_repeat_roll(self):
+        game = empty_playing_game()
+        original = deepcopy(game)
+
+        with patch("game_engine.roll_dice") as mocked_roll:
+            with self.assertRaises(ValueError):
+                begin_turn(game, WHITE)
+
+        mocked_roll.assert_not_called()
+        self.assertEqual(game, original)
+
+    def test_begin_turn_rejects_when_previous_dice_were_used(self):
+        game = empty_playing_game()
+        game["dice"] = []
+        game["used_dice"] = [3]
+
+        original = deepcopy(game)
+
+        with self.assertRaises(ValueError):
+            begin_turn(game, WHITE)
+
+        self.assertEqual(game, original)
+
+    def test_change_turn_rejects_before_roll(self):
+        game = empty_playing_game()
+        game["dice"] = []
+        game["used_dice"] = []
+
+        original = deepcopy(game)
+
+        with self.assertRaises(ValueError):
+            change_turn(game)
+
+        self.assertEqual(game, original)
+
+    def test_change_turn_rejects_when_moves_remain(self):
+        game = empty_playing_game()
+        game["board"][10][WHITE] = 1
+
+        original = deepcopy(game)
+
+        with self.assertRaises(ValueError):
+            change_turn(game)
+
+        self.assertEqual(game, original)
+
+    def test_change_turn_switches_player_after_completed_turn(self):
+        game = empty_playing_game()
+        game["dice"] = [1]
+        game["used_dice"] = [2]
+
+        updated = change_turn(game)
+
+        self.assertEqual(updated["turn"], BLACK)
+        self.assertEqual(updated["dice"], [])
+        self.assertEqual(updated["used_dice"], [])
+        self.assertEqual(updated["turn_number"][WHITE], 1)
+        self.assertEqual(updated["head_moves"], 0)
+
+    def test_begin_turn_rejects_finished_game(self):
+        game = empty_playing_game()
+        game["status"] = "finished"
+        game["dice"] = []
+        game["used_dice"] = []
+
+        with self.assertRaises(ValueError):
+            begin_turn(game, WHITE)
 
 
 if __name__ == "__main__":
