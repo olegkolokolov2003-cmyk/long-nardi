@@ -631,17 +631,17 @@
 
                     for (const move of selectedMoves) {
                         if (move.bear_off === true) {
-                            const y =
-                                player === "white" ? 145 : 535;
+                            const x = player === "white" ? 1100 : 100;
+                            const y = player === "white" ? 160 : 515;
 
                             g.lineStyle(4, C.legal, 0.95);
                             g.strokeRoundedRect(
-                                558, y - 32, 84, 64, 10
+                                x - 42, y - 55, 84, 110, 10
                             );
 
                             g.fillStyle(C.legal, 0.12);
                             g.fillRoundedRect(
-                                558, y - 32, 84, 64, 10
+                                x - 42, y - 55, 84, 110, 10
                             );
 
                             continue;
@@ -711,8 +711,8 @@
                     return;
                 }
 
-                const size = values.length > 2 ? 27 : 34;
-                const gap = values.length > 2 ? 8 : 10;
+                const size = values.length > 2 ? 21 : 24;
+                const gap = 4;
                 const positions = values.length > 2
                     ? values.map((_, index) => ({
                         x: 600 + (index % 2 ? 1 : -1) * (size / 2 + gap / 2),
@@ -762,7 +762,7 @@
                 const whiteOff = game.off.white || 0;
                 const blackOff = game.off.black || 0;
 
-                const whiteText = this.add.text(1100, 285, "БЕЛЫЕ\n" + whiteOff + " / 15", {
+                const whiteText = this.add.text(1100, 145, "БЕЛЫЕ\n" + whiteOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "13px",
                     color: "#f4e4c4",
@@ -770,7 +770,7 @@
                     align: "center"
                 }).setOrigin(0.5);
 
-                const blackText = this.add.text(100, 285, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
+                const blackText = this.add.text(100, 500, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "13px",
                     color: "#f4e4c4",
