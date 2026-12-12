@@ -125,16 +125,17 @@ class TestDice(unittest.TestCase):
             get_destination(WHITE, 12, "3")
 
 
+
 class TestHeadRule(unittest.TestCase):
 
-    def make_opening_game(self):
+    def make_opening_game(self, dice=(3, 3, 3, 3)):
         with patch(
             "game_engine.roll_die",
             side_effect=[5, 2]
         ):
             game, _ = start_game()
 
-        game["dice"] = [3, 3, 3, 3]
+        game["dice"] = list(dice)
         return game
 
     def test_first_player_can_move_only_one_from_head(self):
@@ -143,34 +144,68 @@ class TestHeadRule(unittest.TestCase):
 
         self.assertEqual(get_head_limit(game, WHITE), 1)
 
-    def test_second_player_has_special_double_exception(self):
+    def test_first_player_cannot_move_second_checker_from_head(self):
         game = self.make_opening_game()
-        game["turn"] = BLACK
+        game["turn"] = WHITE
+        game["head_moves"] = 1
 
-        self.assertEqual(get_head_limit(game, BLACK), 2)
+        self.assertFalse(
+            can_move(game, WHITE, 12, 3)
+        )
+
+    def test_second_player_has_special_double_exception(self):
+        for value in (3, 4, 6):
+            with self.subTest(dice=value):
+                game = self.make_opening_game(
+                    (value, value, value, value)
+                )
+                game["turn"] = BLACK
+
+                self.assertEqual(
+                    get_head_limit(game, BLACK),
+                    2
+                )
 
     def test_second_player_exception_only_for_3_4_6(self):
-        game = self.make_opening_game()
-        game["turn"] = BLACK
-
         for value in (1, 2, 5):
-            game["dice"] = [value] * 4
+            with self.subTest(dice=value):
+                game = self.make_opening_game(
+                    (value, value, value, value)
+                )
+                game["turn"] = BLACK
 
-            self.assertEqual(get_head_limit(game, BLACK), 1)
+                self.assertEqual(
+                    get_head_limit(game, BLACK),
+                    1
+                )
 
     def test_second_player_can_move_two_from_head(self):
         game = self.make_opening_game()
         game["turn"] = BLACK
         game["head_moves"] = 1
 
-        self.assertTrue(can_move(game, BLACK, 24, 3))
+        self.assertTrue(
+            can_move(game, BLACK, 24, 3)
+        )
 
     def test_second_player_cannot_move_third_from_head(self):
         game = self.make_opening_game()
         game["turn"] = BLACK
         game["head_moves"] = 2
 
-        self.assertFalse(can_move(game, BLACK, 24, 3))
+        self.assertFalse(
+            can_move(game, BLACK, 24, 3)
+        )
+
+    def test_exception_does_not_apply_on_later_turns(self):
+        game = self.make_opening_game()
+        game["turn"] = BLACK
+        game["turn_number"][BLACK] = 1
+
+        self.assertEqual(
+            get_head_limit(game, BLACK),
+            1
+        )
 
 
 class TestMovement(unittest.TestCase):
