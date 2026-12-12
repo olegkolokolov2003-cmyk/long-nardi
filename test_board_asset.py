@@ -71,8 +71,10 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn("currentState?.legal_routes", source)
         self.assertIn('socket.emit("move_sequence"', source)
-        self.assertIn('this.add.text(1118, 255, "КОСТИ"', source)
-        self.assertIn("x: 1118", source)
+        self.assertIn('this.add.text(centerX, 286, "БРОСОК КОСТЕЙ"', source)
+        self.assertIn("const centerX = 600;", source)
+        self.assertIn("ease: \"Bounce.easeOut\"", source)
+        self.assertIn("die.x += index % 2 ? 105 : -105;", source)
 
     def test_duplicate_dice_below_the_board_are_hidden(self):
         source = (Path(__file__).parent / "static" / "style.css").read_text()
@@ -83,7 +85,10 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn("g.setDepth(20);", source)
         self.assertIn("setDepth(21)", source)
-        self.assertIn("zone.setDepth(50)", source)
+        self.assertIn("zone.setDepth(5)", source)
+        self.assertIn('checker.on("pointerdown", () => this.handlePointClick(point))', source)
+        self.assertIn("checker.setInteractive(", source)
+        self.assertIn("const spacing = 13.5;", source)
 
     def test_client_loads_both_beveled_checker_assets(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
