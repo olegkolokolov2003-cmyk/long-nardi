@@ -556,6 +556,52 @@ class TestLongNardiApp(unittest.TestCase):
             )
         return candidate
 
+    def test_bot_turns_preserve_checker_counts_over_many_positions(self):
+        import random
+
+        rng = random.Random(20261212)
+
+        for game_number in range(4):
+            game, _ = engine.start_game()
+
+            for turn_index in range(120):
+                if game["status"] == "finished":
+                    break
+
+                player = game["turn"]
+                if not game["dice"] and not game["used_dice"]:
+                    game = engine.begin_turn(game, player)
+
+                legal_turns = engine.get_legal_turns(game, player)
+                self.assertTrue(legal_turns)
+
+                if player == engine.BLACK:
+                    sequence = game_app.choose_bot_turn(game)
+                    self.assertIn(sequence, legal_turns)
+                else:
+                    sequence = rng.choice(legal_turns)
+
+                for move in sequence:
+                    game = engine.move_checker(
+                        game,
+                        player,
+                        move["from"],
+                        move["die"]
+                    )
+
+                for color in engine.PLAYERS:
+                    self.assertEqual(
+                        sum(point[color] for point in game["board"])
+                        + game["off"][color],
+                        engine.CHECKERS_PER_PLAYER,
+                        msg=f"game={game_number}, turn={turn_index}, player={color}"
+                    )
+
+                if game["status"] != "finished":
+                    game = engine.change_turn(game)
+
+            self.assertIn(game["status"], ("playing", "finished"))
+
     def test_bot_completes_legal_turn_and_returns_turn_to_human(self):
         client = self.make_client()
         with patch.object(game_app, "schedule_bot_turn"):
