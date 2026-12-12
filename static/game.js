@@ -190,6 +190,12 @@
         const moves = getLegalMoves();
 
         if (rollButton) {
+            rollButton.textContent = hasRolled
+                ? "Кости уже брошены"
+                : (myTurn
+                    ? "Бросить кости"
+                    : (currentState.bot ? "Ход бота..." : "Ход соперника"));
+
             rollButton.disabled =
                 !myTurn ||
                 !bothConnected ||
