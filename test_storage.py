@@ -253,6 +253,33 @@ class TestStorage(unittest.TestCase):
         mock_connection.assert_not_called()
 
     @patch("storage.get_connection")
+    def test_save_rejects_incomplete_active_turn_dice(self, mock_connection):
+        invalid = deepcopy(self.room)
+        invalid["game"]["status"] = "playing"
+        invalid["game"]["turn"] = game_engine.WHITE
+        invalid["game"]["dice"] = [3]
+
+        with self.assertRaises(ValueError):
+            storage.save_room("ROOM1234", invalid)
+
+        mock_connection.assert_not_called()
+
+    @patch("storage.get_connection")
+    def test_load_skips_incomplete_active_turn_dice(self, mock_connection):
+        invalid = deepcopy(self.room)
+        invalid["game"]["status"] = "playing"
+        invalid["game"]["turn"] = game_engine.WHITE
+        invalid["game"]["dice"] = [3]
+
+        connection = MagicMock()
+        mock_connection.return_value.__enter__.return_value = connection
+        connection.execute.return_value.fetchall.return_value = [
+            {"room_id": "INVALID01", "room_data": invalid}
+        ]
+
+        self.assertNotIn("INVALID01", storage.load_rooms())
+
+    @patch("storage.get_connection")
     def test_delete_room(self, mock_connection):
         connection = MagicMock()
         mock_connection.return_value.__enter__.return_value = connection
