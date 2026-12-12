@@ -61,6 +61,12 @@ class TestBoardAsset(unittest.TestCase):
                     for element in root.iter()
                 ))
 
+    def test_player_turn_message_matches_the_actual_dice_state(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        self.assertIn('showMessage("Твой ход — брось кости.")', source)
+        self.assertIn('Нет доступных ходов. Нажми «Завершить ход».', source)
+        self.assertIn('Обе кости можно пройти одной шашкой.', source)
+
     def test_client_uses_combined_routes_and_renders_dice_on_the_board(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn("currentState?.legal_routes", source)
