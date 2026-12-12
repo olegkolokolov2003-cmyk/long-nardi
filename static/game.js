@@ -587,8 +587,8 @@
                 if (count > 1) {
                     const y =
                         position.side === "top"
-                            ? 78 + (visible - 1) * spacing
-                            : 602 - (visible - 1) * spacing;
+                            ? 68 + (visible - 1) * spacing
+                            : 607 - (visible - 1) * spacing;
 
                     const label = this.add.text(
                         position.x + 20,
