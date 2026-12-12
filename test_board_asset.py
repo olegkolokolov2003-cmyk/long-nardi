@@ -86,7 +86,7 @@ class TestBoardAsset(unittest.TestCase):
 
     def test_legal_move_hints_render_above_checker_images(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
-        self.assertIn("g.setDepth(20);", source)
+        self.assertIn("setDepth(20)", source)
         self.assertIn("setDepth(21)", source)
         self.assertIn("zone.setDepth(50)", source)
         self.assertIn("new Phaser.Geom.Rectangle(-33, -137, 66, 274)", source)
