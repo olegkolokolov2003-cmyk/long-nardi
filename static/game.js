@@ -1146,7 +1146,21 @@
                     : "Ход бота..."
             );
         } else if (data.game?.turn === data.player) {
-            showMessage("Твой ход — брось кости.");
+            const hasDice =
+                (data.game?.dice || []).length > 0 ||
+                (data.game?.used_dice || []).length > 0;
+            const hasMoves = (data.game?.legal_moves || []).length > 0;
+
+            if (!hasDice) {
+                showMessage("Твой ход — брось кости.");
+            } else if (!hasMoves) {
+                showMessage("Нет доступных ходов. Нажми «Завершить ход».");
+            } else {
+                showMessage(
+                    "Выбери подсвеченную шашку, затем конечный пункт. " +
+                    "Обе кости можно пройти одной шашкой."
+                );
+            }
         }
     });
 
