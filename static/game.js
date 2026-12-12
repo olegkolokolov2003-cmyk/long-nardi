@@ -976,6 +976,17 @@
                     ? "Поздравляем! Ты победил!"
                     : "Партия завершена."
             );
+        } else if (data.bot && data.game?.turn !== data.player) {
+            const botHasDice =
+                (data.game?.dice || []).length > 0 ||
+                (data.game?.used_dice || []).length > 0;
+            showMessage(
+                botHasDice
+                    ? "Бот бросил кости и перемещает шашки..."
+                    : "Ход бота..."
+            );
+        } else if (data.game?.turn === data.player) {
+            showMessage("Твой ход — брось кости.");
         }
     });
 
