@@ -165,7 +165,7 @@ class TestLongNardiConcurrency(unittest.TestCase):
         )
 
     
-    def test_separate_rooms_do_not_affect_each_other(self):
+        def test_separate_rooms_do_not_affect_each_other(self):
         white_one, black_one, room_one = self.create_two_players()
         white_two, black_two, room_two = self.create_two_players()
 
@@ -175,6 +175,7 @@ class TestLongNardiConcurrency(unittest.TestCase):
         second_before = deepcopy(server.rooms[room_two]["game"])
 
         current_player = server.rooms[room_one]["game"]["turn"]
+
         current = (
             white_one if current_player == "white"
             else black_one
@@ -185,7 +186,12 @@ class TestLongNardiConcurrency(unittest.TestCase):
             else white_one
         )
 
-        current.emit("finish_turn")
+        with patch.object(
+            server.engine,
+            "get_legal_turns",
+            return_value=[]
+        ):
+            current.emit("finish_turn")
 
         self.get_event(current, "game_state")
         self.get_event(opponent, "game_state")
