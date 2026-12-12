@@ -356,13 +356,15 @@ class TestLongNardiApp(unittest.TestCase):
         game["dice"] = [2, 6]
         game["used_dice"] = []
         game["head_moves"] = 0
+        game["board"][engine.HEADS[engine.BLACK] - 1][engine.BLACK] -= 1
+        game["board"][21][engine.BLACK] = 1
         room["game"] = game
         before = deepcopy(game)
 
         client.emit("move_sequence", {
             "moves": [
                 {"from": 24, "die": 2},
-                {"from": 22, "die": 5}
+                {"from": 22, "die": 6}
             ]
         })
 
