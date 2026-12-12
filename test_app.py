@@ -952,6 +952,51 @@ class TestLongNardiApp(unittest.TestCase):
             room_id
         )
 
+    def test_disconnected_opponent_cannot_play_until_reconnected(self):
+        white, black, room_id, created = self.create_two_players()
+        joined = self.find_event(black, "game_joined")
+        self.assertIsNotNone(joined)
+
+        room = game_app.rooms[room_id]
+        current_player = room["game"]["turn"]
+
+        if current_player == engine.WHITE:
+            active_client = white
+            disconnected_client = black
+            reconnect_token = joined["player_token"]
+            reconnect_player = engine.BLACK
+        else:
+            active_client = black
+            disconnected_client = white
+            reconnect_token = created["player_token"]
+            reconnect_player = engine.WHITE
+
+        disconnected_client.disconnect()
+
+        before = deepcopy(room["game"])
+        active_client.emit("roll_dice")
+
+        self.assertTrue(self.has_error(active_client))
+        self.assertEqual(room["game"], before)
+
+        replacement = self.make_client()
+        replacement.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": reconnect_token
+            }
+        )
+
+        rejoined = self.find_event(replacement, "game_rejoined")
+        self.assertIsNotNone(rejoined)
+        self.assertEqual(rejoined["player"], reconnect_player)
+
+        active_client.emit("roll_dice")
+
+        self.assertTrue(room["game"]["dice"])
+        self.assertEqual(room["game"]["turn"], current_player)
+
     def test_disconnect_notifies_opponent(self):
         white, black, room_id, created = (
             self.create_two_players()
