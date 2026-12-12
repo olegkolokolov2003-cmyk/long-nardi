@@ -267,6 +267,7 @@ class TestMovement(unittest.TestCase):
         game["board"][9][BLACK] = 1
 
         self.assertFalse(can_move(game, WHITE, 11, 1))
+    
     def test_white_cannot_move_backwards(self):
         game = empty_playing_game()
         game["board"][9][WHITE] = 1
