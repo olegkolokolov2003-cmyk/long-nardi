@@ -196,7 +196,10 @@ def get_head_limit(game, player):
     if game["turn_number"][player] != 0:
         return 1
 
-    dice = game["dice"]
+    # Include dice already used this turn. Otherwise the first move
+    # shrinks a double from four dice to three and incorrectly removes
+    # the two-checker opening exception before the second checker moves.
+    dice = list(game["dice"]) + list(game.get("used_dice", []))
     if len(dice) == 4 and len(set(dice)) == 1:
         if dice[0] in (3, 4, 6):
             return 2
