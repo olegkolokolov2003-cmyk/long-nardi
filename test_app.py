@@ -11,6 +11,8 @@ os.environ.setdefault(
 
 import storage
 
+REAL_SAVE_ROOM = storage.save_room
+
 with patch.object(storage, "initialize_database"), \
      patch.object(storage, "load_rooms", return_value={}):
     import app as game_app
@@ -242,7 +244,7 @@ class TestLongNardiApp(unittest.TestCase):
         ), patch.object(
             game_app.storage,
             "save_room",
-            wraps=game_app.storage.save_room
+            wraps=REAL_SAVE_ROOM
         ) as real_save:
             room_id = game_app.create_room()
 
