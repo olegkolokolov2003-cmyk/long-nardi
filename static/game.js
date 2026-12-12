@@ -58,15 +58,15 @@
     function pointPosition(point) {
         // White head 12: bottom-left. Black head 24: top-right.
         if (point >= 1 && point <= 6) {
-            return { x: 1027 - (point - 1) * 72.2, y: 612, side: "bottom" };
+            return { x: 1020 - (point - 1) * 70, y: 612, side: "bottom" };
         }
         if (point >= 7 && point <= 12) {
-            return { x: 491 - (point - 7) * 61, y: 612, side: "bottom" };
+            return { x: 530 - (point - 7) * 70, y: 612, side: "bottom" };
         }
         if (point >= 13 && point <= 18) {
-            return { x: 186 + (point - 13) * 61, y: 38, side: "top" };
+            return { x: 180 + (point - 13) * 70, y: 38, side: "top" };
         }
-        return { x: 666 + (point - 19) * 72.2, y: 38, side: "top" };
+        return { x: 670 + (point - 19) * 70, y: 38, side: "top" };
     }
 
     function getGame() {
@@ -223,7 +223,7 @@
             }
 
             preload() {
-                this.load.image("board-art", "/static/board.webp");
+                this.load.image("board-art", "/static/board.svg");
             }
 
             create() {
@@ -577,8 +577,8 @@
             drawCheckerStack(position, count, color, selected) {
                 if (!count) return;
 
-                const visible = Math.min(count, 12);
-                const spacing = 18;
+                const visible = Math.min(count, 15);
+                const spacing = 16;
 
                 for (let i = 0; i < visible; i++) {
                     const y =
@@ -675,8 +675,8 @@
                         const visible = Math.min(targetCount, 12);
                         const hintY = targetCount > 0
                             ? (pos.side === "top"
-                                ? 78 + (visible - 1) * 18
-                                : 602 - (visible - 1) * 18)
+                                ? 78 + (visible - 1) * 16
+                                : 602 - (visible - 1) * 16)
                             : (pos.side === "top" ? 185 : 495);
 
                         g.fillStyle(C.legal, 0.16);
@@ -692,10 +692,10 @@
                     for (const move of moves) {
                         const pos = pointPosition(move.from);
                         const count = game.board[move.from - 1][player] || 1;
-                        const visible = Math.min(count, 12);
+                        const visible = Math.min(count, 15);
                         const hintY = pos.side === "top"
-                            ? 78 + (visible - 1) * 18
-                            : 602 - (visible - 1) * 18;
+                            ? 78 + (visible - 1) * 16
+                            : 602 - (visible - 1) * 16;
 
                         g.lineStyle(3, C.gold, 0.95);
                         g.strokeCircle(pos.x, hintY, 27);
