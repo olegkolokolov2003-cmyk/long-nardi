@@ -514,6 +514,52 @@ class TestLongNardiApp(unittest.TestCase):
             updated_game["used_dice"]
         )
 
+    def test_broadcast_sends_player_specific_legal_moves(self):
+        white, black, room_id, created = self.create_two_players()
+
+        game = game_app.rooms[room_id]["game"]
+        current_player = game["turn"]
+
+        # Opening dice are already rolled by start_game().
+        expected_moves = game_app.get_allowed_first_moves(
+            game,
+            current_player
+        )
+        self.assertTrue(expected_moves)
+
+        white.get_received()
+        black.get_received()
+
+        game_app.broadcast_state(room_id)
+
+        white_state = self.find_event(white, "game_state")
+        black_state = self.find_event(black, "game_state")
+
+        self.assertIsNotNone(white_state)
+        self.assertIsNotNone(black_state)
+
+        states = {
+            white_state["player"]: white_state,
+            black_state["player"]: black_state
+        }
+
+        self.assertEqual(
+            states[current_player]["game"]["legal_moves"],
+            expected_moves
+        )
+        self.assertEqual(
+            states[engine.get_opponent(current_player)]["game"]["legal_moves"],
+            []
+        )
+
+        for state in (white_state, black_state):
+            self.assertEqual(state["room_id"], room_id)
+            self.assertEqual(state["game"]["status"], "playing")
+            self.assertEqual(
+                set(state["game"]["legal_moves"][0]) if state["game"]["legal_moves"] else set(),
+                {"from", "die", "to", "bear_off"}
+            ) if state["game"]["legal_moves"] else None
+
     def test_server_move_metadata_contains_correct_destination(self):
         game = self.make_simple_white_game()
 
