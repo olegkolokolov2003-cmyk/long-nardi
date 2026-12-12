@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+<defs>
+ <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6f3c22"/><stop offset=".35" stop-color="#2b160e"/><stop offset=".7" stop-color="#7b4828"/><stop offset="1" stop-color="#29150d"/></linearGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d59a5b"/><stop offset=".25" stop-color="#5a2e19"/><stop offset=".7" stop-color="#2b160e"/><stop offset="1" stop-color="#a36a3c"/></linearGradient>
+ <linearGradient id="felt" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#174d3c"/><stop offset=".55" stop-color="#0e392d"/><stop offset="1" stop-color="#174332"/></linearGradient>
+ <linearGradient id="pointLight" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2d9a5"/><stop offset=".55" stop-color="#d9b477"/><stop offset="1" stop-color="#b98750"/></linearGradient>
+ <linearGradient id="pointDark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a65c37"/><stop offset=".6" stop-color="#71351f"/><stop offset="1" stop-color="#482116"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+ <pattern id="grain" width="90" height="26" patternUnits="userSpaceOnUse"><path d="M0 8 Q22 3 45 8 T90 8 M0 20 Q20 16 42 20 T90 20" fill="none" stroke="#f4c18a" stroke-opacity=".055" stroke-width="1"/></pattern>
+</defs>
+<rect x="14" y="17" width="1172" height="641" rx="28" fill="#000" opacity=".42" filter="url(#shadow)"/>
+<rect x="10" y="10" width="1180" height="650" rx="30" fill="url(#wood)" stroke="#d6a36a" stroke-width="3"/>
+<rect x="19" y="19" width="1162" height="632" rx="24" fill="none" stroke="#26130c" stroke-width="8"/>
+<rect x="27" y="27" width="1146" height="616" rx="19" fill="url(#rim)" stroke="#d7a16b" stroke-width="2"/>
+<rect x="37" y="37" width="1126" height="596" rx="15" fill="url(#wood)" stroke="#26140c" stroke-width="5"/>
+<!-- side trays -->
+<rect x="43" y="44" width="78" height="587" rx="7" fill="#3b2115" stroke="#b17a4b" stroke-width="2"/>
+<rect x="1079" y="44" width="78" height="587" rx="7" fill="#3b2115" stroke="#b17a4b" stroke-width="2"/>
+<path d="M45 336 H119 M1081 336 H1155" stroke="#c28a55" stroke-width="2" opacity=".7"/>
+<path d="M51 52 V623 M1149 52 V623" stroke="#1b100b" stroke-width="3" opacity=".7"/>
+<!-- felt field -->
+<rect x="132" y="38" width="936" height="599" rx="10" fill="url(#felt)" stroke="#1a100b" stroke-width="7"/>
+<rect x="139" y="45" width="922" height="585" rx="6" fill="url(#grain)" opacity=".8"/>
+<!-- 24 playable points: exactly 6 per quadrant -->
+<polygon data-point="13" points="153,48 207,48 180,300" fill="url(#pointLight)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="12" points="153,627 207,627 180,375" fill="url(#pointLight)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="14" points="223,48 277,48 250,300" fill="url(#pointDark)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="11" points="223,627 277,627 250,375" fill="url(#pointDark)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="15" points="293,48 347,48 320,300" fill="url(#pointLight)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="10" points="293,627 347,627 320,375" fill="url(#pointLight)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="16" points="363,48 417,48 390,300" fill="url(#pointDark)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="9" points="363,627 417,627 390,375" fill="url(#pointDark)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="17" points="433,48 487,48 460,300" fill="url(#pointLight)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="8" points="433,627 487,627 460,375" fill="url(#pointLight)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="18" points="503,48 557,48 530,300" fill="url(#pointDark)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="7" points="503,627 557,627 530,375" fill="url(#pointDark)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="19" points="643,48 697,48 670,300" fill="url(#pointLight)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="6" points="643,627 697,627 670,375" fill="url(#pointLight)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="20" points="713,48 767,48 740,300" fill="url(#pointDark)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="5" points="713,627 767,627 740,375" fill="url(#pointDark)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="21" points="783,48 837,48 810,300" fill="url(#pointLight)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="4" points="783,627 837,627 810,375" fill="url(#pointLight)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="22" points="853,48 907,48 880,300" fill="url(#pointDark)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="3" points="853,627 907,627 880,375" fill="url(#pointDark)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="23" points="923,48 977,48 950,300" fill="url(#pointLight)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="2" points="923,627 977,627 950,375" fill="url(#pointLight)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="24" points="993,48 1047,48 1020,300" fill="url(#pointDark)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<polygon data-point="1" points="993,627 1047,627 1020,375" fill="url(#pointDark)" stroke="#d6b17a" stroke-opacity=".48" stroke-width="1"/>
+<!-- center bar -->
+<rect x="565" y="38" width="70" height="599" fill="url(#rim)" stroke="#2b160e" stroke-width="4"/>
+<rect x="573" y="42" width="54" height="591" fill="#4a2818" stroke="#d4a36a" stroke-width="1.5"/>
+<path d="M578 48 V627 M622 48 V627" stroke="#e0b47b" stroke-opacity=".35" stroke-width="2"/>
+<rect x="578" y="118" width="44" height="48" rx="5" fill="#b8874e" stroke="#e6c58e" stroke-width="2"/>
+<circle cx="590" cy="142" r="3" fill="#382012"/><circle cx="610" cy="142" r="3" fill="#382012"/>
+<rect x="578" y="509" width="44" height="48" rx="5" fill="#b8874e" stroke="#e6c58e" stroke-width="2"/>
+<circle cx="590" cy="533" r="3" fill="#382012"/><circle cx="610" cy="533" r="3" fill="#382012"/>
+<!-- subtle board frame grain -->
+<rect x="27" y="27" width="1146" height="616" rx="19" fill="url(#grain)" opacity=".35" pointer-events="none"/>
+</svg>
