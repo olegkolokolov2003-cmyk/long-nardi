@@ -181,6 +181,16 @@ class TestBoardAsset(unittest.TestCase):
                 }
                 self.assertEqual(centers, expected_centers[value])
 
+    def test_dice_roll_preserves_their_rendered_size(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("const baseScaleX = die.scaleX;", source)
+        self.assertIn("const baseScaleY = die.scaleY;", source)
+        self.assertIn("die.setScale(baseScaleX * 0.52, baseScaleY * 0.52);", source)
+        self.assertIn("scaleX: baseScaleX,", source)
+        self.assertIn("scaleY: baseScaleY,", source)
+
     def test_checker_moves_use_smooth_arcing_hops(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
             encoding="utf-8"
