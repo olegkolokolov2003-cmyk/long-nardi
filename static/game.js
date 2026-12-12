@@ -503,7 +503,6 @@
                 selectedPoint = null;
                 preferredNextPoint = null;
                 pendingAnimationMoves = route.moves;
-                this.renderState(currentState);
 
                 socket.emit("move_sequence", {
                     moves: route.moves.map(move => ({
