@@ -28,7 +28,7 @@ class TestLongNardiGameCompletion(unittest.TestCase):
             engine.BLACK: 0
         }
 
-        home_point = 13 if player == engine.WHITE else 1
+        home_point = 1 if player == engine.WHITE else 13
 
         game["board"][engine.HEADS[opponent] - 1][opponent] = 15
         game["board"][home_point - 1][player] = 1
@@ -165,11 +165,11 @@ class TestLongNardiGameCompletion(unittest.TestCase):
             engine.BLACK: 0
         }
 
-        game["board"][12][engine.WHITE] = 1
-        game["board"][23][engine.BLACK] = 15
+        game["board"][0][engine.WHITE] = 1
+        game["board"][11][engine.BLACK] = 15
 
         result = engine.move_checker(
-            game, engine.WHITE, 13, 1
+            game, engine.WHITE, 1, 1
         )
 
         self.assertEqual(result["status"], "finished")
