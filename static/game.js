@@ -228,14 +228,14 @@
             }
 
             preload() {
-                this.load.image("board-art", "/static/board.svg?v=20261212-board-4k-input-04");
-                this.load.svg("checker-white", "/static/checker-white.svg?v=20261212-board-4k-input-04", {
+                this.load.image("board-art", "/static/board.svg?v=20261212-board-dice-roll-05");
+                this.load.svg("checker-white", "/static/checker-white.svg?v=20261212-board-dice-roll-05", {
                     width: 256,
                     height: 256
                 });
-                this.load.svg("checker-black", "/static/checker-black.svg?v=20261212-board-4k-input-04", { width: 256, height: 256 });
+                this.load.svg("checker-black", "/static/checker-black.svg?v=20261212-board-dice-roll-05", { width: 256, height: 256 });
                 for (let value = 1; value <= 6; value++) {
-                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261212-board-4k-input-04`, { width: 256, height: 256 });
+                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261212-board-dice-roll-05`, { width: 256, height: 256 });
                 }
             }
 
