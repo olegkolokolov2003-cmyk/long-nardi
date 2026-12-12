@@ -225,7 +225,7 @@ class TestLongNardiDataIntegrity(unittest.TestCase):
 
         self.assertEqual(room, original_room)
         mock_connection.assert_called_once()
-        self.assertEqual(connection.execute.call_count, 2)
+        connection.execute.assert_called_once()
 
 
         with patch(
