@@ -30,6 +30,7 @@ html {
 body {
     min-width: 320px;
     min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
     color: var(--cream);
     background:
@@ -56,6 +57,18 @@ button:disabled {
     opacity: .45;
 }
 
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 3px;
+}
+
+button,
+input {
+    touch-action: manipulation;
+}
+
 .hidden {
     display: none !important;
 }
@@ -63,13 +76,16 @@ button:disabled {
 #app {
     width: 100%;
     min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     display: flex;
     flex-direction: column;
 }
 
 .topbar {
     height: 76px;
-    padding: 0 5%;
+    padding-left: max(5%, env(safe-area-inset-left, 0px));
+    padding-right: max(5%, env(safe-area-inset-right, 0px));
     display: flex;
     align-items: center;
     justify-content: space-between;
