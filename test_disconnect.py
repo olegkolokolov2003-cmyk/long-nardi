@@ -139,11 +139,9 @@ class TestLongNardiDisconnect(unittest.TestCase):
         opponent = black if player == "white" else white
         token = server.rooms[room_id]["player_tokens"][player]
 
-        current.emit("roll_dice")
-        self.assertIsNotNone(self.get_event(current, "game_state"))
-        self.get_event(opponent, "game_state")
-
         game = server.rooms[room_id]["game"]
+        self.assertTrue(game["dice"])
+
         moves = server.get_allowed_first_moves(game, player)
         self.assertTrue(moves)
 
