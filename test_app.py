@@ -285,6 +285,37 @@ class TestLongNardiApp(unittest.TestCase):
                 engine.CHECKERS_PER_PLAYER
             )
 
+    def test_human_turn_schedules_bot_response(self):
+        client = self.make_client()
+        with patch.object(game_app, "schedule_bot_turn"):
+            client.emit("create_bot_game")
+        created = self.find_event(client, "game_created")
+        room = game_app.rooms[created["room_id"]]
+
+        game = deepcopy(room["game"])
+        game["turn"] = engine.WHITE
+        game["dice"] = [1]
+        game["used_dice"] = []
+        room["game"] = game
+
+        next_game = deepcopy(game)
+        next_game["turn"] = engine.BLACK
+        next_game["dice"] = []
+        next_game["used_dice"] = []
+
+        with patch.object(
+            game_app.engine,
+            "change_turn",
+            return_value=next_game
+        ), patch.object(
+            game_app,
+            "schedule_bot_turn"
+        ) as schedule:
+            client.emit("finish_turn")
+
+        schedule.assert_called_once_with(created["room_id"])
+        self.assertEqual(room["game"]["turn"], engine.BLACK)
+
     def test_bot_game_requires_human_connection_after_reconnect(self):
         client = self.make_client()
         with patch.object(game_app, "schedule_bot_turn"):
