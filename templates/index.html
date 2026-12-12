@@ -264,6 +264,7 @@ function reconnectOrJoin() {
 }
 
 document.getElementById("create-game").addEventListener("click", () => {
+    manuallyReturnedToMenu = false;
     if (requestPending) return;
     if (!socket.connected) {
         connectionIntent = { type: "create" };
