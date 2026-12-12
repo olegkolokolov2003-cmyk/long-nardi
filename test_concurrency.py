@@ -164,6 +164,63 @@ class TestLongNardiConcurrency(unittest.TestCase):
             new_turn
         )
 
+    def test_separate_rooms_do_not_affect_each_other(self):
+        white_one, black_one, room_one = self.create_two_players()
+        white_two, black_two, room_two = self.create_two_players()
+
+        self.assertNotEqual(room_one, room_two)
+
+        first_before = deepcopy(server.rooms[room_one]["game"])
+        second_before = deepcopy(server.rooms[room_two]["game"])
+
+        current_player = server.rooms[room_one]["game"]["turn"]
+        current = (
+            white_one if current_player == "white"
+            else black_one
+        )
+
+        current.emit("roll_dice")
+
+        self.get_event(current, "game_state")
+
+        self.assertNotEqual(
+            server.rooms[room_one]["game"],
+            first_before
+        )
+        self.assertEqual(
+            server.rooms[room_two]["game"],
+            second_before
+        )
+
+    def test_invalid_move_does_not_change_game(self):
+        white, black, room_id = self.create_two_players()
+
+        game = server.rooms[room_id]["game"]
+        current_player = game["turn"]
+
+        current = white if current_player == "white" else black
+
+        current.emit("roll_dice")
+        self.get_event(current, "game_state")
+
+        game_before = deepcopy(server.rooms[room_id]["game"])
+
+        current.emit(
+            "move_checker",
+            {
+                "from": 999,
+                "die": 6
+            }
+        )
+
+        error = self.get_event(current, "game_error")
+
+        self.assertIsNotNone(error)
+        self.assertEqual(
+            server.rooms[room_id]["game"],
+            game_before
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
