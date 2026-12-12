@@ -11,6 +11,7 @@ class TestLongNardiPersistence(unittest.TestCase):
     def test_server_restores_saved_rooms_on_startup(self):
         script = textwrap.dedent("""
             import os
+
             os.environ.setdefault(
                 "SECRET_KEY",
                 "test-secret-key-for-long-nardi-123456789"
@@ -19,23 +20,47 @@ class TestLongNardiPersistence(unittest.TestCase):
             from unittest.mock import patch
             import storage
 
-            saved_room = {
-                "players": {
-                    "white": None,
-                    "black": None
+            saved_rooms = {
+                "RESTORE01": {
+                    "players": {
+                        "white": None,
+                        "black": None
+                    },
+                    "player_tokens": {
+                        "white": "saved-white-token",
+                        "black": "saved-black-token"
+                    },
+                    "game": {
+                        "status": "playing",
+                        "turn": "white",
+                        "dice": [3, 5],
+                        "used_dice": [],
+                        "board": [],
+                        "off": {
+                            "white": 0,
+                            "black": 0
+                        }
+                    }
                 },
-                "player_tokens": {
-                    "white": "saved-white-token",
-                    "black": "saved-black-token"
-                },
-                "game": {
-                    "status": "playing",
-                    "turn": "white",
-                    "dice": [3, 5],
-                    "board": [],
-                    "off": {
-                        "white": 0,
-                        "black": 0
+                "RESTORE02": {
+                    "players": {
+                        "white": None,
+                        "black": None
+                    },
+                    "player_tokens": {
+                        "white": "another-white-token",
+                        "black": "another-black-token"
+                    },
+                    "game": {
+                        "status": "waiting",
+                        "turn": None,
+                        "dice": [],
+                        "used_dice": [],
+                        "board": [],
+                        "off": {
+                            "white": 0,
+                            "black": 0
+                        }
                     }
                 }
             }
@@ -46,24 +71,43 @@ class TestLongNardiPersistence(unittest.TestCase):
             ), patch.object(
                 storage,
                 "load_rooms",
-                return_value={"RESTORE01": saved_room}
+                return_value=saved_rooms
             ):
                 import app
 
-            assert "RESTORE01" in app.rooms
+            assert set(app.rooms.keys()) == {
+                "RESTORE01",
+                "RESTORE02"
+            }
 
-            room = app.rooms["RESTORE01"]
+            playing_room = app.rooms["RESTORE01"]
 
-            assert room["game"]["status"] == "playing"
-            assert room["game"]["dice"] == [3, 5]
-            assert room["player_tokens"]["white"] == (
+            assert playing_room["game"]["status"] == "playing"
+            assert playing_room["game"]["turn"] == "white"
+            assert playing_room["game"]["dice"] == [3, 5]
+            assert playing_room["game"]["used_dice"] == []
+
+            assert playing_room["player_tokens"]["white"] == (
                 "saved-white-token"
             )
-            assert room["player_tokens"]["black"] == (
+            assert playing_room["player_tokens"]["black"] == (
                 "saved-black-token"
             )
 
-            print("Saved game restored successfully.")
+            waiting_room = app.rooms["RESTORE02"]
+
+            assert waiting_room["game"]["status"] == "waiting"
+            assert waiting_room["player_tokens"]["white"] == (
+                "another-white-token"
+            )
+
+            for room in app.rooms.values():
+                assert room["players"]["white"] is None
+                assert room["players"]["black"] is None
+
+            assert app.sid_to_room == {}
+
+            print("Saved games restored successfully.")
         """)
 
         result = subprocess.run(
@@ -80,7 +124,7 @@ class TestLongNardiPersistence(unittest.TestCase):
         )
 
         self.assertIn(
-            "Saved game restored successfully.",
+            "Saved games restored successfully.",
             result.stdout
         )
 
