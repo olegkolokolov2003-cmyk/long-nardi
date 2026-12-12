@@ -456,11 +456,15 @@ main {
     box-shadow:
         0 20px 60px rgba(0,0,0,.35),
         inset 0 0 30px rgba(0,0,0,.18);
+    aspect-ratio: 1200 / 680;
+min-height: 0;
 }
 
 #board-container {
     width: 100%;
     min-height: 280px;
+    aspect-ratio: 1200 / 680;
+min-height: 0;
 }
 
 .game-controls {
