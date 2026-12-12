@@ -230,8 +230,8 @@
             preload() {
                 this.load.image("board-art", "/static/board.svg");
                 this.load.svg("checker-white", "/static/checker-white.svg", {
-                    width: 128,
-                    height: 128
+                    width: 256,
+                    height: 256
                 });
                 this.load.svg("checker-black", "/static/checker-black.svg", { width: 256, height: 256 });
                 for (let value = 1; value <= 6; value++) {
@@ -353,6 +353,7 @@
                     );
                     // Point hit targets sit above the checker stack and own all clicks.
                     zone.setDepth(50);
+                    zone.input.cursor = "pointer";
                     zone.input.cursor = "pointer";
 
                     zone.on("pointerdown", () => {
@@ -1050,7 +1051,7 @@
             backgroundColor: "#153b32",
             transparent: false,
             antialias: true,
-            resolution: Math.min(3, Math.max(1, window.devicePixelRatio || 1)),
+            resolution: Math.min(3, Math.max(2, window.devicePixelRatio || 1)),
             scale: {
                 mode: Phaser.Scale.FIT,
                 autoCenter: Phaser.Scale.CENTER_BOTH,
