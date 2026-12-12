@@ -99,6 +99,15 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("Number.isInteger(route.moves[0].to)", source)
         self.assertIn("nextMoves.some(move => move.from === preferredNextPoint)", source)
 
+    def test_checker_continuation_is_selected_before_single_board_render(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        start = source.index("const continuationPoint = preferredNextPoint;")
+        end = source.index('if (data.game?.status === "finished")', start)
+        continuation = source[start:end]
+        self.assertIn("selectedPoint = continuationPoint;", continuation)
+        self.assertIn("updateBoard(data);", continuation)
+        self.assertNotIn("boardScene.renderState(data)", continuation)
+
     def test_client_loads_both_beveled_checker_assets(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg"', source)
