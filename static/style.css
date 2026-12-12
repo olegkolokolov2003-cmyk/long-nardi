@@ -802,3 +802,9 @@ footer span {
 
 
 
+
+
+/* The dice are rendered on the playing surface by Phaser. */
+#dice-display {
+    display: none !important;
+}
