@@ -163,6 +163,11 @@ def _validate_game(game):
     if status == "playing" and (dice or used_dice):
         if len(dice) + len(used_dice) not in (2, 4):
             return False
+        complete_dice = dice + used_dice
+        if len(complete_dice) == 2 and complete_dice[0] == complete_dice[1]:
+            return False
+        if len(complete_dice) == 4 and len(set(complete_dice)) != 1:
+            return False
 
     head_moves = game.get("head_moves", 0)
     if type(head_moves) is not int or not 0 <= head_moves <= 4:
