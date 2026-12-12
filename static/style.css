@@ -458,7 +458,7 @@ main {
 
 .game-stage {
     width: min(1100px, calc(100% - 32px));
-    aspect-ratio: 1200 / 680;
+    aspect-ratio: 1200 / 675;
     min-height: 0;
     margin: 0 auto;
     overflow: hidden;
@@ -477,7 +477,7 @@ main {
 
 #board-container {
     width: 100%;
-    aspect-ratio: 1200 / 680;
+    aspect-ratio: 1200 / 675;
     min-height: 0;
 }
 
