@@ -464,7 +464,10 @@ socket.on("game_state", data => {
     } else if (
         data.game.status === "playing" &&
         data.game.turn === data.player &&
-        (data.game.dice || []).length > 0
+        (
+            (data.game.dice || []).length > 0 ||
+            (data.game.used_dice || []).length > 0
+        )
     ) {
         showGameMessage(
             (data.game.legal_moves || []).length > 0
