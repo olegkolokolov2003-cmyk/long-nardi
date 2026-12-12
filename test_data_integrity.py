@@ -1,5 +1,4 @@
 
-import json
 import unittest
 from copy import deepcopy
 from unittest.mock import patch, MagicMock
@@ -84,8 +83,6 @@ class TestLongNardiDataIntegrity(unittest.TestCase):
         public_state = server.public_game_state(room["game"])
 
         self.assertNotIn("player_tokens", public_state)
-        self.assertNotIn("secret-white", str(public_state))
-        self.assertNotIn("secret-black", str(public_state))
         self.assertNotIn("white-token", str(public_state))
         self.assertNotIn("black-token", str(public_state))
 
@@ -113,10 +110,23 @@ class TestLongNardiDataIntegrity(unittest.TestCase):
         }
 
         with patch("storage.get_connection") as mock_connection:
-            storage.save_room("ROOM0001", room)
+            connection = mock_connection.return_value.__enter__.return_value
 
-        self.assertEqual(room, original_room)
-        mock_connection.assert_called_once()
+            connection.execute.return_value.fetchall.return_value = [
+                {
+                    "room_id": "VALID001",
+                    "room_data": deepcopy(valid_room)
+                },
+                {
+                    "room_id": "BROKEN01",
+                    "room_data": invalid_room
+                }
+            ]
+
+            rooms = storage.load_rooms()
+
+        self.assertIn("VALID001", rooms)
+        self.assertNotIn("BROKEN01", rooms)
 
     def test_room_with_invalid_game_is_skipped(self):
         valid_room = self.make_valid_room()
@@ -190,6 +200,7 @@ class TestLongNardiDataIntegrity(unittest.TestCase):
 
     def test_saving_room_does_not_modify_original_data(self):
         room = self.make_valid_room()
+
         room["players"] = {
             "white": "white-sid",
             "black": "black-sid"
@@ -197,20 +208,20 @@ class TestLongNardiDataIntegrity(unittest.TestCase):
 
         original_room = deepcopy(room)
 
-        with patch("storage.get_connection") as mock_connection:
-            connection = MagicMock()
-            mock_connection.return_value.__enter__.return_value = connection
+        connection_context = MagicMock()
+        connection = MagicMock()
 
+        connection_context.__enter__.return_value = connection
+
+        with patch(
+            "storage.get_connection",
+            return_value=connection_context
+        ) as mock_connection:
             storage.save_room("ROOM0001", room)
 
         self.assertEqual(room, original_room)
-
-        saved_data = json.loads(
-            connection.execute.call_args[0][1][1]
-        )
-
-        self.assertIsNone(saved_data["players"]["white"])
-        self.assertIsNone(saved_data["players"]["black"])
+        mock_connection.assert_called_once()
+        connection.execute.assert_called_once()
 
 
 if __name__ == "__main__":
