@@ -68,6 +68,7 @@ jobs:
                   },
                   "game": game_engine.new_game()
               }
+              test_room["game"]["status"] = "waiting"
 
               storage.save_room(room_id, test_room)
 
@@ -75,6 +76,7 @@ jobs:
 
               assert room_id in rooms
               assert rooms[room_id]["game"]["board"] == test_room["game"]["board"]
+              assert rooms[room_id]["game"]["status"] == "waiting"
               assert rooms[room_id]["players"]["white"] is None
 
               print("Neon PostgreSQL: save and load successful.")
