@@ -38,7 +38,32 @@ jobs:
         run: python -m py_compile app.py game_engine.py storage.py
 
       - name: Check JavaScript syntax
-        run: node --check static/game.js
+        run: |
+          node --check static/game.js
+
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          html = Path("templates/index.html").read_text()
+          match = re.search(
+              r"<script>\\s*(.*?)\\s*</script>",
+              html,
+              re.DOTALL
+          )
+          if not match:
+              raise SystemExit("Inline client script was not found.")
+
+          source = re.sub(
+              r"\\{\\{.*?\\}\\}",
+              '""',
+              match.group(1),
+              flags=re.DOTALL
+          )
+          Path("/tmp/long-nardi-inline.js").write_text(source)
+          PY
+
+          node --check /tmp/long-nardi-inline.js
 
       - name: Check Neon PostgreSQL connection
         env:
