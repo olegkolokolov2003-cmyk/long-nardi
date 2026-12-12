@@ -69,7 +69,11 @@ def _validate_player_tokens(tokens):
     for player in PLAYERS:
         token = tokens.get(player)
 
-        if not isinstance(token, str) or not token:
+        if (
+            not isinstance(token, str)
+            or not token
+            or len(token) > 128
+        ):
             return False
 
     return True
