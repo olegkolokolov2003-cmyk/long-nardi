@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#090d12">
     <title>LONG NARDI</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261212-premium-table-18') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261212-4k-premium-board-01') }}">
     <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
 </head>
@@ -102,7 +102,6 @@
                     </div>
                     <button id="roll-dice" class="primary-button" type="button">Бросить кости</button>
                 </div>
-                <button id="finish-turn" class="secondary-button" type="button">Завершить ход</button>
             </div>
             <div id="game-message" class="message"></div>
         </section>
@@ -504,6 +503,6 @@ if (window.NARDI_CONFIG.inviteRoom) {
 }
 </script>
 
-<script src="{{ url_for('static', filename='game.js', v='20261212-premium-table-18') }}"></script>
+<script src="{{ url_for('static', filename='game.js', v='20261212-4k-premium-board-01') }}"></script>
 </body>
 </html>
