@@ -1,6 +1,7 @@
 
 import json
 import unittest
+from copy import deepcopy
 from unittest.mock import patch, MagicMock
 
 import storage
@@ -71,7 +72,7 @@ class TestStorage(unittest.TestCase):
         self.assertIsNone(rooms["ROOM1234"]["players"]["black"])
         self.assertEqual(
             rooms["ROOM1234"]["game"]["dice"],
-            [3, 5]
+            self.room["game"]["dice"]
         )
 
     @patch("storage.get_connection")
@@ -91,7 +92,7 @@ class TestStorage(unittest.TestCase):
         self.assertIn("ROOM1234", rooms)
         self.assertEqual(
             rooms["ROOM1234"]["game"]["dice"],
-            [3, 5]
+            self.room["game"]["dice"]
         )
 
     @patch("storage.get_connection")
