@@ -207,7 +207,7 @@ class TestLongNardiSimulation(unittest.TestCase):
         return game
 
     def test_complete_random_games_reach_a_valid_winner(self):
-        for seed in (101, 202):
+        for seed in (101, 202, 303, 404, 505):
             with self.subTest(seed=seed):
                 self.simulate_complete_game(seed)
 
