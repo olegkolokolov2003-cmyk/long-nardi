@@ -76,18 +76,9 @@ class TestFinishedGameNetwork(unittest.TestCase):
             state = self.find_event(client, "game_state")
 
             self.assertIsNotNone(state)
-            self.assertEqual(
-                state["game"]["status"],
-                "finished"
-            )
-            self.assertEqual(
-                state["game"]["winner"],
-                server.WHITE
-            )
-            self.assertEqual(
-                state["game"]["legal_moves"],
-                []
-            )
+            self.assertEqual(state["game"]["status"], "finished")
+            self.assertEqual(state["game"]["winner"], server.WHITE)
+            self.assertEqual(state["game"]["legal_moves"], [])
 
     def test_finished_game_rejects_all_game_actions(self):
         white, black, room_id = self.start_game()
@@ -104,9 +95,7 @@ class TestFinishedGameNetwork(unittest.TestCase):
                 ("move_checker", {"from": 12, "die": 1}),
                 ("finish_turn", None)
             ):
-                with self.subTest(
-                    event=event_name
-                ):
+                with self.subTest(event=event_name):
                     client.emit(event_name, payload)
 
                     error = self.find_event(
@@ -172,6 +161,75 @@ class TestFinishedGameNetwork(unittest.TestCase):
             "finished"
         )
 
+    def test_disconnect_does_not_change_finished_result(self):
+        white, black, room_id = self.start_game()
+
+        self.finish_game(room_id)
+
+        game_before = deepcopy(
+            server.rooms[room_id]["game"]
+        )
+
+        white.disconnect()
+
+        self.assertEqual(
+            server.rooms[room_id]["game"],
+            game_before
+        )
+
+        self.assertEqual(
+            server.rooms[room_id]["game"]["status"],
+            "finished"
+        )
+
+        self.assertEqual(
+            server.rooms[room_id]["game"]["winner"],
+            server.WHITE
+        )
+
+    def test_finished_game_result_remains_after_reconnect(self):
+        white, black, room_id = self.start_game()
+
+        white_token = server.rooms[room_id]["player_tokens"]["white"]
+
+        self.finish_game(room_id)
+
+        game_before = deepcopy(
+            server.rooms[room_id]["game"]
+        )
+
+        white.disconnect()
+
+        replacement = self.new_client()
+
+        replacement.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": white_token
+            }
+        )
+
+        result = self.find_event(replacement, "game_rejoined")
+
+        self.assertIsNotNone(result)
+
+        self.assertEqual(
+            server.rooms[room_id]["game"],
+            game_before
+        )
+
+        self.assertEqual(
+            server.rooms[room_id]["game"]["status"],
+            "finished"
+        )
+
+        self.assertEqual(
+            server.rooms[room_id]["game"]["winner"],
+            server.WHITE
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
