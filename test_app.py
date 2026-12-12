@@ -772,6 +772,76 @@ class TestLongNardiApp(unittest.TestCase):
             room_id
         )
 
+    def test_reconnect_restores_exact_mid_turn_state_and_legal_moves(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        room = game_app.rooms[room_id]
+        game = room["game"]
+        player = game["turn"]
+        player_client = self.client_for_player(
+            player,
+            white,
+            black
+        )
+
+        legal_turns = engine.get_legal_turns(game, player)
+        self.assertTrue(legal_turns)
+        self.assertTrue(legal_turns[0])
+
+        first_move = legal_turns[0][0]
+        player_client.emit(
+            "move_checker",
+            {
+                "from": first_move["from"],
+                "die": first_move["die"]
+            }
+        )
+
+        updated_game = room["game"]
+        expected_state = game_app.public_game_state(updated_game)
+        expected_legal_moves = game_app.get_allowed_first_moves(
+            updated_game,
+            player
+        )
+        player_token = room["player_tokens"][player]
+
+        new_client = self.make_client()
+        new_client.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": player_token
+            }
+        )
+
+        events = new_client.get_received()
+        rejoined = next(
+            (
+                event["args"][0]
+                for event in events
+                if event["name"] == "game_rejoined"
+            ),
+            None
+        )
+        state_event = next(
+            (
+                event["args"][0]
+                for event in events
+                if event["name"] == "game_state"
+            ),
+            None
+        )
+
+        self.assertIsNotNone(rejoined)
+        self.assertIsNotNone(state_event)
+        self.assertEqual(state_event["player"], player)
+        self.assertEqual(state_event["game"], {
+            **expected_state,
+            "legal_moves": expected_legal_moves
+        })
+
     def test_invalid_reconnect_token_is_rejected(self):
         white, black, room_id, created = (
             self.create_two_players()
