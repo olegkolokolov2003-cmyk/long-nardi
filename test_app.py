@@ -555,10 +555,12 @@ class TestLongNardiApp(unittest.TestCase):
         for state in (white_state, black_state):
             self.assertEqual(state["room_id"], room_id)
             self.assertEqual(state["game"]["status"], "playing")
+
+        for move in expected_moves:
             self.assertEqual(
-                set(state["game"]["legal_moves"][0]) if state["game"]["legal_moves"] else set(),
+                set(move),
                 {"from", "die", "to", "bear_off"}
-            ) if state["game"]["legal_moves"] else None
+            )
 
     def test_server_move_metadata_contains_correct_destination(self):
         game = self.make_simple_white_game()
