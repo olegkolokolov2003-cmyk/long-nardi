@@ -658,14 +658,19 @@
                         }
 
                         const pos = pointPosition(move.to);
-                        const hintY =
-                            pos.side === "top" ? 185 : 495;
+                        const targetCount = game.board[move.to - 1][player] || 0;
+                        const visible = Math.min(targetCount, 12);
+                        const hintY = targetCount > 0
+                            ? (pos.side === "top"
+                                ? 78 + (visible - 1) * 18
+                                : 602 - (visible - 1) * 18)
+                            : (pos.side === "top" ? 185 : 495);
 
-                        g.fillStyle(C.legal, 0.12);
-                        g.fillCircle(pos.x, hintY, 27);
+                        g.fillStyle(C.legal, 0.16);
+                        g.fillCircle(pos.x, hintY, 28);
 
                         g.lineStyle(3, C.legal, 1);
-                        g.strokeCircle(pos.x, hintY, 24);
+                        g.strokeCircle(pos.x, hintY, 25);
 
                         g.fillStyle(C.legal, 0.95);
                         g.fillCircle(pos.x, hintY, 5);
