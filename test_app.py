@@ -1,7 +1,6 @@
 
 import os
 import unittest
-from copy import deepcopy
 from unittest.mock import patch
 
 os.environ.setdefault(
@@ -9,127 +8,612 @@ os.environ.setdefault(
     "test-secret-key-for-long-nardi-123456789"
 )
 
-import storage
-
-# Не подключаем настоящую базу при загрузке тестового сервера.
-with patch("storage.initialize_database"), \
-     patch("storage.load_rooms", return_value={}):
-    import app as server
+import app as game_app
+import game_engine as engine
 
 
 class TestLongNardiApp(unittest.TestCase):
 
     def setUp(self):
-        self.client = server.app.test_client()
+        self.rooms_backup = game_app.rooms.copy()
+        self.sid_backup = game_app.sid_to_room.copy()
 
-        self.original_rooms = deepcopy(server.rooms)
-        self.original_sid_to_room = deepcopy(server.sid_to_room)
+        game_app.rooms.clear()
+        game_app.sid_to_room.clear()
 
-        server.rooms.clear()
-        server.sid_to_room.clear()
+        self.save_patch = patch.object(
+            game_app.storage,
+            "save_room",
+            return_value=True
+        )
+        self.save_mock = self.save_patch.start()
+
+        self.clients = []
 
     def tearDown(self):
-        server.rooms.clear()
-        server.rooms.update(self.original_rooms)
+        for client in self.clients:
+            if client.is_connected():
+                client.disconnect()
 
-        server.sid_to_room.clear()
-        server.sid_to_room.update(self.original_sid_to_room)
+        game_app.rooms.clear()
+        game_app.rooms.update(self.rooms_backup)
+
+        game_app.sid_to_room.clear()
+        game_app.sid_to_room.update(self.sid_backup)
+
+        self.save_patch.stop()
+
+    def make_client(self):
+        client = game_app.socketio.test_client(
+            game_app.app
+        )
+        self.clients.append(client)
+        return client
+
+    @staticmethod
+    def find_event(client, event_name):
+        events = client.get_received()
+
+        for event in events:
+            if event["name"] == event_name:
+                return event["args"][0]
+
+        return None
+
+    @staticmethod
+    def has_error(client):
+        return any(
+            event["name"] == "game_error"
+            for event in client.get_received()
+        )
+
+    def create_two_players(self):
+        white_client = self.make_client()
+        black_client = self.make_client()
+
+        white_client.emit("create_game")
+
+        created = self.find_event(
+            white_client,
+            "game_created"
+        )
+
+        self.assertIsNotNone(created)
+
+        room_id = created["room_id"]
+
+        black_client.emit(
+            "join_game",
+            {"room_id": room_id}
+        )
+
+        joined = self.find_event(
+            black_client,
+            "game_joined"
+        )
+
+        self.assertIsNotNone(joined)
+
+        self.find_event(
+            white_client,
+            "game_joined"
+        )
+
+        room = game_app.rooms[room_id]
+
+        self.assertEqual(
+            room["game"]["status"],
+            "playing"
+        )
+
+        return (
+            white_client,
+            black_client,
+            room_id,
+            created
+        )
+
+    def client_for_player(
+        self,
+        player,
+        white_client,
+        black_client
+    ):
+        return (
+            white_client
+            if player == engine.WHITE
+            else black_client
+        )
 
     def test_home_page(self):
-        response = self.client.get("/")
+        response = game_app.app.test_client().get("/")
 
         self.assertEqual(response.status_code, 200)
 
-    def test_invalid_invite_code(self):
-        response = self.client.get("/invite/INVALID")
+    def test_invalid_invite_page(self):
+        response = game_app.app.test_client().get(
+            "/invite/INVALID"
+        )
 
         self.assertEqual(response.status_code, 404)
 
     def test_valid_invite_page(self):
-        response = self.client.get("/invite/ABCDEF12")
-
-        self.assertEqual(response.status_code, 200)
-
-    def test_invite_page_does_not_create_room(self):
-        rooms_before = deepcopy(server.rooms)
-
-        response = self.client.get("/invite/ABCDEF12")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(server.rooms, rooms_before)
-
-    def test_invalid_room_code_cannot_join(self):
-        socket_client = server.socketio.test_client(server.app)
-
-        try:
-            socket_client.emit(
-                "join_game",
-                {"room_id": "INVALID"}
-            )
-
-            events = socket_client.get_received()
-
-            errors = [
-                event for event in events
-                if event["name"] == "game_error"
-            ]
-
-            self.assertTrue(errors)
-
-        finally:
-            socket_client.disconnect()
-
-    @patch("app.storage.check_database", return_value=True)
-    def test_health_database_ok(self, mock_database):
-        response = self.client.get("/health")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json["status"], "ok")
-        self.assertEqual(response.json["database"], "ok")
-
-    @patch("app.storage.check_database", return_value=False)
-    def test_health_database_unavailable(self, mock_database):
-        response = self.client.get("/health")
-
-        self.assertEqual(response.status_code, 503)
-        self.assertEqual(response.json["status"], "error")
-        self.assertEqual(
-            response.json["database"],
-            "unavailable"
+        response = game_app.app.test_client().get(
+            "/invite/ABCDEF12"
         )
 
-    @patch("app.storage.save_room", return_value=None)
-    def test_create_room(self, mock_save):
-        room_id = server.create_room()
+        self.assertEqual(response.status_code, 200)
 
-        self.assertIsNotNone(room_id)
-        self.assertEqual(len(room_id), 8)
-        self.assertIn(room_id, server.rooms)
+    def test_health_endpoint(self):
+        with patch.object(
+            game_app.storage,
+            "check_database",
+            return_value=True
+        ):
+            response = game_app.app.test_client().get(
+                "/health"
+            )
 
-        room = server.rooms[room_id]
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json["status"],
+            "ok"
+        )
 
-        self.assertEqual(room["game"]["status"], "waiting")
-        self.assertIsNone(room["players"]["white"])
-        self.assertIsNone(room["players"]["black"])
+    def test_health_endpoint_database_failure(self):
+        with patch.object(
+            game_app.storage,
+            "check_database",
+            return_value=False
+        ):
+            response = game_app.app.test_client().get(
+                "/health"
+            )
 
-        self.assertTrue(room["player_tokens"]["white"])
-        self.assertTrue(room["player_tokens"]["black"])
+        self.assertEqual(response.status_code, 503)
 
-        mock_save.assert_called_once()
+    def test_create_game(self):
+        client = self.make_client()
+        client.emit("create_game")
 
-    @patch(
-        "app.storage.save_room",
-        side_effect=RuntimeError("Database unavailable")
-    )
-    def test_create_room_database_failure(self, mock_save):
-        rooms_before = deepcopy(server.rooms)
+        result = self.find_event(
+            client,
+            "game_created"
+        )
 
-        room_id = server.create_room()
+        self.assertIsNotNone(result)
+        self.assertEqual(result["player"], engine.WHITE)
+        self.assertEqual(len(result["room_id"]), 8)
+        self.assertTrue(result["player_token"])
 
-        self.assertIsNone(room_id)
-        self.assertEqual(server.rooms, rooms_before)
-        mock_save.assert_called_once()
+        room = game_app.rooms[result["room_id"]]
+
+        self.assertEqual(
+            room["game"]["status"],
+            "waiting"
+        )
+
+        self.assertEqual(
+            room["players"][engine.WHITE],
+            client.eio_sid
+        )
+
+    def test_create_game_database_failure(self):
+        self.save_mock.return_value = False
+
+        client = self.make_client()
+        client.emit("create_game")
+
+        self.assertTrue(self.has_error(client))
+        self.assertEqual(game_app.rooms, {})
+
+    def test_invalid_room_code(self):
+        client = self.make_client()
+
+        client.emit(
+            "join_game",
+            {"room_id": "INVALID"}
+        )
+
+        self.assertTrue(self.has_error(client))
+
+    def test_join_missing_room(self):
+        client = self.make_client()
+
+        client.emit(
+            "join_game",
+            {"room_id": "ABCDEF12"}
+        )
+
+        self.assertTrue(self.has_error(client))
+
+    def test_second_player_joins_and_starts_game(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        room = game_app.rooms[room_id]
+
+        self.assertIsNotNone(
+            room["players"][engine.WHITE]
+        )
+        self.assertIsNotNone(
+            room["players"][engine.BLACK]
+        )
+
+        self.assertEqual(
+            room["game"]["status"],
+            "playing"
+        )
+
+        self.assertIn(
+            room["game"]["turn"],
+            engine.PLAYERS
+        )
+
+    def test_joining_started_game_is_rejected(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        third_client = self.make_client()
+
+        third_client.emit(
+            "join_game",
+            {"room_id": room_id}
+        )
+
+        self.assertTrue(self.has_error(third_client))
+
+    def test_player_cannot_create_two_rooms(self):
+        client = self.make_client()
+
+        client.emit("create_game")
+        self.find_event(client, "game_created")
+
+        client.emit("create_game")
+
+        self.assertTrue(self.has_error(client))
+        self.assertEqual(len(game_app.rooms), 1)
+
+    def test_wrong_player_cannot_roll_dice(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        game = game_app.rooms[room_id]["game"]
+        wrong_player = (
+            engine.BLACK
+            if game["turn"] == engine.WHITE
+            else engine.WHITE
+        )
+
+        client = self.client_for_player(
+            wrong_player,
+            white,
+            black
+        )
+
+        client.emit("roll_dice")
+
+        self.assertTrue(self.has_error(client))
+        self.assertEqual(
+            game_app.rooms[room_id]["game"]["dice"],
+            game["dice"]
+        )
+
+    def test_current_player_can_roll_dice(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        game = game_app.rooms[room_id]["game"]
+
+        client = self.client_for_player(
+            game["turn"],
+            white,
+            black
+        )
+
+        client.emit("roll_dice")
+
+        updated_game = game_app.rooms[room_id]["game"]
+
+        self.assertTrue(updated_game["dice"])
+        self.assertTrue(
+            all(1 <= die <= 6 for die in updated_game["dice"])
+        )
+
+    def test_player_cannot_roll_twice_in_one_turn(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        game = game_app.rooms[room_id]["game"]
+
+        client = self.client_for_player(
+            game["turn"],
+            white,
+            black
+        )
+
+        client.emit("roll_dice")
+
+        self.find_event(white, "game_state")
+        self.find_event(black, "game_state")
+
+        previous_dice = (
+            game_app.rooms[room_id]["game"]["dice"].copy()
+        )
+
+        client.emit("roll_dice")
+
+        self.assertTrue(self.has_error(client))
+        self.assertEqual(
+            game_app.rooms[room_id]["game"]["dice"],
+            previous_dice
+        )
+
+    def test_move_without_dice_is_rejected(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        game = game_app.rooms[room_id]["game"]
+
+        client = self.client_for_player(
+            game["turn"],
+            white,
+            black
+        )
+
+        client.emit(
+            "move_checker",
+            {"from": 12, "die": 1}
+        )
+
+        self.assertTrue(self.has_error(client))
+
+    def test_illegal_move_is_rejected(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        game = game_app.rooms[room_id]["game"]
+
+        client = self.client_for_player(
+            game["turn"],
+            white,
+            black
+        )
+
+        client.emit("roll_dice")
+
+        self.find_event(white, "game_state")
+        self.find_event(black, "game_state")
+
+        game = game_app.rooms[room_id]["game"]
+        previous_board = [
+            point.copy()
+            for point in game["board"]
+        ]
+
+        client.emit(
+            "move_checker",
+            {"from": 1, "die": game["dice"][0]}
+        )
+
+        self.assertTrue(self.has_error(client))
+        self.assertEqual(
+            game_app.rooms[room_id]["game"]["board"],
+            previous_board
+        )
+
+    def test_legal_move_is_accepted(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        game = game_app.rooms[room_id]["game"]
+        player = game["turn"]
+
+        client = self.client_for_player(
+            player,
+            white,
+            black
+        )
+
+        client.emit("roll_dice")
+
+        self.find_event(white, "game_state")
+        self.find_event(black, "game_state")
+
+        game = game_app.rooms[room_id]["game"]
+
+        moves = game_app.get_allowed_first_moves(
+            game,
+            player
+        )
+
+        self.assertTrue(moves)
+
+        move = moves[0]
+
+        previous_board = [
+            point.copy()
+            for point in game["board"]
+        ]
+
+        client.emit(
+            "move_checker",
+            move
+        )
+
+        updated_game = game_app.rooms[room_id]["game"]
+
+        self.assertNotEqual(
+            updated_game["board"],
+            previous_board
+        )
+
+        self.assertIn(
+            move["die"],
+            updated_game["used_dice"]
+        )
+
+    def test_cannot_finish_turn_before_using_available_moves(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        game = game_app.rooms[room_id]["game"]
+        player = game["turn"]
+
+        client = self.client_for_player(
+            player,
+            white,
+            black
+        )
+
+        client.emit("roll_dice")
+
+        self.find_event(white, "game_state")
+        self.find_event(black, "game_state")
+
+        client.emit("finish_turn")
+
+        self.assertTrue(self.has_error(client))
+        self.assertEqual(
+            game_app.rooms[room_id]["game"]["turn"],
+            player
+        )
+
+    def test_valid_player_can_reconnect(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        new_client = self.make_client()
+
+        new_client.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": created["player_token"]
+            }
+        )
+
+        result = self.find_event(
+            new_client,
+            "game_rejoined"
+        )
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result["player"], engine.WHITE)
+
+        self.assertEqual(
+            game_app.rooms[room_id]["players"][engine.WHITE],
+            new_client.eio_sid
+        )
+
+    def test_invalid_reconnect_token_is_rejected(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        new_client = self.make_client()
+
+        new_client.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": "wrong-token"
+            }
+        )
+
+        self.assertTrue(self.has_error(new_client))
+        self.assertIsNone(
+            self.find_event(new_client, "game_rejoined")
+        )
+
+    def test_reconnect_replaces_old_connection(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        new_client = self.make_client()
+
+        new_client.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": created["player_token"]
+            }
+        )
+
+        self.assertIsNotNone(
+            self.find_event(new_client, "game_rejoined")
+        )
+
+        self.assertIsNotNone(
+            self.find_event(white, "session_replaced")
+        )
+
+        self.assertNotIn(
+            white.eio_sid,
+            game_app.sid_to_room
+        )
+
+        self.assertEqual(
+            game_app.rooms[room_id]["players"][engine.WHITE],
+            new_client.eio_sid
+        )
+
+    def test_disconnect_notifies_opponent(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        white.disconnect()
+
+        notification = self.find_event(
+            black,
+            "opponent_disconnected"
+        )
+
+        self.assertIsNotNone(notification)
+
+        self.assertIsNone(
+            game_app.rooms[room_id]["players"][engine.WHITE]
+        )
+
+    def test_roll_is_rolled_back_when_database_fails(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        game = game_app.rooms[room_id]["game"]
+        player = game["turn"]
+
+        client = self.client_for_player(
+            player,
+            white,
+            black
+        )
+
+        previous_game = deepcopy(game)
+
+        self.save_mock.return_value = False
+
+        client.emit("roll_dice")
+
+        self.assertTrue(self.has_error(client))
+
+        self.assertEqual(
+            game_app.rooms[room_id]["game"],
+            previous_game
+        )
 
 
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    unittest.main()
