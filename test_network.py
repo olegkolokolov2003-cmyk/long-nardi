@@ -187,6 +187,90 @@ class TestLongNardiNetwork(unittest.TestCase):
             saved_game
         )
 
+    def test_two_players_complete_consecutive_turns_over_socket(self):
+        white = self.new_client()
+        black = self.new_client()
+
+        white.emit("create_game")
+        created = self.find_event(white, "game_created")
+        self.assertIsNotNone(created)
+        room_id = created["room_id"]
+
+        black.emit("join_game", {"room_id": room_id})
+        self.assertIsNotNone(self.find_event(black, "game_joined"))
+        self.assertIsNotNone(self.find_event(white, "game_joined"))
+
+        def drain_state_events():
+            white_events = white.get_received()
+            black_events = black.get_received()
+
+            self.assertTrue(
+                any(event["name"] == "game_state" for event in white_events)
+            )
+            self.assertTrue(
+                any(event["name"] == "game_state" for event in black_events)
+            )
+
+        def complete_turn(player, client):
+            while True:
+                game = server.rooms[room_id]["game"]
+                self.assertEqual(game["turn"], player)
+
+                moves = server.get_allowed_first_moves(game, player)
+                if not moves:
+                    break
+
+                move = moves[0]
+                client.emit(
+                    "move_checker",
+                    {
+                        "from": move["from"],
+                        "die": move["die"]
+                    }
+                )
+
+                self.assertNotIn(
+                    "game_error",
+                    [event["name"] for event in client.get_received()]
+                )
+                drain_state_events()
+
+            client.emit("finish_turn")
+            drain_state_events()
+
+        game = server.rooms[room_id]["game"]
+        first_player = game["turn"]
+        first_client = white if first_player == server.WHITE else black
+        second_player = server.BLACK if first_player == server.WHITE else server.WHITE
+        second_client = black if second_player == server.BLACK else white
+
+        complete_turn(first_player, first_client)
+
+        game = server.rooms[room_id]["game"]
+        self.assertEqual(game["turn"], second_player)
+        self.assertEqual(game["dice"], [])
+
+        second_client.emit("roll_dice")
+        drain_state_events()
+
+        game = server.rooms[room_id]["game"]
+        self.assertTrue(game["dice"])
+        self.assertEqual(game["turn"], second_player)
+
+        complete_turn(second_player, second_client)
+
+        game = server.rooms[room_id]["game"]
+        self.assertEqual(game["turn"], first_player)
+        self.assertEqual(game["dice"], [])
+        self.assertEqual(game["used_dice"], [])
+
+        for player in server.PLAYERS:
+            on_board = sum(point[player] for point in game["board"])
+            self.assertEqual(
+                on_board + game["off"][player],
+                server.engine.CHECKERS_PER_PLAYER
+            )
+
     def test_player_cannot_join_same_connection_twice(self):
         client = self.new_client()
 
