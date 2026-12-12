@@ -584,7 +584,7 @@
                         position,
                         y,
                         color,
-                        selected && i === visible - 1
+                        selected && (position.side === "top" ? i === 0 : i === visible - 1)
                     );
                 }
 
