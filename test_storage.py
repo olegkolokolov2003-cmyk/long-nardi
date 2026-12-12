@@ -19,7 +19,13 @@ class TestStorage(unittest.TestCase):
                 "black": "black-token"
             },
             "game": {
-                "board": [{"white": 15, "black": 0}],
+                "board": [
+    {
+        "white": 15 if point == 11 else 0,
+        "black": 0
+    }
+    for point in range(24)
+],
                 "off": {"white": 0, "black": 0},
                 "turn": "white",
                 "dice": [3, 5],
