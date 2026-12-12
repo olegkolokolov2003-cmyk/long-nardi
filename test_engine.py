@@ -630,6 +630,23 @@ class TestLegalTurns(unittest.TestCase):
             get_legal_turns(game, WHITE),
             []
         )
+            def test_uses_both_different_dice_when_possible(self):
+        game = empty_playing_game()
+        game["board"][9][WHITE] = 1
+        game["dice"] = [1, 2]
+
+        turns = get_legal_turns(game, WHITE)
+
+        self.assertTrue(turns)
+        self.assertTrue(
+            all(len(turn) == 2 for turn in turns)
+        )
+        self.assertTrue(
+            all(
+                sorted(move["die"] for move in turn) == [1, 2]
+                for turn in turns
+            )
+        )
 
     def test_only_higher_die_is_used_when_lower_die_is_blocked(self):
         game = empty_playing_game()
