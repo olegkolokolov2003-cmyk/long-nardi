@@ -1,6 +1,7 @@
 
 import os
 import unittest
+from copy import deepcopy
 from unittest.mock import patch
 
 os.environ.setdefault(
@@ -21,25 +22,41 @@ class TestLongNardiApp(unittest.TestCase):
     def setUp(self):
         self.client = server.app.test_client()
 
+        self.original_rooms = deepcopy(server.rooms)
+        self.original_sid_to_room = deepcopy(server.sid_to_room)
+
+        server.rooms.clear()
+        server.sid_to_room.clear()
+
+    def tearDown(self):
+        server.rooms.clear()
+        server.rooms.update(self.original_rooms)
+
+        server.sid_to_room.clear()
+        server.sid_to_room.update(self.original_sid_to_room)
+
     def test_home_page(self):
         response = self.client.get("/")
+
         self.assertEqual(response.status_code, 200)
 
     def test_invalid_invite_code(self):
         response = self.client.get("/invite/INVALID")
+
         self.assertEqual(response.status_code, 404)
 
     def test_valid_invite_page(self):
         response = self.client.get("/invite/ABCDEF12")
+
         self.assertEqual(response.status_code, 200)
 
     def test_invite_page_does_not_create_room(self):
-        rooms_before = set(server.rooms)
+        rooms_before = deepcopy(server.rooms)
 
         response = self.client.get("/invite/ABCDEF12")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(set(server.rooms), rooms_before)
+        self.assertEqual(server.rooms, rooms_before)
 
     def test_invalid_room_code_cannot_join(self):
         socket_client = server.socketio.test_client(server.app)
@@ -95,16 +112,23 @@ class TestLongNardiApp(unittest.TestCase):
         self.assertIsNone(room["players"]["white"])
         self.assertIsNone(room["players"]["black"])
 
-        server.rooms.pop(room_id, None)
+        self.assertTrue(room["player_tokens"]["white"])
+        self.assertTrue(room["player_tokens"]["black"])
+
+        mock_save.assert_called_once()
 
     @patch(
         "app.storage.save_room",
         side_effect=RuntimeError("Database unavailable")
     )
     def test_create_room_database_failure(self, mock_save):
+        rooms_before = deepcopy(server.rooms)
+
         room_id = server.create_room()
 
         self.assertIsNone(room_id)
+        self.assertEqual(server.rooms, rooms_before)
+        mock_save.assert_called_once()
 
 
 if __name__ == "__main__":
