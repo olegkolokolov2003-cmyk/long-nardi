@@ -621,6 +621,15 @@ class TestLegalTurns(unittest.TestCase):
         self.assertTrue(
             all(len(turn) == 2 for turn in turns)
         )
+    def test_returns_no_turns_when_no_die_can_be_used(self):
+        game = empty_playing_game()
+
+        game["board"][9][BLACK] = 15
+        game["dice"] = [1, 2]
+
+        turns = get_legal_turns(game, WHITE)
+
+        self.assertEqual(turns, [])
 
     def test_finished_game_has_no_legal_turns(self):
         game = empty_playing_game()
