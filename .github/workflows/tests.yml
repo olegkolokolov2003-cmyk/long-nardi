@@ -58,16 +58,15 @@ jobs:
           try:
               storage.initialize_database()
 
+              import game_engine
+
               test_room = {
                   "players": {"white": "test", "black": "test"},
                   "player_tokens": {
                       "white": "white-token",
                       "black": "black-token"
                   },
-                  "game": {
-                      "status": "playing",
-                      "dice": [3, 5]
-                  }
+                  "game": game_engine.new_game()
               }
 
               storage.save_room(room_id, test_room)
@@ -75,7 +74,7 @@ jobs:
               rooms = storage.load_rooms()
 
               assert room_id in rooms
-              assert rooms[room_id]["game"]["dice"] == [3, 5]
+              assert rooms[room_id]["game"]["board"] == test_room["game"]["board"]
               assert rooms[room_id]["players"]["white"] is None
 
               print("Neon PostgreSQL: save and load successful.")
