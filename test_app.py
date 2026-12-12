@@ -677,6 +677,70 @@ class TestLongNardiApp(unittest.TestCase):
             player
         )
 
+    def test_player_can_finish_turn_when_all_moves_are_blocked(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        game = game_app.rooms[room_id]["game"]
+        player = game["turn"]
+        opponent = engine.get_opponent(player)
+
+        game["board"] = [
+            {
+                engine.WHITE: 0,
+                engine.BLACK: 0
+            }
+            for _ in range(engine.POINTS_COUNT)
+        ]
+
+        start_point = 11 if player == engine.WHITE else 1
+        game["board"][start_point - 1][player] = 1
+
+        for die in (1, 2):
+            destination = engine.get_destination(
+                player,
+                start_point,
+                die
+            )
+            game["board"][destination - 1][opponent] = 1
+
+        game["dice"] = [1, 2]
+        game["used_dice"] = []
+        game["head_moves"] = 0
+
+        self.assertFalse(
+            any(
+                game_app.engine.get_legal_turns(game, player)
+            )
+        )
+
+        white.get_received()
+        black.get_received()
+
+        client = self.client_for_player(
+            player,
+            white,
+            black
+        )
+        client.emit("finish_turn")
+
+        updated = game_app.rooms[room_id]["game"]
+        self.assertEqual(
+            updated["turn"],
+            opponent
+        )
+        self.assertEqual(updated["dice"], [])
+        self.assertEqual(updated["used_dice"], [])
+
+        white_state = self.find_event(white, "game_state")
+        black_state = self.find_event(black, "game_state")
+
+        self.assertIsNotNone(white_state)
+        self.assertIsNotNone(black_state)
+        self.assertEqual(white_state["game"]["turn"], opponent)
+        self.assertEqual(black_state["game"]["turn"], opponent)
+
     def test_valid_player_can_reconnect(self):
         white, black, room_id, created = (
             self.create_two_players()
