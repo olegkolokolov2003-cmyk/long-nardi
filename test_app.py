@@ -254,6 +254,46 @@ class TestLongNardiApp(unittest.TestCase):
         self.assertEqual(room["game"]["status"], "playing")
         self.assertTrue(game_app.both_players_connected(room))
 
+    def test_player_can_play_two_then_six_with_the_same_checker(self):
+        client = self.make_client()
+        with patch.object(game_app, "schedule_bot_turn"):
+            client.emit("create_bot_game")
+
+        created = self.find_event(client, "game_created")
+        room = game_app.rooms[created["room_id"]]
+        game = engine.new_game()
+        game["status"] = "playing"
+        game["turn"] = engine.WHITE
+        game["dice"] = [2, 6]
+        game["used_dice"] = []
+        game["head_moves"] = 0
+        room["game"] = game
+
+        game_app.broadcast_state(created["room_id"])
+        initial_state = self.find_event(client, "game_state")
+        self.assertIn(
+            {"from": 12, "die": 2, "to": 10, "bear_off": False},
+            initial_state["game"]["legal_moves"]
+        )
+
+        client.emit("move_checker", {"from": 12, "die": 2})
+        after_first = self.find_event(client, "game_state")
+        self.assertEqual(after_first["game"]["dice"], [6])
+        self.assertEqual(after_first["game"]["used_dice"], [2])
+        self.assertIn(
+            {"from": 10, "die": 6, "to": 4, "bear_off": False},
+            after_first["game"]["legal_moves"]
+        )
+
+        client.emit("move_checker", {"from": 10, "die": 6})
+        after_second = self.find_event(client, "game_state")
+        self.assertEqual(after_second["game"]["dice"], [])
+        self.assertEqual(after_second["game"]["used_dice"], [2, 6])
+        self.assertEqual(
+            after_second["game"]["board"][3][engine.WHITE],
+            1
+        )
+
     def test_bot_completes_legal_turn_and_returns_turn_to_human(self):
         client = self.make_client()
         with patch.object(game_app, "schedule_bot_turn"):
