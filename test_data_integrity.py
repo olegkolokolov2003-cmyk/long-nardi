@@ -199,6 +199,7 @@ class TestLongNardiDataIntegrity(unittest.TestCase):
         self.assertIsNone(rooms["ROOM0001"]["players"]["black"])
 
     
+    
     def test_saving_room_does_not_modify_original_data(self):
         # Отключаем общую заглушку save_room из setUp.
         self.save_patcher.stop()
@@ -226,18 +227,3 @@ class TestLongNardiDataIntegrity(unittest.TestCase):
         self.assertEqual(room, original_room)
         mock_connection.assert_called_once()
         connection.execute.assert_called_once()
-
-
-        with patch(
-            "storage.get_connection",
-            return_value=connection_context
-        ) as mock_connection:
-            storage.save_room("ROOM0001", room)
-
-        self.assertEqual(room, original_room)
-        mock_connection.assert_called_once()
-        connection.execute.assert_called_once()
-
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
