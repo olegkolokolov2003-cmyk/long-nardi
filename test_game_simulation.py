@@ -13,13 +13,34 @@ class TestLongNardiSimulation(unittest.TestCase):
             engine.POINTS_COUNT
         )
 
+        for index, point in enumerate(game["board"]):
+            for player in engine.PLAYERS:
+                count = point[player]
+
+                self.assertIs(type(count), int)
+                self.assertGreaterEqual(
+                    count,
+                    0,
+                    f"Отрицательное количество шашек: "
+                    f"точка {index + 1}, игрок {player}"
+                )
+
         for player in engine.PLAYERS:
             on_board = sum(
                 point[player]
                 for point in game["board"]
             )
 
-            total = on_board + game["off"][player]
+            off_board = game["off"][player]
+
+            self.assertIs(type(off_board), int)
+            self.assertGreaterEqual(off_board, 0)
+            self.assertLessEqual(
+                off_board,
+                engine.CHECKERS_PER_PLAYER
+            )
+
+            total = on_board + off_board
 
             self.assertEqual(
                 total,
@@ -27,25 +48,21 @@ class TestLongNardiSimulation(unittest.TestCase):
                 f"Нарушен баланс шашек игрока {player}"
             )
 
-            self.assertGreaterEqual(game["off"][player], 0)
-            self.assertLessEqual(
-                game["off"][player],
-                engine.CHECKERS_PER_PLAYER
-            )
-
     def test_random_games_preserve_checker_counts(self):
-        for game_number in range(8):
+        for game_number in range(12):
             rng = random.Random(game_number)
 
             game, opening = engine.start_game()
 
             self.assert_board_integrity(game)
 
-            for turn_number in range(25):
+            for turn_number in range(40):
                 if game["status"] != "playing":
                     break
 
                 player = game["turn"]
+
+                self.assertIn(player, engine.PLAYERS)
 
                 if not game["dice"]:
                     game = engine.begin_turn(game, player)
@@ -57,13 +74,16 @@ class TestLongNardiSimulation(unittest.TestCase):
 
                 self.assertTrue(
                     legal_turns,
-                    f"Нет допустимых ходов в партии {game_number}"
+                    f"Нет допустимых вариантов хода "
+                    f"в партии {game_number}, "
+                    f"ход {turn_number}"
                 )
 
                 sequence = rng.choice(legal_turns)
 
                 if not sequence:
                     game = engine.change_turn(game)
+
                     self.assert_board_integrity(game)
                     continue
 
@@ -84,6 +104,11 @@ class TestLongNardiSimulation(unittest.TestCase):
                     game = engine.change_turn(game)
 
                 self.assert_board_integrity(game)
+
+            self.assertIn(
+                game["status"],
+                ("playing", "finished")
+            )
 
 
 if __name__ == "__main__":
