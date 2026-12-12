@@ -1032,18 +1032,22 @@
     });
 
     socket.on("disconnect", () => {
-        disconnected = true;
-        pendingAction = false;
+    disconnected = true;
+    pendingAction = false;
 
-        clearActionTimeout();
-        stopDiceAnimation();
+    clearActionTimeout();
+    stopDiceAnimation();
 
-        updateControls();
+    updateControls();
 
+    const gameScreen = document.getElementById("game-screen");
+
+    if (gameScreen && !gameScreen.classList.contains("hidden")) {
         showMessage(
             "Соединение потеряно. Пытаемся восстановить связь..."
         );
-    });
+    }
+});
 
     if (rollButton) {
         rollButton.addEventListener("click", () => {
