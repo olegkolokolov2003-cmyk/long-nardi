@@ -220,6 +220,7 @@
             constructor() {
                 super("NardiBoard");
                 this.dynamicObjects = [];
+                this.lastRenderedGame = null;
             }
 
             preload() {
@@ -572,6 +573,8 @@
                         repeat: -1
                     });
                 }
+
+                return g;
             }
 
             drawCheckerStack(position, count, color, selected) {
@@ -625,6 +628,63 @@
 
                     label.setDepth(10);
                     this.addDynamic(label);
+                }
+            }
+
+            animateCheckerMove(previousGame, game) {
+                if (!previousGame || !previousGame.board || !game.board) return;
+
+                for (const color of ["white", "black"]) {
+                    let sourcePoint = null;
+                    let destinationPoint = null;
+
+                    for (let index = 0; index < 24; index++) {
+                        const before = previousGame.board[index][color] || 0;
+                        const after = game.board[index][color] || 0;
+                        if (before - after === 1) sourcePoint = index + 1;
+                        if (after - before === 1) destinationPoint = index + 1;
+                    }
+
+                    const wasTakenOff =
+                        (game.off?.[color] || 0) === (previousGame.off?.[color] || 0) + 1;
+
+                    if (!sourcePoint || (!destinationPoint && !wasTakenOff)) continue;
+
+                    const sourcePosition = pointPosition(sourcePoint);
+                    const oldCount = previousGame.board[sourcePoint - 1][color] || 1;
+                    const sourceY = sourcePosition.side === "top"
+                        ? 78 + (oldCount - 1) * 16
+                        : 602 - (oldCount - 1) * 16;
+
+                    let targetPosition;
+                    let targetY;
+                    if (destinationPoint) {
+                        targetPosition = pointPosition(destinationPoint);
+                        const newCount = game.board[destinationPoint - 1][color] || 1;
+                        targetY = targetPosition.side === "top"
+                            ? 78 + (newCount - 1) * 16
+                            : 602 - (newCount - 1) * 16;
+                    } else {
+                        targetPosition = {
+                            x: color === "white" ? 100 : 1100,
+                            side: color === "white" ? "bottom" : "top"
+                        };
+                        targetY = color === "white" ? 515 : 160;
+                    }
+
+                    const ghost = this.drawChecker(
+                        sourcePosition, sourceY, color, false
+                    );
+                    ghost.setDepth(30);
+                    this.tweens.add({
+                        targets: ghost,
+                        x: targetPosition.x,
+                        y: targetY,
+                        duration: 850,
+                        ease: "Cubic.easeInOut",
+                        onComplete: () => ghost.destroy()
+                    });
+                    break;
                 }
             }
 
@@ -838,9 +898,11 @@
                 if (!data || !data.game) return;
 
                 const previousTurnKey = lastTurnKey;
+                const previousGame = this.lastRenderedGame;
                 currentState = data;
 
                 const game = data.game;
+                this.lastRenderedGame = game;
                 const player = data.player;
 
                 const newTurnKey =
@@ -904,19 +966,20 @@
                 this.drawLegalHints(game, player);
                 this.drawOffCounters(game);
                 const boardDice = this.drawBoardDice(game);
+                this.animateCheckerMove(previousGame, game);
                 if (boardDiceRollRequested && boardDice.length) {
                     boardDice.forEach((die, index) => {
                         const targetY = die.y;
-                        die.y -= 42 + index * 7;
-                        die.angle = index % 2 ? -160 : 160;
-                        die.setScale(0.72);
+                        die.y -= 78 + index * 9;
+                        die.angle = index % 2 ? -540 : 540;
+                        die.setScale(0.58);
                         this.tweens.add({
                             targets: die,
                             y: targetY,
                             angle: 0,
                             scaleX: 1,
                             scaleY: 1,
-                            duration: 720,
+                            duration: 1050,
                             ease: "Bounce.easeOut"
                         });
                     });
