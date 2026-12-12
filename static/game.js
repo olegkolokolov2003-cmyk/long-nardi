@@ -360,7 +360,8 @@
                         ),
                         Phaser.Geom.Rectangle.Contains
                     );
-                    zone.setDepth(50);
+                    // Blank-point hit area stays behind visible checker sprites.
+                    zone.setDepth(5);
                     zone.input.cursor = "pointer";
 
                     zone.on("pointerdown", () => {
@@ -523,14 +524,21 @@
                 updateControls();
             }
 
-            drawChecker(position, y, color, selected) {
+            drawChecker(position, y, color, selected, point = null) {
                 const texture = color === "white"
                     ? "checker-white"
                     : "checker-black";
 
                 const checker = this.add.image(position.x, y, texture);
-                checker.setDisplaySize(46, 46);
+                checker.setDisplaySize(44, 44);
                 checker.setDepth(10);
+                checker.setInteractive(
+                    new Phaser.Geom.Circle(64, 59, 45),
+                    Phaser.Geom.Circle.Contains
+                );
+                if (Number.isInteger(point)) {
+                    checker.on("pointerdown", () => this.handlePointClick(point));
+                }
                 this.addDynamic(checker);
 
                 if (selected) {
@@ -554,23 +562,25 @@
                 return checker;
             }
 
-            drawCheckerStack(position, count, color, selected) {
+            drawCheckerStack(position, count, color, selected, point) {
                 if (!count) return;
 
                 const visible = Math.min(count, 15);
-                const spacing = 16;
+                // Fit all 15 checkers inside each triangular point.
+                const spacing = 13.5;
 
                 for (let i = 0; i < visible; i++) {
                     const y =
                         position.side === "top"
-                            ? 78 + i * spacing
-                            : 602 - i * spacing;
+                            ? 68 + i * spacing
+                            : 607 - i * spacing;
 
                     this.drawChecker(
                         position,
                         y,
                         color,
-                        selected && (position.side === "top" ? i === 0 : i === visible - 1)
+                        selected && i === visible - 1,
+                        point
                     );
                 }
 
@@ -630,8 +640,8 @@
                     const sourcePosition = pointPosition(sourcePoint);
                     const oldCount = previousGame.board[sourcePoint - 1][color] || 1;
                     const sourceY = sourcePosition.side === "top"
-                        ? 78 + (oldCount - 1) * 16
-                        : 602 - (oldCount - 1) * 16;
+                        ? 68 + (oldCount - 1) * 13.5
+                        : 607 - (oldCount - 1) * 13.5;
 
                     let targetPosition;
                     let targetY;
@@ -639,8 +649,8 @@
                         targetPosition = pointPosition(destinationPoint);
                         const newCount = game.board[destinationPoint - 1][color] || 1;
                         targetY = targetPosition.side === "top"
-                            ? 78 + (newCount - 1) * 16
-                            : 602 - (newCount - 1) * 16;
+                            ? 68 + (newCount - 1) * 13.5
+                            : 607 - (newCount - 1) * 13.5;
                     } else {
                         targetPosition = {
                             x: color === "white" ? 1100 : 100,
@@ -673,8 +683,8 @@
                 const startPosition = pointPosition(startPoint);
                 const startCount = previousGame.board[startPoint - 1][color] || 1;
                 const startY = startPosition.side === "top"
-                    ? 78 + (startCount - 1) * 16
-                    : 602 - (startCount - 1) * 16;
+                    ? 68 + (startCount - 1) * 13.5
+                    : 607 - (startCount - 1) * 13.5;
 
                 const ghost = this.drawChecker(startPosition, startY, color, false);
                 ghost.setDepth(60);
@@ -693,8 +703,8 @@
                     const position = pointPosition(move.to);
                     const count = simulated.board[move.to - 1][color] || 0;
                     const y = position.side === "top"
-                        ? 78 + count * 16
-                        : 602 - count * 16;
+                        ? 68 + count * 13.5
+                        : 607 - count * 13.5;
                     targets.push({ x: position.x, y });
 
                     simulated = {
@@ -775,8 +785,8 @@
                         const visible = Math.min(targetCount, 15);
                         const hintY = targetCount > 0
                             ? (pos.side === "top"
-                                ? 78 + (visible - 1) * 16
-                                : 602 - (visible - 1) * 16)
+                                ? 68 + (visible - 1) * 13.5
+                                : 607 - (visible - 1) * 13.5)
                             : (pos.side === "top" ? 185 : 495);
 
                         g.fillStyle(C.legal, 0.16);
@@ -809,8 +819,8 @@
                         const count = game.board[move.from - 1][player] || 1;
                         const visible = Math.min(count, 15);
                         const hintY = pos.side === "top"
-                            ? 78 + (visible - 1) * 16
-                            : 602 - (visible - 1) * 16;
+                            ? 68 + (visible - 1) * 13.5
+                            : 607 - (visible - 1) * 13.5;
 
                         g.lineStyle(3, C.gold, 0.95);
                         g.strokeCircle(pos.x, hintY, 27);
@@ -828,60 +838,73 @@
                 const remaining = Array.isArray(game.dice) ? game.dice : [];
                 const used = Array.isArray(game.used_dice) ? game.used_dice : [];
                 const values = [...remaining, ...used];
-                const label = this.add.text(1118, 255, "КОСТИ", {
+                const centerX = 600;
+                const centerY = 337;
+
+                const title = this.add.text(centerX, 286, "БРОСОК КОСТЕЙ", {
                     fontFamily: "Arial",
-                    fontSize: "10px",
-                    color: "#d9b477",
+                    fontSize: "11px",
+                    color: "#e5c58e",
                     fontStyle: "bold",
-                    letterSpacing: 2
-                }).setOrigin(0.5);
-                this.addDynamic(label);
+                    letterSpacing: 2,
+                    stroke: "#24150e",
+                    strokeThickness: 3
+                }).setOrigin(0.5).setDepth(25);
+                this.addDynamic(title);
 
                 if (!values.length) {
-                    const waiting = this.add.text(1118, 340, "БРОСЬТЕ КОСТИ", {
+                    const waiting = this.add.text(centerX, centerY, "БРОСЬТЕ", {
                         fontFamily: "Arial",
                         fontSize: "10px",
-                        color: "#bba17b",
+                        color: "#d7bd91",
                         fontStyle: "bold",
-                        align: "center"
-                    }).setOrigin(0.5);
+                        letterSpacing: 1,
+                        align: "center",
+                        stroke: "#24150e",
+                        strokeThickness: 3
+                    }).setOrigin(0.5).setDepth(25);
                     this.addDynamic(waiting);
                     return [];
                 }
 
-                const size = values.length > 2 ? 26 : 34;
-                const gap = 10;
+                const size = values.length > 2 ? 34 : 42;
                 const positions = values.length > 2
                     ? values.map((_, index) => ({
-                        x: 1118 + (index % 2 ? 1 : -1) * (size / 2 + gap / 2),
-                        y: 315 + Math.floor(index / 2) * (size + gap)
+                        x: centerX + (index % 2 ? 1 : -1) * 21,
+                        y: centerY - 19 + Math.floor(index / 2) * 39
                     }))
                     : values.map((_, index) => ({
-                        x: 1118 + (index === 0 ? -1 : 1) * (size / 2 + gap / 2),
-                        y: 340
+                        x: centerX + (index === 0 ? -1 : 1) * 25,
+                        y: centerY + 5
                     }));
 
                 const diceObjects = [];
                 values.forEach((value, index) => {
                     const { x, y } = positions[index];
                     const isUsed = index >= remaining.length;
-                    const alpha = isUsed ? 0.32 : 1;
+                    const alpha = isUsed ? 0.42 : 1;
                     const half = size / 2;
-                    const die = this.add.container(x, y);
+                    const die = this.add.container(x, y).setDepth(26);
                     const face = this.add.graphics();
 
-                    face.fillStyle(0x000000, 0.38 * alpha);
-                    face.fillRoundedRect(-half + 3, -half + 5, size, size, 6);
-                    face.fillStyle(0x8e7048, alpha);
-                    face.fillRoundedRect(-half, -half + 2, size, size, 6);
-                    face.fillStyle(0xf4e6c8, alpha);
-                    face.fillRoundedRect(-half, -half - 1, size, size, 6);
-                    face.lineStyle(1.2, 0xc4a777, alpha);
-                    face.strokeRoundedRect(-half, -half - 1, size, size, 6);
-                    face.fillStyle(0x38291d, alpha);
+                    face.fillStyle(0x000000, 0.5 * alpha);
+                    face.fillRoundedRect(-half + 4, -half + 7, size, size, 8);
+                    face.fillStyle(0x725333, alpha);
+                    face.fillRoundedRect(-half + 2, -half + 4, size, size, 8);
+                    face.fillStyle(0xe4d1ad, alpha);
+                    face.fillRoundedRect(-half, -half + 2, size, size, 8);
+                    face.fillStyle(0xfff8e8, alpha);
+                    face.fillRoundedRect(-half, -half - 2, size - 2, size - 2, 8);
+                    face.lineStyle(1.5, 0xb99b6d, alpha);
+                    face.strokeRoundedRect(-half, -half - 2, size - 2, size - 2, 8);
+                    face.lineStyle(1, 0xffffff, 0.62 * alpha);
+                    face.beginPath();
+                    face.moveTo(-half + 7, -half + 3);
+                    face.lineTo(half - 10, -half + 3);
+                    face.strokePath();
 
                     const p = size * 0.25;
-                    const pip = Math.max(2, size * 0.075);
+                    const pip = Math.max(2.4, size * 0.075);
                     const dots = {
                         1: [[0, 0]],
                         2: [[-p, -p], [p, p]],
@@ -892,6 +915,9 @@
                     }[value] || [];
 
                     for (const [dx, dy] of dots) {
+                        face.fillStyle(0x2d2117, alpha);
+                        face.fillCircle(dx + 0.8, dy + 1, pip + 0.7);
+                        face.fillStyle(0x332315, alpha);
                         face.fillCircle(dx, dy, pip);
                     }
 
@@ -1028,7 +1054,8 @@
                         whiteCount,
                         "white",
                         point === selectedPoint &&
-                        player === "white"
+                        player === "white",
+                        point
                     );
 
                     this.drawCheckerStack(
@@ -1036,7 +1063,8 @@
                         blackCount,
                         "black",
                         point === selectedPoint &&
-                        player === "black"
+                        player === "black",
+                        point
                     );
                 }
 
@@ -1051,17 +1079,21 @@
                 }
                 if (boardDiceRollRequested && boardDice.length) {
                     boardDice.forEach((die, index) => {
+                        const targetX = die.x;
                         const targetY = die.y;
-                        die.y -= 78 + index * 9;
-                        die.angle = index % 2 ? -540 : 540;
-                        die.setScale(0.58);
+                        die.x += index % 2 ? 105 : -105;
+                        die.y -= 150 + index * 12;
+                        die.angle = index % 2 ? -900 : 900;
+                        die.setScale(0.45);
                         this.tweens.add({
                             targets: die,
+                            x: targetX,
                             y: targetY,
                             angle: 0,
                             scaleX: 1,
                             scaleY: 1,
-                            duration: 1050,
+                            duration: 1250,
+                            delay: index * 90,
                             ease: "Bounce.easeOut"
                         });
                     });
