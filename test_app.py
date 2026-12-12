@@ -506,6 +506,56 @@ class TestLongNardiApp(unittest.TestCase):
             game_app.evaluate_bot_position(on_board)
         )
 
+    def test_bot_chooses_a_maximum_legal_turn_without_mutating_game(self):
+        game = engine.new_game()
+        game["status"] = "playing"
+        game["turn"] = engine.BLACK
+        game["dice"] = [1, 2]
+        game["used_dice"] = []
+        before = deepcopy(game)
+
+        legal_turns = engine.get_legal_turns(game, engine.BLACK)
+        chosen = game_app.choose_bot_turn(game)
+
+        self.assertIn(chosen, legal_turns)
+        self.assertEqual(len(chosen), max(map(len, legal_turns)))
+        self.assertEqual(game, before)
+
+    def test_bot_selects_a_highest_scoring_legal_turn(self):
+        game = engine.new_game()
+        game["status"] = "playing"
+        game["turn"] = engine.BLACK
+        game["dice"] = [2, 5]
+        game["used_dice"] = []
+
+        legal_turns = engine.get_legal_turns(game, engine.BLACK)
+        self.assertTrue(legal_turns)
+
+        best_score = max(
+            game_app.evaluate_bot_position(
+                self.apply_bot_sequence(game, sequence)
+            )
+            for sequence in legal_turns
+        )
+        chosen = game_app.choose_bot_turn(game)
+        chosen_score = game_app.evaluate_bot_position(
+            self.apply_bot_sequence(game, chosen)
+        )
+
+        self.assertEqual(chosen_score, best_score)
+
+    @staticmethod
+    def apply_bot_sequence(game, sequence):
+        candidate = deepcopy(game)
+        for move in sequence:
+            candidate = engine.move_checker(
+                candidate,
+                engine.BLACK,
+                move["from"],
+                move["die"]
+            )
+        return candidate
+
     def test_bot_completes_legal_turn_and_returns_turn_to_human(self):
         client = self.make_client()
         with patch.object(game_app, "schedule_bot_turn"):
