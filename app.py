@@ -128,6 +128,14 @@ def normalize_move(move):
 
 
 def get_allowed_first_moves(game, player):
+    """
+    Возвращает только разрешённые первые ходы
+    из максимально допустимых последовательностей.
+
+    Дополнительно передаёт клиенту рассчитанный сервером
+    пункт назначения и признак снятия шашки.
+    """
+
     if game.get("status") != "playing":
         return []
 
@@ -148,10 +156,7 @@ def get_allowed_first_moves(game, player):
         if not move:
             continue
 
-        start = move["from"]
-        die = move["die"]
-
-        key = (start, die)
+        key = (move["from"], move["die"])
 
         if key in seen:
             continue
@@ -161,8 +166,8 @@ def get_allowed_first_moves(game, player):
         bear_off = engine.can_bear_off(
             game,
             player,
-            start,
-            die
+            move["from"],
+            move["die"]
         )
 
         destination = (
@@ -170,14 +175,14 @@ def get_allowed_first_moves(game, player):
             if bear_off
             else engine.get_destination(
                 player,
-                start,
-                die
+                move["from"],
+                move["die"]
             )
         )
 
         result.append({
-            "from": start,
-            "die": die,
+            "from": move["from"],
+            "die": move["die"],
             "to": destination,
             "bear_off": bear_off
         })
