@@ -502,6 +502,7 @@
 
                 selectedPoint = null;
                 preferredNextPoint = null;
+                this.renderState(currentState);
                 pendingAnimationMoves = route.moves;
 
                 socket.emit("move_sequence", {
@@ -876,7 +877,7 @@
                     return [];
                 }
 
-                const size = values.length > 2 ? 30 : 38;
+                const size = values.length > 2 ? 26 : 34;
                 const gap = 10;
                 const positions = values.length > 2
                     ? values.map((_, index) => ({
@@ -1174,6 +1175,7 @@
     socket.on("game_rejoined", () => {
         stopDiceAnimation();
         selectedPoint = null;
+        pendingAnimationMoves = null;
         disconnected = false;
         finishPendingAction();
         createGame();
@@ -1182,6 +1184,7 @@
     socket.on("game_error", data => {
         stopDiceAnimation();
         boardDiceRollRequested = false;
+        pendingAnimationMoves = null;
         preferredNextPoint = null;
         finishPendingAction();
 
