@@ -93,7 +93,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("zone.input.cursor = \"pointer\"", source)
         self.assertNotIn("checker.setInteractive(", source)
         self.assertIn("checker.setDisplaySize(48, 48)", source)
-        self.assertIn("marker.strokeCircle(0, 0, 12)", source)
+        self.assertIn("halo.strokeCircle(0, 0, 12)", source)
         self.assertIn("duration: 820", source)
         self.assertIn("const spacing = 13.5;", source)
 
