@@ -125,7 +125,6 @@ class TestDice(unittest.TestCase):
             get_destination(WHITE, 12, "3")
 
 
-
 class TestHeadRule(unittest.TestCase):
 
     def make_opening_game(self, dice=(3, 3, 3, 3)):
@@ -328,7 +327,6 @@ class TestMovement(unittest.TestCase):
         self.assertEqual(updated["used_dice"], [3])
 
 
-
 class TestBlocking(unittest.TestCase):
 
     def test_cannot_lock_all_fifteen_opponent_checkers(self):
@@ -379,7 +377,7 @@ class TestBlocking(unittest.TestCase):
         game["dice"] = [1]
 
         self.assertFalse(can_move(game, WHITE, 5, 1))
-        
+
     def test_block_is_allowed_if_opponent_has_checker_off(self):
         game = empty_playing_game()
         game["board"][23][BLACK] = 14
@@ -392,8 +390,6 @@ class TestBlocking(unittest.TestCase):
         game["dice"] = [6]
 
         self.assertTrue(can_move(game, WHITE, 19, 6))
-
-
 
 
 class TestHomeAndBearingOff(unittest.TestCase):
@@ -425,13 +421,15 @@ class TestHomeAndBearingOff(unittest.TestCase):
         self.assertEqual(updated["off"][WHITE], 15)
         self.assertEqual(updated["status"], "finished")
         self.assertEqual(updated["winner"], WHITE)
+
     def test_cannot_bear_off_from_empty_point(self):
         game = empty_playing_game()
         game["board"][16][WHITE] = 1
         game["dice"] = [6]
 
         self.assertFalse(
-        can_bear_off(game, WHITE, 18, 6))
+            can_bear_off(game, WHITE, 18, 6)
+        )
 
     def test_cannot_bear_off_before_all_checkers_reach_home(self):
         game = empty_playing_game()
@@ -503,50 +501,45 @@ class TestLegalTurns(unittest.TestCase):
             []
         )
 
-    
     def test_only_higher_die_is_used_when_lower_die_is_blocked(self):
         game = empty_playing_game()
         game["board"][10][WHITE] = 1
 
-        # Блокируем ход на 1 и последующий ход на 1
-        # после перемещения на 6.
+        # Пункт 10 блокирует ход на 1.
+        # Пункт 4 блокирует второй ход на 1 после хода на 6.
         game["board"][9][BLACK] = 1
         game["board"][3][BLACK] = 1
-
-       game["dice"] = [1, 6]
-
-       turns = get_legal_turns(game, WHITE)
- 
-       self.assertTrue(turns)
-       self.assertTrue(
-       all(len(turn) == 1 for turn in turns)
-    )
-       self.assertTrue(
-       all(turn[0]["die"] == 6 for turn in turns)
-    )
-
-
-    def test_lower_die_is_used_if_higher_die_is_blocked(self):
-        game = empty_playing_game()
-        game["board"][10][WHITE] = 1
-
-        # Блокируем ход на 6 и последующий ход на 6
-        # после перемещения на 1.
-        game["board"][4][BLACK] = 1
-        game["board"][3][BLACK] = 1
-
         game["dice"] = [1, 6]
 
         turns = get_legal_turns(game, WHITE)
 
         self.assertTrue(turns)
         self.assertTrue(
-        all(len(turn) == 1 for turn in turns)
-    )
+            all(len(turn) == 1 for turn in turns)
+        )
         self.assertTrue(
-        all(turn[0]["die"] == 1 for turn in turns)
-    )
+            all(turn[0]["die"] == 6 for turn in turns)
+        )
 
+    def test_lower_die_is_used_if_higher_die_is_blocked(self):
+        game = empty_playing_game()
+        game["board"][10][WHITE] = 1
+
+        # Пункт 5 блокирует ход на 6.
+        # Пункт 4 блокирует ход на 6 после хода на 1.
+        game["board"][4][BLACK] = 1
+        game["board"][3][BLACK] = 1
+        game["dice"] = [1, 6]
+
+        turns = get_legal_turns(game, WHITE)
+
+        self.assertTrue(turns)
+        self.assertTrue(
+            all(len(turn) == 1 for turn in turns)
+        )
+        self.assertTrue(
+            all(turn[0]["die"] == 1 for turn in turns)
+        )
 
     def test_invalid_player_has_no_legal_turns(self):
         game = empty_playing_game()
