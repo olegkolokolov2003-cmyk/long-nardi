@@ -209,6 +209,7 @@
                 !myTurn ||
                 !bothConnected ||
                 dice.length > 0 ||
+                (game.used_dice || []).length > 0 ||
                 pendingAction;
         }
 
@@ -1087,7 +1088,8 @@
                 !game ||
                 game.status !== "playing" ||
                 game.turn !== currentState?.player ||
-                (game.dice || []).length > 0
+                (game.dice || []).length > 0 ||
+                (game.used_dice || []).length > 0
             ) {
                 return;
             }
