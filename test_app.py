@@ -2,7 +2,7 @@
 import os
 import unittest
 from copy import deepcopy
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 os.environ.setdefault(
     "SECRET_KEY",
@@ -229,6 +229,37 @@ class TestLongNardiApp(unittest.TestCase):
         self.assertEqual(
             game_app.sid_to_room.get(server_sid),
             result["room_id"]
+        )
+
+    def test_create_room_passes_real_storage_validation(self):
+        connection_context = MagicMock()
+        connection = connection_context.__enter__.return_value
+
+        with patch.object(
+            game_app.storage,
+            "get_connection",
+            return_value=connection_context
+        ), patch.object(
+            game_app.storage,
+            "save_room",
+            wraps=game_app.storage.save_room
+        ) as real_save:
+            room_id = game_app.create_room()
+
+        self.assertIsNotNone(room_id)
+        self.assertIn(room_id, game_app.rooms)
+        self.assertEqual(
+            game_app.rooms[room_id]["game"]["status"],
+            "waiting"
+        )
+        real_save.assert_called_once()
+        connection.execute.assert_called_once()
+
+        saved_data = connection.execute.call_args[0][1][1]
+        import json
+        self.assertEqual(
+            json.loads(saved_data)["game"]["status"],
+            "waiting"
         )
 
     def test_create_game_database_failure(self):
