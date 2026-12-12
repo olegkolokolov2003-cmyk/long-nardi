@@ -323,31 +323,31 @@ class TestHeadRule(unittest.TestCase):
             can_move(game, WHITE, 24, 3)
         )
 
-    def test_second_player_has_exception_on_double_three(self):
+    def test_second_player_has_no_head_exception_on_double_three(self):
         game = opening_game((3, 3, 3, 3))
         game["turn"] = BLACK
 
         self.assertEqual(
             get_head_limit(game, BLACK),
-            2
+            1
         )
 
-    def test_second_player_has_exception_on_double_four(self):
+    def test_second_player_has_no_head_exception_on_double_four(self):
         game = opening_game((4, 4, 4, 4))
         game["turn"] = BLACK
 
         self.assertEqual(
             get_head_limit(game, BLACK),
-            2
+            1
         )
 
-    def test_second_player_has_exception_on_double_six(self):
+    def test_second_player_has_no_head_exception_on_double_six(self):
         game = opening_game((6, 6, 6, 6))
         game["turn"] = BLACK
 
         self.assertEqual(
             get_head_limit(game, BLACK),
-            2
+            1
         )
 
     def test_exception_does_not_apply_to_double_one(self):
@@ -396,12 +396,12 @@ class TestHeadRule(unittest.TestCase):
             1
         )
 
-    def test_second_player_can_move_two_from_head(self):
+    def test_second_player_cannot_move_second_checker_from_head(self):
         game = opening_game()
         game["turn"] = BLACK
         game["head_moves"] = 1
 
-        self.assertTrue(
+        self.assertFalse(
             can_move(game, BLACK, 12, 3)
         )
 
