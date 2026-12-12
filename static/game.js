@@ -181,43 +181,50 @@
         }
     }
 
-    function beginPendingAction(message) {
-        if (pendingAction || disconnected || sessionReplaced) {
-            return false;
+    
+function beginPendingAction(message) {
+    if (
+        pendingAction ||
+        disconnected ||
+        sessionReplaced ||
+        !socket.connected
+    ) {
+        return false;
+    }
+
+    pendingAction = true;
+
+    clearActionTimeout();
+
+    actionTimeout = setTimeout(() => {
+        actionTimeout = null;
+
+        if (!pendingAction || disconnected || sessionReplaced) {
+            return;
         }
 
-        pendingAction = true;
+        pendingAction = false;
 
-        clearActionTimeout();
-
-        actionTimeout = setTimeout(() => {
-            actionTimeout = null;
-
-            if (!pendingAction || disconnected || sessionReplaced) {
-                return;
-            }
-
-            pendingAction = false;
-
-            showMessage(
-                "Сервер долго не отвечает. Проверь соединение и повтори действие."
-            );
-
-            updateControls();
-
-            if (boardScene && currentState) {
-                boardScene.renderState(currentState);
-            }
-        }, 12000);
-
-        if (message) {
-            showMessage(message);
-        }
+        showMessage(
+            "Сервер долго не отвечает. Проверь соединение и повтори действие."
+        );
 
         updateControls();
 
-        return true;
+        if (boardScene && currentState) {
+            boardScene.renderState(currentState);
+        }
+    }, 12000);
+
+    if (message) {
+        showMessage(message);
     }
+
+    updateControls();
+
+    return true;
+}
+
 
     function finishPendingAction() {
         pendingAction = false;
