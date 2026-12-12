@@ -465,6 +465,29 @@ class TestLongNardiApp(unittest.TestCase):
             game_app.evaluate_bot_position(scattered)
         )
 
+    def test_bot_values_control_of_multiple_points_in_long_nardi(self):
+        spread = engine.new_game()
+        spread["board"] = [
+            {engine.WHITE: 0, engine.BLACK: 0}
+            for _ in range(engine.POINTS_COUNT)
+        ]
+        spread["off"] = {engine.WHITE: 0, engine.BLACK: 0}
+
+        piled = deepcopy(spread)
+        for progress in range(6):
+            point_number = (
+                (engine.HEADS[engine.BLACK] - 1 - progress)
+                % engine.POINTS_COUNT
+            ) + 1
+            spread["board"][point_number - 1][engine.BLACK] = 1
+
+        piled["board"][engine.HEADS[engine.BLACK] - 1][engine.BLACK] = 6
+
+        self.assertGreater(
+            game_app.evaluate_bot_position(spread),
+            game_app.evaluate_bot_position(piled)
+        )
+
     def test_bot_evaluation_strongly_prefers_bearing_off(self):
         on_board = engine.new_game()
         on_board["board"] = [
