@@ -528,6 +528,41 @@ def on_create_bot_game(data=None):
             send_error("Не удалось начать игру с ботом.")
 
 
+def evaluate_bot_position(game, player=BLACK):
+    """Оценивает позицию: снятые шашки, пункты, связные блоки и дом."""
+    board = game["board"]
+    score = game["off"][player] * 1000
+
+    progress_counts = [0] * engine.POINTS_COUNT
+    for point_number, point in enumerate(board, start=1):
+        count = point[player]
+        if not count:
+            continue
+
+        progress = engine.get_progress(player, point_number)
+        progress_counts[progress] = count
+        score += count * progress * 2
+
+        if engine.is_in_home(player, point_number):
+            score += count * 12
+
+        if count >= 2:
+            score += 22 + min(count - 2, 4) * 2
+        else:
+            score -= 6
+
+        if point_number == engine.HEADS[player]:
+            score -= count * 14
+
+    # Связные занятые пункты помогают строить длинные блоки.
+    for progress in range(engine.POINTS_COUNT):
+        next_progress = (progress + 1) % engine.POINTS_COUNT
+        if progress_counts[progress] >= 2 and progress_counts[next_progress] >= 2:
+            score += 9
+
+    return score
+
+
 def choose_bot_turn(game):
     player = BLACK
     sequences = engine.get_legal_turns(game, player)
@@ -540,11 +575,7 @@ def choose_bot_turn(game):
         candidate = game
         for move in sequence:
             candidate = engine.move_checker(candidate, player, move["from"], move["die"])
-        score = (
-            candidate["off"][player] * engine.POINTS_COUNT
-            + sum(point[player] * engine.get_progress(player, index + 1)
-                  for index, point in enumerate(candidate["board"]))
-        )
+        score = evaluate_bot_position(candidate, player)
         if best_score is None or score > best_score:
             best_score = score
             scored = [sequence]
