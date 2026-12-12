@@ -49,6 +49,24 @@ class TestBoardAsset(unittest.TestCase):
 
         self.assertEqual(set(quadrants.values()), {6})
 
+    def test_both_checker_textures_are_valid_svg_assets(self):
+        for filename in ("checker-white.svg", "checker-black.svg"):
+            with self.subTest(filename=filename):
+                path = Path(__file__).parent / "static" / filename
+                root = ET.parse(path).getroot()
+                self.assertTrue(root.tag.endswith("svg"))
+                self.assertEqual(root.attrib.get("viewBox"), "0 0 128 128")
+                self.assertTrue(any(
+                    element.tag.endswith("radialGradient")
+                    for element in root.iter()
+                ))
+
+    def test_client_loads_both_beveled_checker_assets(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg"', source)
+        self.assertIn('this.load.svg("checker-black", "/static/checker-black.svg"', source)
+        self.assertIn('this.add.image(position.x, y, texture)', source)
+
     def test_client_uses_the_same_24_point_coordinate_map(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         expected = (
