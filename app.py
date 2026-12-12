@@ -282,7 +282,7 @@ def broadcast_state(room_id):
             game,
             color
         )
-        state["legal_routes"] = get_allowed_turn_routes(
+        legal_routes = get_allowed_turn_routes(
             game,
             color
         )
@@ -291,6 +291,7 @@ def broadcast_state(room_id):
             "game_state",
             {
                 "room_id": room_id,
+                "legal_routes": legal_routes,
                 "player": color,
                 "players": {
                     WHITE: bool(room["players"][WHITE]),
@@ -1047,13 +1048,6 @@ def on_move_sequence(data=None):
             send_error("Не удалось сохранить маршрут. Попробуй ещё раз.")
             return
 
-        for color, target_sid in room["players"].items():
-            if target_sid and target_sid != BOT_SID:
-                socketio.emit(
-                    "move_animation",
-                    {"player": player, "moves": parsed_moves},
-                    to=target_sid
-                )
         broadcast_state(room_id)
 
 
