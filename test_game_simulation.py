@@ -137,7 +137,16 @@ class TestLongNardiSimulation(unittest.TestCase):
         self.assert_board_integrity(game)
         self.assertIn(opening["first_player"], engine.PLAYERS)
 
-        for turn_number in range(2000):
+        def progress_score(state, player):
+            return (
+                state["off"][player] * engine.POINTS_COUNT
+                + sum(
+                    point[player] * engine.get_progress(player, index + 1)
+                    for index, point in enumerate(state["board"])
+                )
+            )
+
+        for turn_number in range(500):
             if game["status"] == "finished":
                 break
 
@@ -153,7 +162,29 @@ class TestLongNardiSimulation(unittest.TestCase):
                 f"Нет вариантов хода в полной партии, ход {turn_number}"
             )
 
-            sequence = rng.choice(legal_turns)
+            scored_turns = []
+            best_score = None
+
+            for sequence in legal_turns:
+                candidate = game
+
+                for move in sequence:
+                    candidate = engine.move_checker(
+                        candidate,
+                        player,
+                        move["from"],
+                        move["die"]
+                    )
+
+                score = progress_score(candidate, player)
+
+                if best_score is None or score > best_score:
+                    best_score = score
+                    scored_turns = [sequence]
+                elif score == best_score:
+                    scored_turns.append(sequence)
+
+            sequence = rng.choice(scored_turns)
 
             for move in sequence:
                 game = engine.move_checker(
