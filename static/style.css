@@ -813,3 +813,46 @@ footer span {
 #dice-display {
     display: none !important;
 }
+
+
+/* Premium board presentation and crisp Phaser canvas scaling. */
+.game-stage {
+    width: min(1200px, calc(100% - 32px));
+    border: 1px solid rgba(226, 190, 132, .48);
+    border-radius: 18px;
+    background:
+        radial-gradient(ellipse at 50% 42%, rgba(52, 104, 78, .35), transparent 68%),
+        #0c211b;
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, .48),
+        0 0 0 5px rgba(217, 180, 119, .035),
+        inset 0 1px 0 rgba(255, 244, 216, .12);
+}
+
+#board-container,
+#board-container canvas {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    touch-action: manipulation;
+}
+
+.game-controls {
+    max-width: 1200px;
+    margin-top: 18px;
+    margin-bottom: 26px;
+}
+
+@media (max-width: 700px) {
+    .game-stage {
+        width: calc(100% - 12px);
+        border-radius: 12px;
+    }
+
+    .game-controls {
+        padding-left: 12px;
+        padding-right: 12px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+}
