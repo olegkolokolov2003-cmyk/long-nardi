@@ -64,17 +64,22 @@ class TestLongNardiSecurity(unittest.TestCase):
 
         stranger = self.new_client()
 
+        room_before = deepcopy(server.rooms[room_id])
+        mapping_before = dict(server.sid_to_room)
+
         stranger.emit("join_game", {"room_id": room_id})
 
         error = self.get_event(stranger, "game_error")
 
         self.assertIsNotNone(error)
-        self.assertEqual(len(server.sid_to_room), 2)
+        self.assertEqual(server.rooms[room_id], room_before)
+        self.assertEqual(server.sid_to_room, mapping_before)
 
     def test_wrong_token_does_not_replace_player(self):
         white, black, room_id = self.create_two_players()
 
-        old_sid = server.rooms[room_id]["players"]["white"]
+        room_before = deepcopy(server.rooms[room_id])
+        mapping_before = dict(server.sid_to_room)
 
         stranger = self.new_client()
 
@@ -89,13 +94,8 @@ class TestLongNardiSecurity(unittest.TestCase):
         error = self.get_event(stranger, "game_error")
 
         self.assertIsNotNone(error)
-
-        self.assertEqual(
-            server.rooms[room_id]["players"]["white"],
-            old_sid
-        )
-
-        self.assertEqual(len(server.sid_to_room), 2)
+        self.assertEqual(server.rooms[room_id], room_before)
+        self.assertEqual(server.sid_to_room, mapping_before)
 
     def test_stranger_cannot_roll_dice(self):
         white, black, room_id = self.create_two_players()
@@ -103,16 +103,15 @@ class TestLongNardiSecurity(unittest.TestCase):
         stranger = self.new_client()
 
         old_game = deepcopy(server.rooms[room_id]["game"])
+        mapping_before = dict(server.sid_to_room)
 
         stranger.emit("roll_dice")
 
         error = self.get_event(stranger, "game_error")
 
         self.assertIsNotNone(error)
-        self.assertEqual(
-            server.rooms[room_id]["game"],
-            old_game
-        )
+        self.assertEqual(server.rooms[room_id]["game"], old_game)
+        self.assertEqual(server.sid_to_room, mapping_before)
 
     def test_stranger_cannot_move_checkers(self):
         white, black, room_id = self.create_two_players()
@@ -120,6 +119,7 @@ class TestLongNardiSecurity(unittest.TestCase):
         stranger = self.new_client()
 
         old_game = deepcopy(server.rooms[room_id]["game"])
+        mapping_before = dict(server.sid_to_room)
 
         stranger.emit(
             "move_checker",
@@ -132,10 +132,8 @@ class TestLongNardiSecurity(unittest.TestCase):
         error = self.get_event(stranger, "game_error")
 
         self.assertIsNotNone(error)
-        self.assertEqual(
-            server.rooms[room_id]["game"],
-            old_game
-        )
+        self.assertEqual(server.rooms[room_id]["game"], old_game)
+        self.assertEqual(server.sid_to_room, mapping_before)
 
     def test_stranger_cannot_finish_turn(self):
         white, black, room_id = self.create_two_players()
@@ -143,16 +141,15 @@ class TestLongNardiSecurity(unittest.TestCase):
         stranger = self.new_client()
 
         old_game = deepcopy(server.rooms[room_id]["game"])
+        mapping_before = dict(server.sid_to_room)
 
         stranger.emit("finish_turn")
 
         error = self.get_event(stranger, "game_error")
 
         self.assertIsNotNone(error)
-        self.assertEqual(
-            server.rooms[room_id]["game"],
-            old_game
-        )
+        self.assertEqual(server.rooms[room_id]["game"], old_game)
+        self.assertEqual(server.sid_to_room, mapping_before)
 
     def test_empty_reconnect_credentials_are_rejected(self):
         stranger = self.new_client()
@@ -164,6 +161,60 @@ class TestLongNardiSecurity(unittest.TestCase):
                 "player_token": ""
             }
         )
+
+        error = self.get_event(stranger, "game_error")
+
+        self.assertIsNotNone(error)
+        self.assertEqual(len(server.sid_to_room), 0)
+
+    def test_overlong_reconnect_token_is_rejected(self):
+        white, black, room_id = self.create_two_players()
+
+        stranger = self.new_client()
+
+        room_before = deepcopy(server.rooms[room_id])
+        mapping_before = dict(server.sid_to_room)
+
+        stranger.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": "A" * 10000
+            }
+        )
+
+        error = self.get_event(stranger, "game_error")
+
+        self.assertIsNotNone(error)
+        self.assertEqual(server.rooms[room_id], room_before)
+        self.assertEqual(server.sid_to_room, mapping_before)
+
+    def test_non_string_reconnect_token_is_rejected(self):
+        white, black, room_id = self.create_two_players()
+
+        stranger = self.new_client()
+
+        room_before = deepcopy(server.rooms[room_id])
+        mapping_before = dict(server.sid_to_room)
+
+        stranger.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": 123456
+            }
+        )
+
+        error = self.get_event(stranger, "game_error")
+
+        self.assertIsNotNone(error)
+        self.assertEqual(server.rooms[room_id], room_before)
+        self.assertEqual(server.sid_to_room, mapping_before)
+
+    def test_invalid_reconnect_payload_is_rejected(self):
+        stranger = self.new_client()
+
+        stranger.emit("reconnect_game", "INVALID")
 
         error = self.get_event(stranger, "game_error")
 
