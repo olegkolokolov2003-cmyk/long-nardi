@@ -32,7 +32,10 @@
 
                 <div class="menu-actions">
                     <button id="create-game" class="primary-button" type="button">
-                        <span>＋</span> Создать игру
+                        <span>＋</span> Создать онлайн-игру
+                    </button>
+                    <button id="create-bot-game" class="secondary-button" type="button">
+                        Играть с ботом
                     </button>
                     <button id="join-game" class="secondary-button" type="button">
                         Присоединиться
@@ -206,6 +209,15 @@ function enterGame(data) {
     document.getElementById("self-color").textContent =
         data.player === "white" ? "Белые шашки" : "Чёрные шашки";
 
+    const isBotGame = Boolean(data.bot);
+    document.querySelector(".opponent-card .player-details b").textContent =
+        isBotGame ? "Бот" : "Соперник";
+    document.getElementById("copy-invite").classList.toggle("hidden", isBotGame);
+    document.querySelector(".room-info span").textContent =
+        isBotGame ? "РЕЖИМ" : "КОМНАТА";
+    document.getElementById("room-code-display").textContent =
+        isBotGame ? "ИГРА С БОТОМ" : data.room_id;
+
     showScreen(gameScreen);
 }
 
@@ -222,6 +234,9 @@ function processConnectionIntent() {
     } else if (intent.type === "join") {
         showMenuMessage("Подключаемся к комнате...");
         socket.emit("join_game", { room_id: intent.roomId });
+    } else if (intent.type === "bot") {
+        showMenuMessage("Готовим игру с ботом...");
+        socket.emit("create_bot_game");
     }
 }
 
@@ -275,6 +290,18 @@ document.getElementById("create-game").addEventListener("click", () => {
 
     connectionIntent = { type: "create" };
     processConnectionIntent();
+});
+
+document.getElementById("create-bot-game").addEventListener("click", () => {
+    manuallyReturnedToMenu = false;
+    if (requestPending) return;
+    connectionIntent = { type: "bot" };
+    if (socket.connected) {
+        processConnectionIntent();
+    } else {
+        showMenuMessage("Ожидаем подключения...");
+        socket.connect();
+    }
 });
 
 document.getElementById("join-game").addEventListener("click", () => {
@@ -386,7 +413,15 @@ socket.on("game_state", data => {
     window.nardiState.player = data.player;
     window.nardiState.game = data.game;
 
-    document.getElementById("room-code-display").textContent = data.room_id;
+    if (data.bot) {
+        document.querySelector(".opponent-card .player-details b").textContent = "Бот";
+        document.getElementById("copy-invite").classList.add("hidden");
+        document.querySelector(".room-info span").textContent = "РЕЖИМ";
+        document.getElementById("room-code-display").textContent = "ИГРА С БОТОМ";
+    }
+
+    document.getElementById("room-code-display").textContent =
+        data.bot ? "ИГРА С БОТОМ" : data.room_id;
     const turnStatus = document.getElementById("turn-status");
 
     if (data.game.status === "waiting") {
