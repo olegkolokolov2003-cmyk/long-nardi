@@ -331,12 +331,19 @@ class TestLongNardiApp(unittest.TestCase):
             ]
         })
 
-        state = self.find_event(client, "game_state")
-        self.assertEqual(state["game"]["dice"], [])
-        self.assertEqual(state["game"]["used_dice"], [2, 6])
-        self.assertEqual(state["game"]["board"][3][engine.WHITE], 1)
-        self.assertEqual(state["game"]["board"][11][engine.WHITE], 14)
-        animation = self.find_event(client, "move_animation")
+        events = client.get_received()
+        state_event = next(
+            event for event in events if event["name"] == "game_state"
+        )
+        animation_event = next(
+            event for event in events if event["name"] == "move_animation"
+        )
+        state = state_event["args"][0]["game"]
+        animation = animation_event["args"][0]
+        self.assertEqual(state["dice"], [])
+        self.assertEqual(state["used_dice"], [2, 6])
+        self.assertEqual(state["board"][3][engine.WHITE], 1)
+        self.assertEqual(state["board"][11][engine.WHITE], 14)
         self.assertEqual(animation["moves"], [
             {"from": 12, "die": 2},
             {"from": 10, "die": 6}
