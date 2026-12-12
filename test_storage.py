@@ -225,6 +225,29 @@ class TestStorage(unittest.TestCase):
         mock_connection.assert_not_called()
 
     @patch("storage.get_connection")
+    def test_save_rejects_oversized_player_token(self, mock_connection):
+        invalid = deepcopy(self.room)
+        invalid["player_tokens"]["white"] = "T" * 129
+
+        with self.assertRaises(ValueError):
+            storage.save_room("ROOM1234", invalid)
+
+        mock_connection.assert_not_called()
+
+    @patch("storage.get_connection")
+    def test_load_skips_oversized_player_token(self, mock_connection):
+        invalid = deepcopy(self.room)
+        invalid["player_tokens"]["black"] = "T" * 129
+
+        connection = MagicMock()
+        mock_connection.return_value.__enter__.return_value = connection
+        connection.execute.return_value.fetchall.return_value = [
+            {"room_id": "ROOM1234", "room_data": invalid}
+        ]
+
+        self.assertNotIn("ROOM1234", storage.load_rooms())
+
+    @patch("storage.get_connection")
     def test_save_rejects_wrong_checker_total(self, mock_connection):
         invalid = deepcopy(self.room)
         invalid["game"]["board"][11]["white"] -= 1
