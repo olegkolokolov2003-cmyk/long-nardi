@@ -1157,22 +1157,21 @@
 
         disconnected = false;
 
-        updateBoard(data);
+        const continuationPoint = preferredNextPoint;
+        preferredNextPoint = null;
+        const nextMoves = data.game?.legal_moves || [];
+        const canContinueSameChecker =
+            continuationPoint !== null &&
+            data.game?.turn === data.player &&
+            nextMoves.some(move => move.from === continuationPoint);
 
-        if (preferredNextPoint !== null) {
-            const nextMoves = data.game?.legal_moves || [];
-            const canContinueSameChecker =
-                data.game?.turn === data.player &&
-                nextMoves.some(move => move.from === preferredNextPoint);
-
-            if (canContinueSameChecker) {
-                selectedPoint = preferredNextPoint;
-                if (boardScene) boardScene.renderState(data);
-                showMessage("Продолжи ход этой шашкой: выбери подсвеченный пункт.");
-            } else {
-                preferredNextPoint = null;
-            }
+        if (canContinueSameChecker) {
+            selectedPoint = continuationPoint;
         }
+
+        // Select the continuing checker before rendering so its animation
+        // is not destroyed by a second render immediately after the update.
+        updateBoard(data);
 
         if (data.game?.status === "finished") {
             selectedPoint = null;
@@ -1207,6 +1206,10 @@
                     "Обе кости можно пройти одной шашкой."
                 );
             }
+        }
+
+        if (canContinueSameChecker && data.game?.status !== "finished") {
+            showMessage("Продолжи ход этой шашкой: выбери подсвеченный пункт.");
         }
     });
 
