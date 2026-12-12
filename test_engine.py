@@ -982,7 +982,7 @@ class TestHomeAndBearingOff(unittest.TestCase):
     def test_black_can_bear_off_last_checker(self):
         game = empty_playing_game()
         game["turn"] = BLACK
-        game["board"][0][BLACK] = 1
+        game["board"][12][BLACK] = 1
         game["off"][BLACK] = 14
         game["dice"] = [1]
 
@@ -995,7 +995,7 @@ class TestHomeAndBearingOff(unittest.TestCase):
     def test_black_cannot_bear_off_before_all_checkers_reach_home(self):
         game = empty_playing_game()
         game["turn"] = BLACK
-        game["board"][0][BLACK] = 1
+        game["board"][12][BLACK] = 1
         game["board"][10][BLACK] = 1
         game["dice"] = [1]
 
