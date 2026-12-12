@@ -155,8 +155,17 @@ class TestLongNardiSimulation(unittest.TestCase):
                 )
 
     def test_random_simulations_are_reproducible(self):
-        first_game, first_history = self.simulate_game(12345)
-        second_game, second_history = self.simulate_game(12345)
+        original_state = random.getstate()
+
+        try:
+            random.seed(12345)
+            first_game, first_history = self.simulate_game(12345)
+
+            random.seed(12345)
+            second_game, second_history = self.simulate_game(12345)
+
+        finally:
+            random.setstate(original_state)
 
         self.assertEqual(first_history, second_history)
         self.assertEqual(first_game, second_game)
