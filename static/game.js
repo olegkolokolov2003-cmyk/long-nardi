@@ -837,9 +837,9 @@
                 const used = Array.isArray(game.used_dice) ? game.used_dice : [];
                 const values = [...remaining, ...used];
                 const centerX = 600;
-                const centerY = 337;
+                const centerY = 339;
 
-                const title = this.add.text(centerX, 286, "БРОСОК КОСТЕЙ", {
+                const title = this.add.text(centerX, 289, "БРОСОК КОСТЕЙ", {
                     fontFamily: "Arial",
                     fontSize: "11px",
                     color: "#e5c58e",
@@ -865,15 +865,18 @@
                     return [];
                 }
 
-                const size = values.length > 2 ? 34 : 42;
-                const positions = values.length > 2
+                // The center bar is narrow: regular dice sit vertically,
+                // while doubles use a compact two-by-two arrangement.
+                const isDoubleRoll = values.length > 2;
+                const size = isDoubleRoll ? 25 : 38;
+                const positions = isDoubleRoll
                     ? values.map((_, index) => ({
-                        x: centerX + (index % 2 ? 1 : -1) * 21,
-                        y: centerY - 19 + Math.floor(index / 2) * 39
+                        x: centerX + (index % 2 ? 14 : -14),
+                        y: centerY - 14 + Math.floor(index / 2) * 28
                     }))
                     : values.map((_, index) => ({
-                        x: centerX + (index === 0 ? -1 : 1) * 25,
-                        y: centerY + 5
+                        x: centerX,
+                        y: centerY + (index === 0 ? -23 : 23)
                     }));
 
                 const diceObjects = [];
