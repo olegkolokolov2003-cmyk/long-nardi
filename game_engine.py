@@ -136,8 +136,6 @@ def all_in_home(game, player):
 def can_bear_off(game, player, start_point, dice_value):
     if player not in PLAYERS:
         return False
-    if game["board"][start_point - 1][player] <= 0:
-        return False
 
     if type(start_point) is not int:
         return False
@@ -150,13 +148,41 @@ def can_bear_off(game, player, start_point, dice_value):
 
     if not 1 <= dice_value <= 6:
         return False
+
+    # На выбранном пункте должна находиться наша шашка.
     if game["board"][start_point - 1][player] <= 0:
         return False
+
     if not all_in_home(game, player):
         return False
 
     if not is_in_home(player, start_point):
         return False
+
+    progress = get_progress(player, start_point)
+    distance = POINTS_COUNT - progress
+
+    if dice_value < distance:
+        return False
+
+    if dice_value == distance:
+        return True
+
+    # Большей костью можно снять шашку только
+    # с самого дальнего от выхода занятого пункта.
+    for point in range(1, POINTS_COUNT + 1):
+        count = game["board"][point - 1][player]
+
+        if not count:
+            continue
+
+        other_progress = get_progress(player, point)
+
+        if other_progress < progress:
+            return False
+
+    return True
+
 
     progress = get_progress(player, start_point)
     distance = POINTS_COUNT - progress
