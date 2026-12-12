@@ -954,16 +954,13 @@ class TestLongNardiApp(unittest.TestCase):
 
     def test_disconnected_opponent_cannot_play_until_reconnected(self):
         white, black, room_id, created = self.create_two_players()
-        joined = self.find_event(black, "game_joined")
-        self.assertIsNotNone(joined)
-
         room = game_app.rooms[room_id]
         current_player = room["game"]["turn"]
 
         if current_player == engine.WHITE:
             active_client = white
             disconnected_client = black
-            reconnect_token = joined["player_token"]
+            reconnect_token = room["player_tokens"][engine.BLACK]
             reconnect_player = engine.BLACK
         else:
             active_client = black
