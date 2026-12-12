@@ -632,6 +632,9 @@ def run_bot_turn(room_id):
                     }, to=room["players"].get(WHITE))
                     return
 
+        # Let the final checker animation finish before switching the turn.
+        socketio.sleep(1.0)
+
         with rooms_lock:
             room = rooms.get(room_id)
             if (not room or not room.get("bot") or not both_players_connected(room)
