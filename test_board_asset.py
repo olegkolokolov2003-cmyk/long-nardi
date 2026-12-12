@@ -153,6 +153,27 @@ class TestBoardAsset(unittest.TestCase):
             self.assertEqual(root.attrib.get("width"), "256")
             self.assertEqual(root.attrib.get("height"), "256")
 
+    def test_each_die_face_has_the_exact_number_of_centered_pips(self):
+        for value in range(1, 7):
+            with self.subTest(die=value):
+                path = Path(__file__).parent / "static" / f"die-{value}.svg"
+                root = ET.parse(path).getroot()
+                pips = [
+                    element for element in root.iter()
+                    if element.tag.endswith("circle")
+                    and element.attrib.get("r") == "8.5"
+                ]
+                self.assertEqual(len(pips), value)
+
+                centers = [
+                    (float(pip.attrib["cx"]), float(pip.attrib["cy"]))
+                    for pip in pips
+                ]
+                self.assertTrue(all(
+                    20 <= x <= 108 and 20 <= y <= 108
+                    for x, y in centers
+                ))
+
     def test_board_is_a_4k_vector_asset(self):
         path = Path(__file__).parent / "static" / "board.svg"
         root = ET.parse(path).getroot()
