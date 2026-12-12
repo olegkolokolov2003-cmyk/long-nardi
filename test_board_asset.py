@@ -95,6 +95,12 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("#dice-display", source)
         self.assertIn("display: none !important;", source)
 
+    def test_board_taps_ignore_the_non_playable_center_gap(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("if (y > 300 && y < 375) return;", source)
+
     def test_legal_move_hints_render_above_checker_images(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn("setDepth(20)", source)
