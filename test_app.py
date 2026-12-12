@@ -268,8 +268,20 @@ class TestLongNardiApp(unittest.TestCase):
         room["game"]["head_moves"] = 0
 
         before = deepcopy(room["game"]["board"])
+        client.get_received()
         with patch.object(game_app.socketio, "sleep"):
             game_app.run_bot_turn(room_id)
+
+        bot_events = client.get_received()
+        visible_states = [
+            event for event in bot_events
+            if event["name"] == "game_state"
+        ]
+        self.assertGreaterEqual(
+            len(visible_states),
+            3,
+            "The bot roll, checker moves, and completed turn must be broadcast."
+        )
 
         updated = room["game"]
         self.assertEqual(updated["status"], "playing")
