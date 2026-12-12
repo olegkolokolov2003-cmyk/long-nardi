@@ -652,6 +652,44 @@
                 }
             }
 
+            animateCheckerHop(checker, targetX, targetY, duration, onComplete) {
+                const startX = checker.x;
+                const startY = checker.y;
+                const lift = Math.min(
+                    78,
+                    Math.max(34, Math.hypot(targetX - startX, targetY - startY) * 0.12)
+                );
+                const controlX = (startX + targetX) / 2;
+                const controlY = (startY + targetY) / 2 - lift;
+                const progress = { value: 0 };
+
+                this.tweens.add({
+                    targets: progress,
+                    value: 1,
+                    duration,
+                    ease: "Sine.easeInOut",
+                    onUpdate: () => {
+                        const t = progress.value;
+                        const inverse = 1 - t;
+                        const x =
+                            inverse * inverse * startX +
+                            2 * inverse * t * controlX +
+                            t * t * targetX;
+                        const y =
+                            inverse * inverse * startY +
+                            2 * inverse * t * controlY +
+                            t * t * targetY;
+                        checker.setPosition(x, y);
+                        checker.setScale(1 + Math.sin(Math.PI * t) * 0.08);
+                    },
+                    onComplete: () => {
+                        checker.setPosition(targetX, targetY);
+                        checker.setScale(1);
+                        if (onComplete) onComplete();
+                    }
+                });
+            }
+
             animateCheckerMove(previousGame, game) {
                 if (!previousGame || !previousGame.board || !game.board) return;
 
@@ -693,14 +731,13 @@
                         sourcePosition, sourceY, color, false
                     );
                     ghost.setDepth(30);
-                    this.tweens.add({
-                        targets: ghost,
-                        x: targetPosition.x,
-                        y: targetY,
-                        duration: 850,
-                        ease: "Cubic.easeInOut",
-                        onComplete: () => ghost.destroy()
-                    });
+                    this.animateCheckerHop(
+                        ghost,
+                        targetPosition.x,
+                        targetY,
+                        560,
+                        () => ghost.destroy()
+                    );
                     break;
                 }
             }
@@ -754,14 +791,13 @@
                         }
                         return;
                     }
-                    this.tweens.add({
-                        targets: ghost,
-                        x: targets[index].x,
-                        y: targets[index].y,
-                        duration: 520,
-                        ease: "Cubic.easeInOut",
-                        onComplete: () => fly(index + 1)
-                    });
+                    this.animateCheckerHop(
+                        ghost,
+                        targets[index].x,
+                        targets[index].y,
+                        430,
+                        () => fly(index + 1)
+                    );
                 };
                 fly(0);
             }
