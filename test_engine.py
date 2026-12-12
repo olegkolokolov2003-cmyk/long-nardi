@@ -76,17 +76,17 @@ class TestInitialGame(unittest.TestCase):
     def test_checkers_start_on_heads(self):
         game = new_game()
 
-        self.assertEqual(game["board"][11][WHITE], 15)
-        self.assertEqual(game["board"][23][BLACK], 15)
+        self.assertEqual(game["board"][23][WHITE], 15)
+        self.assertEqual(game["board"][11][BLACK], 15)
 
     def test_all_other_points_are_empty(self):
         game = new_game()
 
         for index, point in enumerate(game["board"]):
-            if index != 11:
+            if index != 23:
                 self.assertEqual(point[WHITE], 0)
 
-            if index != 23:
+            if index != 11:
                 self.assertEqual(point[BLACK], 0)
 
     def test_initial_off_count_is_zero(self):
@@ -411,7 +411,7 @@ class TestHeadRule(unittest.TestCase):
         game["head_moves"] = 2
 
         self.assertFalse(
-            can_move(game, BLACK, 24, 3)
+            can_move(game, BLACK, 12, 3)
         )
 
     def test_moving_from_head_increments_head_moves(self):
