@@ -13,11 +13,22 @@
     const HEIGHT = 680;
 
     const C = {
+        woodDark: 0x211109,
+        wood: 0x56331f,
+        woodMid: 0x80502f,
+        woodLight: 0xb47c48,
+        woodGold: 0xd0a66a,
+        felt: 0x15382f,
+        feltLight: 0x1d493b,
+        feltDark: 0x0c261f,
+        cream: 0xf3e5c8,
+        creamShade: 0xcbb58e,
+        black: 0x25292a,
+        blackLight: 0x505555,
         gold: 0xe0bd7d,
         selected: 0xffd77b,
         legal: 0x73e2ad,
-        cream: 0xf3e5c8,
-        black: 0x25292a
+        shadow: 0x000000
     };
 
     let gameInstance = null;
@@ -30,7 +41,6 @@
     let actionTimeout = null;
     let disconnected = false;
     let sessionReplaced = false;
-    let timeoutWarningShown = false;
 
     const container = document.getElementById("board-container");
     const rollButton = document.getElementById("roll-dice");
@@ -84,8 +94,8 @@
         if (!currentState) return [];
 
         const moves =
-            currentState.legal_moves ??
-            currentState.game?.legal_moves;
+            currentState.game?.legal_moves ??
+            currentState.legal_moves;
 
         return Array.isArray(moves) ? moves : [];
     }
@@ -99,20 +109,20 @@
     }
 
     function animateDice() {
-        const element = document.getElementById("dice-display");
+        const diceDisplay = document.getElementById("dice-display");
 
-        if (!element) return;
+        if (!diceDisplay) return;
 
-        element.classList.remove("dice-rolling");
-        void element.offsetWidth;
-        element.classList.add("dice-rolling");
+        diceDisplay.classList.remove("dice-rolling");
+        void diceDisplay.offsetWidth;
+        diceDisplay.classList.add("dice-rolling");
     }
 
     function stopDiceAnimation() {
-        const element = document.getElementById("dice-display");
+        const diceDisplay = document.getElementById("dice-display");
 
-        if (element) {
-            element.classList.remove("dice-rolling");
+        if (diceDisplay) {
+            diceDisplay.classList.remove("dice-rolling");
         }
     }
 
@@ -134,7 +144,6 @@
         }
 
         pendingAction = true;
-        timeoutWarningShown = false;
 
         clearActionTimeout();
 
@@ -145,11 +154,11 @@
                 return;
             }
 
-            timeoutWarningShown = true;
-
+            // Не разблокируем действие автоматически:
+            // сервер мог обработать запрос, а ответ мог задержаться.
             showMessage(
-                "Сервер долго отвечает. Ожидаем подтверждения. " +
-                "Не отправляй действие повторно."
+                "Ответ сервера задерживается. Не повторяй действие. " +
+                "Обнови страницу, чтобы восстановить состояние партии."
             );
 
             updateControls();
@@ -166,8 +175,6 @@
 
     function finishPendingAction() {
         pendingAction = false;
-        timeoutWarningShown = false;
-
         clearActionTimeout();
         updateControls();
     }
@@ -424,12 +431,7 @@
             }
 
             handlePointClick(point) {
-                if (
-                    !currentState ||
-                    pendingAction ||
-                    disconnected ||
-                    sessionReplaced
-                ) {
+                if (!currentState || pendingAction || disconnected) {
                     return;
                 }
 
@@ -449,7 +451,7 @@
                 }
 
                 const moves = getLegalMoves();
-                const ownCount = game.board[point - 1]?.[player] || 0;
+                const ownCount = game.board[point - 1][player];
 
                 if (selectedPoint === null) {
                     if (ownCount > 0) {
@@ -472,7 +474,7 @@
                     return (
                         move.from === selectedPoint &&
                         move.to === point &&
-                        move.bear_off !== true
+                        move.bear_off === false
                     );
                 });
 
@@ -509,8 +511,7 @@
                 if (
                     !currentState ||
                     pendingAction ||
-                    disconnected ||
-                    sessionReplaced
+                    disconnected
                 ) {
                     return;
                 }
@@ -547,15 +548,6 @@
             }
 
             sendMove(move) {
-                if (
-                    !move ||
-                    !Number.isInteger(move.from) ||
-                    !Number.isInteger(move.die)
-                ) {
-                    showMessage("Не удалось определить ход.");
-                    return;
-                }
-
                 if (!beginPendingAction("Отправляем ход...")) {
                     return;
                 }
@@ -730,7 +722,7 @@
                         }
 
                         if (
-                            !Number.isInteger(move.to) ||
+                            typeof move.to !== "number" ||
                             move.to < 1 ||
                             move.to > 24
                         ) {
@@ -917,6 +909,7 @@
 
     socket.on("game_state", data => {
         stopDiceAnimation();
+
         finishPendingAction();
 
         disconnected = false;
@@ -925,7 +918,7 @@
 
         if (data.game?.status === "finished") {
             selectedPoint = null;
-
+            pendingAction = false;
             showMessage(
                 data.game.winner === data.player
                     ? "Поздравляем! Ты победил!"
@@ -969,8 +962,7 @@
 
     socket.on("opponent_disconnected", data => {
         showMessage(
-            data?.message ||
-            "Соперник отключился. Ожидаем его возвращения."
+            data?.message || "Соперник отключился. Ожидаем его возвращения."
         );
 
         updateControls();
@@ -999,7 +991,6 @@
     socket.on("disconnect", () => {
         disconnected = true;
         pendingAction = false;
-        timeoutWarningShown = false;
 
         clearActionTimeout();
         stopDiceAnimation();
@@ -1008,10 +999,7 @@
 
         const gameScreen = document.getElementById("game-screen");
 
-        if (
-            gameScreen &&
-            !gameScreen.classList.contains("hidden")
-        ) {
+        if (gameScreen && !gameScreen.classList.contains("hidden")) {
             showMessage(
                 "Соединение потеряно. Пытаемся восстановить связь..."
             );
@@ -1036,6 +1024,7 @@
             }
 
             selectedPoint = null;
+
             animateDice();
 
             socket.emit("roll_dice");
