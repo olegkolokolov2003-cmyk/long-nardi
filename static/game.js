@@ -655,6 +655,8 @@
             animateCheckerHop(checker, targetX, targetY, duration, onComplete) {
                 const startX = checker.x;
                 const startY = checker.y;
+                const baseScaleX = checker.scaleX;
+                const baseScaleY = checker.scaleY;
                 const lift = Math.min(
                     78,
                     Math.max(34, Math.hypot(targetX - startX, targetY - startY) * 0.12)
@@ -680,11 +682,12 @@
                             2 * inverse * t * controlY +
                             t * t * targetY;
                         checker.setPosition(x, y);
-                        checker.setScale(1 + Math.sin(Math.PI * t) * 0.08);
+                        const squash = 1 + Math.sin(Math.PI * t) * 0.08;
+                        checker.setScale(baseScaleX * squash, baseScaleY * squash);
                     },
                     onComplete: () => {
                         checker.setPosition(targetX, targetY);
-                        checker.setScale(1);
+                        checker.setScale(baseScaleX, baseScaleY);
                         if (onComplete) onComplete();
                     }
                 });
