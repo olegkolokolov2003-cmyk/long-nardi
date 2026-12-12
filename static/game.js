@@ -13,22 +13,11 @@
     const HEIGHT = 680;
 
     const C = {
-        woodDark: 0x211109,
-        wood: 0x56331f,
-        woodMid: 0x80502f,
-        woodLight: 0xb47c48,
-        woodGold: 0xd0a66a,
-        felt: 0x15382f,
-        feltLight: 0x1d493b,
-        feltDark: 0x0c261f,
-        cream: 0xf3e5c8,
-        creamShade: 0xcbb58e,
-        black: 0x25292a,
-        blackLight: 0x505555,
         gold: 0xe0bd7d,
         selected: 0xffd77b,
         legal: 0x73e2ad,
-        shadow: 0x000000
+        cream: 0xf3e5c8,
+        black: 0x25292a
     };
 
     let gameInstance = null;
@@ -41,6 +30,7 @@
     let actionTimeout = null;
     let disconnected = false;
     let sessionReplaced = false;
+    let timeoutWarningShown = false;
 
     const container = document.getElementById("board-container");
     const rollButton = document.getElementById("roll-dice");
@@ -86,10 +76,6 @@
         };
     }
 
-    function getDestination(start, die) {
-        return ((start - 1 - die + 24) % 24) + 1;
-    }
-
     function getGame() {
         return currentState?.game || null;
     }
@@ -104,50 +90,6 @@
         return Array.isArray(moves) ? moves : [];
     }
 
-    function getProgress(player, point) {
-        const head = player === "white" ? 12 : 24;
-        return (head - point + 24) % 24;
-    }
-
-    function isInHome(player, point) {
-        return getProgress(player, point) >= 18;
-    }
-
-    function allInHome(game, player) {
-        for (let point = 1; point <= 24; point++) {
-            if (
-                game.board[point - 1][player] > 0 &&
-                !isInHome(player, point)
-            ) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    function isBearingOff(game, player, move) {
-        if (!allInHome(game, player)) return false;
-        if (!isInHome(player, move.from)) return false;
-
-        const distance = 24 - getProgress(player, move.from);
-
-        if (move.die < distance) return false;
-        if (move.die === distance) return true;
-
-        for (let point = 1; point <= 24; point++) {
-            if (
-                game.board[point - 1][player] > 0 &&
-                isInHome(player, point) &&
-                getProgress(player, point) < getProgress(player, move.from)
-            ) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     function showMessage(message) {
         const element = document.getElementById("game-message");
 
@@ -157,20 +99,20 @@
     }
 
     function animateDice() {
-        const diceDisplay = document.getElementById("dice-display");
+        const element = document.getElementById("dice-display");
 
-        if (!diceDisplay) return;
+        if (!element) return;
 
-        diceDisplay.classList.remove("dice-rolling");
-        void diceDisplay.offsetWidth;
-        diceDisplay.classList.add("dice-rolling");
+        element.classList.remove("dice-rolling");
+        void element.offsetWidth;
+        element.classList.add("dice-rolling");
     }
 
     function stopDiceAnimation() {
-        const diceDisplay = document.getElementById("dice-display");
+        const element = document.getElementById("dice-display");
 
-        if (diceDisplay) {
-            diceDisplay.classList.remove("dice-rolling");
+        if (element) {
+            element.classList.remove("dice-rolling");
         }
     }
 
@@ -181,53 +123,51 @@
         }
     }
 
-    
-function beginPendingAction(message) {
-    if (
-        pendingAction ||
-        disconnected ||
-        sessionReplaced ||
-        !socket.connected
-    ) {
-        return false;
-    }
-
-    pendingAction = true;
-
-    clearActionTimeout();
-
-    actionTimeout = setTimeout(() => {
-        actionTimeout = null;
-
-        if (!pendingAction || disconnected || sessionReplaced) {
-            return;
+    function beginPendingAction(message) {
+        if (
+            pendingAction ||
+            disconnected ||
+            sessionReplaced ||
+            !socket.connected
+        ) {
+            return false;
         }
 
-        pendingAction = false;
+        pendingAction = true;
+        timeoutWarningShown = false;
 
-        showMessage(
-            "Сервер долго не отвечает. Проверь соединение и повтори действие."
-        );
+        clearActionTimeout();
+
+        actionTimeout = setTimeout(() => {
+            actionTimeout = null;
+
+            if (!pendingAction || disconnected || sessionReplaced) {
+                return;
+            }
+
+            timeoutWarningShown = true;
+
+            showMessage(
+                "Сервер долго отвечает. Ожидаем подтверждения. " +
+                "Не отправляй действие повторно."
+            );
+
+            updateControls();
+        }, 12000);
+
+        if (message) {
+            showMessage(message);
+        }
 
         updateControls();
 
-        if (boardScene && currentState) {
-            boardScene.renderState(currentState);
-        }
-    }, 12000);
-
-    if (message) {
-        showMessage(message);
+        return true;
     }
-
-    updateControls();
-
-    return true;
-}
-
 
     function finishPendingAction() {
         pendingAction = false;
+        timeoutWarningShown = false;
+
         clearActionTimeout();
         updateControls();
     }
@@ -484,7 +424,12 @@ function beginPendingAction(message) {
             }
 
             handlePointClick(point) {
-                if (!currentState || pendingAction || disconnected) {
+                if (
+                    !currentState ||
+                    pendingAction ||
+                    disconnected ||
+                    sessionReplaced
+                ) {
                     return;
                 }
 
@@ -504,7 +449,7 @@ function beginPendingAction(message) {
                 }
 
                 const moves = getLegalMoves();
-                const ownCount = game.board[point - 1][player];
+                const ownCount = game.board[point - 1]?.[player] || 0;
 
                 if (selectedPoint === null) {
                     if (ownCount > 0) {
@@ -526,8 +471,8 @@ function beginPendingAction(message) {
                 const matchingMove = moves.find(move => {
                     return (
                         move.from === selectedPoint &&
-                        !isBearingOff(game, player, move) &&
-                        getDestination(move.from, move.die) === point
+                        move.to === point &&
+                        move.bear_off !== true
                     );
                 });
 
@@ -564,7 +509,8 @@ function beginPendingAction(message) {
                 if (
                     !currentState ||
                     pendingAction ||
-                    disconnected
+                    disconnected ||
+                    sessionReplaced
                 ) {
                     return;
                 }
@@ -588,7 +534,7 @@ function beginPendingAction(message) {
                 const move = getLegalMoves().find(candidate => {
                     return (
                         candidate.from === selectedPoint &&
-                        isBearingOff(game, player, candidate)
+                        candidate.bear_off === true
                     );
                 });
 
@@ -601,6 +547,15 @@ function beginPendingAction(message) {
             }
 
             sendMove(move) {
+                if (
+                    !move ||
+                    !Number.isInteger(move.from) ||
+                    !Number.isInteger(move.die)
+                ) {
+                    showMessage("Не удалось определить ход.");
+                    return;
+                }
+
                 if (!beginPendingAction("Отправляем ход...")) {
                     return;
                 }
@@ -757,7 +712,7 @@ function beginPendingAction(message) {
                     );
 
                     for (const move of selectedMoves) {
-                        if (isBearingOff(game, player, move)) {
+                        if (move.bear_off === true) {
                             const y =
                                 player === "white" ? 145 : 535;
 
@@ -774,12 +729,15 @@ function beginPendingAction(message) {
                             continue;
                         }
 
-                        const destination = getDestination(
-                            move.from,
-                            move.die
-                        );
+                        if (
+                            !Number.isInteger(move.to) ||
+                            move.to < 1 ||
+                            move.to > 24
+                        ) {
+                            continue;
+                        }
 
-                        const pos = pointPosition(destination);
+                        const pos = pointPosition(move.to);
                         const hintY =
                             pos.side === "top" ? 185 : 495;
 
@@ -959,7 +917,6 @@ function beginPendingAction(message) {
 
     socket.on("game_state", data => {
         stopDiceAnimation();
-
         finishPendingAction();
 
         disconnected = false;
@@ -968,7 +925,7 @@ function beginPendingAction(message) {
 
         if (data.game?.status === "finished") {
             selectedPoint = null;
-            pendingAction = false;
+
             showMessage(
                 data.game.winner === data.player
                     ? "Поздравляем! Ты победил!"
@@ -1012,7 +969,8 @@ function beginPendingAction(message) {
 
     socket.on("opponent_disconnected", data => {
         showMessage(
-            data?.message || "Соперник отключился. Ожидаем его возвращения."
+            data?.message ||
+            "Соперник отключился. Ожидаем его возвращения."
         );
 
         updateControls();
@@ -1039,22 +997,26 @@ function beginPendingAction(message) {
     });
 
     socket.on("disconnect", () => {
-    disconnected = true;
-    pendingAction = false;
+        disconnected = true;
+        pendingAction = false;
+        timeoutWarningShown = false;
 
-    clearActionTimeout();
-    stopDiceAnimation();
+        clearActionTimeout();
+        stopDiceAnimation();
 
-    updateControls();
+        updateControls();
 
-    const gameScreen = document.getElementById("game-screen");
+        const gameScreen = document.getElementById("game-screen");
 
-    if (gameScreen && !gameScreen.classList.contains("hidden")) {
-        showMessage(
-            "Соединение потеряно. Пытаемся восстановить связь..."
-        );
-    }
-});
+        if (
+            gameScreen &&
+            !gameScreen.classList.contains("hidden")
+        ) {
+            showMessage(
+                "Соединение потеряно. Пытаемся восстановить связь..."
+            );
+        }
+    });
 
     if (rollButton) {
         rollButton.addEventListener("click", () => {
@@ -1074,7 +1036,6 @@ function beginPendingAction(message) {
             }
 
             selectedPoint = null;
-
             animateDice();
 
             socket.emit("roll_dice");
