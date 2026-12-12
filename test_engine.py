@@ -268,13 +268,15 @@ class TestMovement(unittest.TestCase):
 
         self.assertFalse(can_move(game, WHITE, 11, 1))
     
-    def test_white_cannot_move_backwards(self):
-        game = empty_playing_game()
-        game["board"][9][WHITE] = 1
-        game["dice"] = [1]
+    def test_white_moves_in_correct_direction(self):
+        self.assertEqual(
+            get_destination(WHITE, 10, 1),
+            9
+        )
 
-        self.assertFalse(
-            can_move(game, WHITE, 10, 1)
+        self.assertEqual(
+            get_destination(WHITE, 1, 1),
+            24
         )
 
     def test_opponent_is_not_captured(self):
