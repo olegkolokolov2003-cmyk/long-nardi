@@ -869,7 +869,8 @@
                             targets: die,
                             y: targetY,
                             angle: 0,
-                            scale: 1,
+                            scaleX: 1,
+                            scaleY: 1,
                             duration: 720,
                             ease: "Bounce.easeOut"
                         });
