@@ -51,7 +51,7 @@ def opening_game(dice=(3, 3, 3, 3)):
     """Создаёт партию с известным первым игроком."""
     with patch(
         "game_engine.roll_die",
-        side_effect=[5, 2]
+        side_effect=[5, 2, 1, 2]
     ):
         game, _ = start_game()
 
@@ -205,16 +205,17 @@ class TestDice(unittest.TestCase):
         self.assertEqual(result["black"], 2)
         self.assertEqual(result["first_player"], WHITE)
 
-    def test_start_game_uses_opening_result(self):
+    def test_start_game_rolls_fresh_dice_after_opening_roll(self):
         with patch(
             "game_engine.roll_die",
-            side_effect=[5, 2]
+            side_effect=[5, 2, 6, 6]
         ):
             game, opening = start_game()
 
         self.assertEqual(game["status"], "playing")
         self.assertEqual(game["turn"], WHITE)
-        self.assertEqual(game["dice"], [5, 2])
+        self.assertEqual(opening["dice"], [5, 2])
+        self.assertEqual(game["dice"], [6, 6, 6, 6])
         self.assertEqual(game["opening"], opening)
 
 
@@ -323,32 +324,41 @@ class TestHeadRule(unittest.TestCase):
             can_move(game, WHITE, 24, 3)
         )
 
-    def test_second_player_has_no_head_exception_on_double_three(self):
+    def test_second_player_has_head_exception_on_first_turn_double_three(self):
         game = opening_game((3, 3, 3, 3))
         game["turn"] = BLACK
 
         self.assertEqual(
             get_head_limit(game, BLACK),
-            1
+            2
         )
 
-    def test_second_player_has_no_head_exception_on_double_four(self):
+    def test_second_player_has_head_exception_on_first_turn_double_four(self):
         game = opening_game((4, 4, 4, 4))
         game["turn"] = BLACK
 
         self.assertEqual(
             get_head_limit(game, BLACK),
-            1
+            2
         )
 
-    def test_second_player_has_no_head_exception_on_double_six(self):
+    def test_second_player_has_head_exception_on_first_turn_double_six(self):
         game = opening_game((6, 6, 6, 6))
         game["turn"] = BLACK
 
         self.assertEqual(
             get_head_limit(game, BLACK),
-            1
+            2
         )
+
+    def test_second_player_can_move_second_checker_from_head_on_first_turn_double(self):
+        game = opening_game((3, 3, 3, 3))
+        game["turn"] = BLACK
+        game["head_moves"] = 1
+        game["board"][11][BLACK] = 14
+        game["board"][8][BLACK] = 1
+
+        self.assertTrue(can_move(game, BLACK, 12, 3))
 
     def test_exception_does_not_apply_to_double_one(self):
         game = opening_game((1, 1, 1, 1))
