@@ -49,6 +49,21 @@ class TestLongNardiGameCompletion(unittest.TestCase):
                 self.assertEqual(result["winner"], player)
                 self.assertEqual(result["off"][player], 15)
 
+    def test_winning_move_clears_unused_dice(self):
+        for player in engine.PLAYERS:
+            with self.subTest(player=player):
+                game, point = self.make_bearing_off_game(player)
+                game["dice"] = [1, 4]
+
+                result = engine.move_checker(
+                    game, player, point, 1
+                )
+
+                self.assertEqual(result["status"], "finished")
+                self.assertEqual(result["winner"], player)
+                self.assertEqual(result["dice"], [])
+                self.assertEqual(result["used_dice"], [1])
+
     def test_finished_game_has_no_legal_moves(self):
         game = engine.new_game()
 
