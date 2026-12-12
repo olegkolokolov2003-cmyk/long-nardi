@@ -186,15 +186,19 @@ def can_bear_off(game, player, start_point, dice_value):
 
 def get_head_limit(game, player):
     """
-    В первом ходе каждый игрок может вывести две шашки
-    с головы при дубле 3-3, 4-4 или 6-6.
+    По правилам NardGammon исключение действует на первом броске
+    партии: только первый игрок при дубле 3-3, 4-4 или 6-6
+    может вывести с головы две шашки.
     """
 
     if game["turn_number"][player] != 0:
         return 1
 
-    dice = game["dice"]
+    opening = game.get("opening") or {}
+    if player != opening.get("first_player"):
+        return 1
 
+    dice = game["dice"]
     if len(dice) == 4 and len(set(dice)) == 1:
         if dice[0] in (3, 4, 6):
             return 2
