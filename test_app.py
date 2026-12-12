@@ -294,6 +294,81 @@ class TestLongNardiApp(unittest.TestCase):
             1
         )
 
+    def test_player_can_move_two_dice_as_one_valid_checker_route(self):
+        client = self.make_client()
+        with patch.object(game_app, "schedule_bot_turn"):
+            client.emit("create_bot_game")
+
+        created = self.find_event(client, "game_created")
+        room_id = created["room_id"]
+        room = game_app.rooms[room_id]
+        game = engine.new_game()
+        game["status"] = "playing"
+        game["turn"] = engine.WHITE
+        game["dice"] = [2, 6]
+        game["used_dice"] = []
+        game["head_moves"] = 0
+        room["game"] = game
+
+        routes = game_app.get_allowed_turn_routes(game, engine.WHITE)
+        route = next(
+            route for route in routes
+            if route["from"] == 12
+            and route["to"] == 4
+            and route["dice"] == [2, 6]
+        )
+        self.assertEqual(
+            [(move["from"], move["die"], move["to"])
+             for move in route["moves"]],
+            [(12, 2, 10), (10, 6, 4)]
+        )
+
+        client.get_received()
+        client.emit("move_sequence", {
+            "moves": [
+                {"from": 12, "die": 2},
+                {"from": 10, "die": 6}
+            ]
+        })
+
+        state = self.find_event(client, "game_state")
+        self.assertEqual(state["game"]["dice"], [])
+        self.assertEqual(state["game"]["used_dice"], [2, 6])
+        self.assertEqual(state["game"]["board"][3][engine.WHITE], 1)
+        self.assertEqual(state["game"]["board"][11][engine.WHITE], 14)
+        animation = self.find_event(client, "move_animation")
+        self.assertEqual(animation["moves"], [
+            {"from": 12, "die": 2},
+            {"from": 10, "die": 6}
+        ])
+
+    def test_player_cannot_submit_route_that_skips_an_intermediate_point(self):
+        client = self.make_client()
+        with patch.object(game_app, "schedule_bot_turn"):
+            client.emit("create_bot_game")
+
+        created = self.find_event(client, "game_created")
+        room = game_app.rooms[created["room_id"]]
+        game = engine.new_game()
+        game["status"] = "playing"
+        game["turn"] = engine.WHITE
+        game["dice"] = [2, 6]
+        game["used_dice"] = []
+        game["head_moves"] = 0
+        room["game"] = game
+        before = deepcopy(game)
+
+        client.emit("move_sequence", {
+            "moves": [
+                {"from": 12, "die": 2},
+                {"from": 10, "die": 5}
+            ]
+        })
+
+        error = self.find_event(client, "game_error")
+        self.assertIsNotNone(error)
+        self.assertEqual(room["game"], before)
+
     def test_bot_completes_legal_turn_and_returns_turn_to_human(self):
         client = self.make_client()
         with patch.object(game_app, "schedule_bot_turn"):
