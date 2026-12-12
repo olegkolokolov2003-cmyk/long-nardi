@@ -1159,6 +1159,7 @@ class TestLegalTurns(unittest.TestCase):
         game["board"][10][WHITE] = 1
 
         game["board"][9][BLACK] = 1
+        game["board"][3][BLACK] = 1
         game["dice"] = [1, 6]
 
         turns = get_legal_turns(game, WHITE)
@@ -1176,6 +1177,7 @@ class TestLegalTurns(unittest.TestCase):
         game["board"][10][WHITE] = 1
 
         game["board"][4][BLACK] = 1
+        game["board"][3][BLACK] = 1
         game["dice"] = [1, 6]
 
         turns = get_legal_turns(game, WHITE)
