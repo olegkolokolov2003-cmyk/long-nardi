@@ -150,7 +150,8 @@ def can_bear_off(game, player, start_point, dice_value):
 
     if not 1 <= dice_value <= 6:
         return False
-
+    if game["board"][start_point - 1][player] <= 0:
+        return False
     if not all_in_home(game, player):
         return False
 
