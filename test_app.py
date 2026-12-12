@@ -972,7 +972,17 @@ class TestLongNardiApp(unittest.TestCase):
 
         before = deepcopy(room["game"])
         active_client.emit("roll_dice")
+        self.assertTrue(self.has_error(active_client))
+        self.assertEqual(room["game"], before)
 
+        active_client.emit(
+            "move_checker",
+            {"from": 1, "die": 1}
+        )
+        self.assertTrue(self.has_error(active_client))
+        self.assertEqual(room["game"], before)
+
+        active_client.emit("finish_turn")
         self.assertTrue(self.has_error(active_client))
         self.assertEqual(room["game"], before)
 
