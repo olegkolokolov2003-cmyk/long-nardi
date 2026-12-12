@@ -184,14 +184,15 @@
             );
 
         const dice = game.dice || [];
+        const usedDice = game.used_dice || [];
+        const hasRolled = dice.length > 0 || usedDice.length > 0;
         const moves = getLegalMoves();
 
         if (rollButton) {
             rollButton.disabled =
                 !myTurn ||
                 !bothConnected ||
-                dice.length > 0 ||
-                (game.used_dice || []).length > 0 ||
+                hasRolled ||
                 pendingAction;
         }
 
@@ -199,7 +200,7 @@
             finishButton.disabled =
                 !myTurn ||
                 !bothConnected ||
-                dice.length === 0 ||
+                !hasRolled ||
                 moves.length > 0 ||
                 pendingAction;
         }
