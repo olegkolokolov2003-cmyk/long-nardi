@@ -319,9 +319,15 @@ class TestLongNardiApp(unittest.TestCase):
             game_app.rooms[room_id],
             room_before
         )
-        self.assertNotIn(
-            joiner.eio_sid,
-            game_app.sid_to_room
+        self.assertEqual(
+            len(game_app.sid_to_room),
+            1
+        )
+        self.assertEqual(
+            game_app.sid_to_room.get(
+                room_before["players"][engine.WHITE]
+            ),
+            room_id
         )
         self.assertEqual(
             game_app.rooms[room_id]["game"]["status"],
