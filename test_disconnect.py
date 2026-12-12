@@ -154,6 +154,7 @@ class TestLongNardiDisconnect(unittest.TestCase):
         white, black, room_id = self.create_two_players()
 
         white_token = server.rooms[room_id]["player_tokens"]["white"]
+        saved_game = deepcopy(server.rooms[room_id]["game"])
 
         replacement = self.new_client()
 
@@ -170,20 +171,30 @@ class TestLongNardiDisconnect(unittest.TestCase):
 
         replacement_sid = server.rooms[room_id]["players"]["white"]
 
-        self.assertIsNotNone(replacement_sid)
+        self.assertEqual(
+            server.sid_to_room.get(replacement_sid),
+            room_id
+        )
+
+        # Отключаем старое соединение после замены.
+        white.disconnect()
+
+        # Новое соединение должно остаться активным.
+        self.assertTrue(replacement.is_connected())
+
+        self.assertEqual(
+            server.rooms[room_id]["players"]["white"],
+            replacement_sid
+        )
 
         self.assertEqual(
             server.sid_to_room.get(replacement_sid),
             room_id
         )
 
-        self.assertNotIn(
-            replacement_sid,
-            [
-                sid
-                for sid, saved_room_id in server.sid_to_room.items()
-                if saved_room_id != room_id
-            ]
+        self.assertEqual(
+            server.rooms[room_id]["game"],
+            saved_game
         )
 
 
