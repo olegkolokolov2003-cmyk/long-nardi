@@ -13,7 +13,7 @@ _storage_lock = threading.RLock()
 
 ROOM_CODE_PATTERN = re.compile(r"^[A-Z0-9]{8}$")
 PLAYERS = ("white", "black")
-GAME_STATUSES = ("opening", "playing", "finished")
+GAME_STATUSES = ("waiting", "opening", "playing", "finished")
 CHECKERS_PER_PLAYER = 15
 POINTS_COUNT = 24
 
@@ -128,7 +128,7 @@ def _validate_game(game):
     status = game["status"]
 
     turn = game.get("turn")
-    if status == "opening":
+    if status in ("waiting", "opening"):
         if turn is not None and turn not in PLAYERS:
             return False
     elif turn not in PLAYERS:
@@ -151,7 +151,7 @@ def _validate_game(game):
         if winner is not None or any(off[p] == CHECKERS_PER_PLAYER for p in PLAYERS):
             return False
 
-    if status == "opening" and (dice or used_dice):
+    if status in ("waiting", "opening") and (dice or used_dice):
         return False
 
     head_moves = game.get("head_moves", 0)
