@@ -842,6 +842,45 @@ class TestLongNardiApp(unittest.TestCase):
             "legal_moves": expected_legal_moves
         })
 
+    def test_failed_reconnect_keeps_previous_connection(self):
+        white, black, room_id, created = (
+            self.create_two_players()
+        )
+
+        room = game_app.rooms[room_id]
+        old_sid = room["players"][engine.WHITE]
+        self.assertIsNotNone(old_sid)
+
+        new_client = self.make_client()
+        self.save_mock.side_effect = RuntimeError(
+            "Database unavailable"
+        )
+
+        new_client.emit(
+            "reconnect_game",
+            {
+                "room_id": room_id,
+                "player_token": created["player_token"]
+            }
+        )
+
+        self.assertTrue(self.has_error(new_client))
+        self.assertIsNone(
+            self.find_event(new_client, "game_rejoined")
+        )
+        self.assertEqual(
+            game_app.rooms[room_id]["players"][engine.WHITE],
+            old_sid
+        )
+        self.assertEqual(
+            game_app.sid_to_room.get(old_sid),
+            room_id
+        )
+        self.assertNotIn(
+            new_client.eio_sid,
+            game_app.sid_to_room
+        )
+
     def test_invalid_reconnect_token_is_rejected(self):
         white, black, room_id, created = (
             self.create_two_players()
