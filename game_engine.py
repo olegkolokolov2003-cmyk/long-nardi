@@ -302,24 +302,30 @@ def can_move(game, player, start_point, dice_value):
         if game["head_moves"] >= get_head_limit(game, player):
             return False
 
-    in_home = all_in_home(game, player)
+    checker_is_home = is_in_home(player, start_point)
+    all_checkers_home = all_in_home(game, player)
 
-    if in_home:
-        if can_bear_off(
-            game,
-            player,
-            start_point,
-            dice_value
-        ):
-            return True
-
-        distance = (
+    if checker_is_home:
+        # Шашка, уже пришедшая домой, никогда не должна
+        # возвращаться на внешний круг, даже если остальные
+        # шашки игрока ещё находятся в пути.
+        distance_to_exit = (
             POINTS_COUNT
             - get_progress(player, start_point)
         )
 
-        # Нельзя перескочить выход и вернуться на доску.
-        if dice_value >= distance:
+        if dice_value >= distance_to_exit:
+            if all_checkers_home and can_bear_off(
+                game,
+                player,
+                start_point,
+                dice_value
+            ):
+                return True
+
+            # До сбора всех 15 шашек снятие запрещено;
+            # после сбора нельзя перескакивать выход и
+            # возвращаться на доску.
             return False
 
     destination = get_destination(
