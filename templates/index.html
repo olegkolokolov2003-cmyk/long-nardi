@@ -386,8 +386,21 @@ socket.on("game_state", data => {
     window.nardiState.game = data.game;
 
     document.getElementById("room-code-display").textContent = data.room_id;
-    document.getElementById("turn-status").textContent =
-        data.game.turn === "white" ? "Белые" : "Чёрные";
+    const turnStatus = document.getElementById("turn-status");
+
+    if (data.game.status === "waiting") {
+        turnStatus.textContent = "Ожидание соперника";
+    } else if (data.game.status === "finished") {
+        turnStatus.textContent = "Партия завершена";
+    } else {
+        const turnName =
+            data.game.turn === "white" ? "Белые" : "Чёрные";
+
+        turnStatus.textContent =
+            data.game.turn === data.player
+                ? "Ваш ход — " + turnName
+                : "Ход соперника — " + turnName;
+    }
 
     document.getElementById("game-state-status").textContent =
         data.game.status === "finished" ? "Партия завершена" :
