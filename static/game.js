@@ -1137,7 +1137,10 @@
                 data.game?.status === "playing" &&
                 data.game.turn === data.player &&
                 hasDice &&
-                !hasMoves
+                !hasMoves &&
+                socket.connected &&
+                data.players?.white &&
+                data.players?.black
             ) {
                 const turnNumber = data.game.turn_number?.[data.player] ?? 0;
                 const finishKey = `${data.game.turn}:${turnNumber}:${(data.game.dice || []).join(",")}:${(data.game.used_dice || []).join(",")}`;
@@ -1182,6 +1185,7 @@
         boardDiceRollRequested = false;
         pendingAnimationMoves = null;
         preferredNextPoint = null;
+        autoFinishTurnKey = null;
         finishPendingAction();
 
         showMessage(data?.message || "Ошибка игры.");
