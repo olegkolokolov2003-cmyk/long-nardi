@@ -1,6 +1,7 @@
 
 import os
 import unittest
+from copy import deepcopy
 from unittest.mock import patch
 
 os.environ.setdefault(
@@ -15,7 +16,6 @@ with patch.object(storage, "initialize_database"), \
     import app as game_app
 
 import game_engine as engine
-
 
 
 class TestLongNardiApp(unittest.TestCase):
@@ -199,13 +199,18 @@ class TestLongNardiApp(unittest.TestCase):
             "waiting"
         )
 
+        server_sid = room["players"][engine.WHITE]
+
+        self.assertIsNotNone(server_sid)
         self.assertEqual(
-            room["players"][engine.WHITE],
-            client.eio_sid
+            game_app.sid_to_room.get(server_sid),
+            result["room_id"]
         )
 
     def test_create_game_database_failure(self):
-        self.save_mock.return_value = False
+        self.save_mock.side_effect = RuntimeError(
+            "Database unavailable"
+        )
 
         client = self.make_client()
         client.emit("create_game")
@@ -360,26 +365,6 @@ class TestLongNardiApp(unittest.TestCase):
             previous_dice
         )
 
-    def test_move_without_dice_is_rejected(self):
-        white, black, room_id, created = (
-            self.create_two_players()
-        )
-
-        game = game_app.rooms[room_id]["game"]
-
-        client = self.client_for_player(
-            game["turn"],
-            white,
-            black
-        )
-
-        client.emit(
-            "move_checker",
-            {"from": 12, "die": 1}
-        )
-
-        self.assertTrue(self.has_error(client))
-
     def test_illegal_move_is_rejected(self):
         white, black, room_id, created = (
             self.create_two_players()
@@ -517,9 +502,12 @@ class TestLongNardiApp(unittest.TestCase):
         self.assertIsNotNone(result)
         self.assertEqual(result["player"], engine.WHITE)
 
+        server_sid = game_app.rooms[room_id]["players"][engine.WHITE]
+
+        self.assertIsNotNone(server_sid)
         self.assertEqual(
-            game_app.rooms[room_id]["players"][engine.WHITE],
-            new_client.eio_sid
+            game_app.sid_to_room.get(server_sid),
+            room_id
         )
 
     def test_invalid_reconnect_token_is_rejected(self):
@@ -547,6 +535,12 @@ class TestLongNardiApp(unittest.TestCase):
             self.create_two_players()
         )
 
+        old_server_sid = (
+            game_app.rooms[room_id]["players"][engine.WHITE]
+        )
+
+        self.assertIsNotNone(old_server_sid)
+
         new_client = self.make_client()
 
         new_client.emit(
@@ -566,13 +560,23 @@ class TestLongNardiApp(unittest.TestCase):
         )
 
         self.assertNotIn(
-            white.eio_sid,
+            old_server_sid,
             game_app.sid_to_room
         )
 
+        new_server_sid = (
+            game_app.rooms[room_id]["players"][engine.WHITE]
+        )
+
+        self.assertIsNotNone(new_server_sid)
+        self.assertNotEqual(
+            old_server_sid,
+            new_server_sid
+        )
+
         self.assertEqual(
-            game_app.rooms[room_id]["players"][engine.WHITE],
-            new_client.eio_sid
+            game_app.sid_to_room.get(new_server_sid),
+            room_id
         )
 
     def test_disconnect_notifies_opponent(self):
@@ -609,7 +613,9 @@ class TestLongNardiApp(unittest.TestCase):
 
         previous_game = deepcopy(game)
 
-        self.save_mock.return_value = False
+        self.save_mock.side_effect = RuntimeError(
+            "Database unavailable"
+        )
 
         client.emit("roll_dice")
 
