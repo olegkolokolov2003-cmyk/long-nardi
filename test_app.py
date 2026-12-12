@@ -335,19 +335,13 @@ class TestLongNardiApp(unittest.TestCase):
         state_event = next(
             event for event in events if event["name"] == "game_state"
         )
-        animation_event = next(
-            event for event in events if event["name"] == "move_animation"
-        )
-        state = state_event["args"][0]["game"]
-        animation = animation_event["args"][0]
+        payload = state_event["args"][0]
+        state = payload["game"]
         self.assertEqual(state["dice"], [])
         self.assertEqual(state["used_dice"], [2, 6])
         self.assertEqual(state["board"][3][engine.WHITE], 1)
         self.assertEqual(state["board"][11][engine.WHITE], 14)
-        self.assertEqual(animation["moves"], [
-            {"from": 12, "die": 2},
-            {"from": 10, "die": 6}
-        ])
+        self.assertEqual(payload["legal_routes"], [])
 
     def test_player_cannot_submit_route_that_skips_an_intermediate_point(self):
         client = self.make_client()
