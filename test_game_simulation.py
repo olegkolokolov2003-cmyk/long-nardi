@@ -211,6 +211,54 @@ class TestLongNardiSimulation(unittest.TestCase):
             with self.subTest(seed=seed):
                 self.simulate_complete_game(seed)
 
+    def test_two_and_six_can_move_the_same_checker_eight_points(self):
+        for first_die, second_die in ((2, 6), (6, 2)):
+            with self.subTest(first_die=first_die, second_die=second_die):
+                game = engine.new_game()
+                game["status"] = "playing"
+                game["turn"] = engine.WHITE
+                game["dice"] = [2, 6]
+
+                first_destination = engine.get_destination(
+                    engine.WHITE, engine.HEADS[engine.WHITE], first_die
+                )
+                second_destination = engine.get_destination(
+                    engine.WHITE, first_destination, second_die
+                )
+
+                legal_turns = engine.get_legal_turns(game, engine.WHITE)
+                expected = [
+                    {"from": engine.HEADS[engine.WHITE], "die": first_die},
+                    {"from": first_destination, "die": second_die},
+                ]
+                self.assertIn(expected, legal_turns)
+
+                after_first = engine.move_checker(
+                    game, engine.WHITE,
+                    engine.HEADS[engine.WHITE], first_die
+                )
+                self.assertEqual(after_first["dice"], [second_die])
+                self.assertEqual(after_first["used_dice"], [first_die])
+                self.assertTrue(
+                    engine.can_move(
+                        after_first, engine.WHITE,
+                        first_destination, second_die
+                    )
+                )
+
+                after_second = engine.move_checker(
+                    after_first, engine.WHITE,
+                    first_destination, second_die
+                )
+                self.assertEqual(after_second["dice"], [])
+                self.assertEqual(
+                    after_second["used_dice"], [first_die, second_die]
+                )
+                self.assertEqual(
+                    after_second["board"][second_destination - 1][engine.WHITE],
+                    1
+                )
+
     def test_random_games_preserve_checker_counts(self):
         for game_number in range(8):
             with self.subTest(game=game_number):
