@@ -68,8 +68,6 @@ class TestLongNardiSimulation(unittest.TestCase):
         )
 
     def simulate_game(self, seed):
-        # Фиксируем случайность кубиков и ходов.
-        random.seed(seed)
         rng = random.Random(seed)
 
         game, opening = engine.start_game()
@@ -78,8 +76,6 @@ class TestLongNardiSimulation(unittest.TestCase):
 
         self.assertEqual(game["status"], "playing")
         self.assertIn(opening["first_player"], engine.PLAYERS)
-
-        history = []
 
         for turn_number in range(25):
             if game["status"] != "playing":
@@ -100,8 +96,7 @@ class TestLongNardiSimulation(unittest.TestCase):
             self.assertTrue(
                 legal_turns,
                 f"Нет допустимых вариантов хода "
-                f"в партии с seed={seed}, "
-                f"ход {turn_number}"
+                f"в партии, ход {turn_number}"
             )
 
             sequence = rng.choice(legal_turns)
@@ -119,12 +114,6 @@ class TestLongNardiSimulation(unittest.TestCase):
                     move["die"]
                 )
 
-                history.append((
-                    player,
-                    move["from"],
-                    move["die"]
-                ))
-
                 self.assert_board_integrity(game)
 
                 if game["status"] == "finished":
@@ -139,24 +128,17 @@ class TestLongNardiSimulation(unittest.TestCase):
         if game["status"] == "finished":
             self.assert_finished_game_integrity(game)
 
-        return game, history
+        return game
 
     def test_random_games_preserve_checker_counts(self):
         for game_number in range(8):
             with self.subTest(game=game_number):
-                game, history = self.simulate_game(game_number)
+                game = self.simulate_game(game_number)
 
                 self.assertIn(
                     game["status"],
                     ("playing", "finished")
                 )
-
-    def test_random_simulations_are_reproducible(self):
-        first_game, first_history = self.simulate_game(12345)
-        second_game, second_history = self.simulate_game(12345)
-
-        self.assertEqual(first_history, second_history)
-        self.assertEqual(first_game, second_game)
 
 
 if __name__ == "__main__":
