@@ -246,6 +246,40 @@
                 this.createPointZones();
                 this.createOffZones();
 
+                // Board-wide hit testing keeps clicks reliable even when
+                // the visible checker stack or its count label is on top.
+                this.input.on("pointerdown", pointer => {
+                    if (!pointer.leftButtonDown()) return;
+                    const x = pointer.worldX;
+                    const y = pointer.worldY;
+                    if (x < 135 || x > 1065 || y < 35 || y > 640) return;
+                    if (x > 545 && x < 655) return;
+
+                    const centers = [180, 250, 320, 390, 460, 530, 670, 740, 810, 880, 950, 1020];
+                    let nearestIndex = 0;
+                    let nearestDistance = Infinity;
+                    centers.forEach((center, index) => {
+                        const distance = Math.abs(x - center);
+                        if (distance < nearestDistance) {
+                            nearestDistance = distance;
+                            nearestIndex = index;
+                        }
+                    });
+                    if (nearestDistance > 43) return;
+
+                    let point;
+                    if (y < 337) {
+                        point = nearestIndex < 6
+                            ? 13 + nearestIndex
+                            : 19 + nearestIndex - 6;
+                    } else {
+                        point = nearestIndex < 6
+                            ? 12 - nearestIndex
+                            : 6 - (nearestIndex - 6);
+                    }
+                    this.handlePointClick(point);
+                });
+
                 if (currentState) {
                     this.renderState(currentState);
                 }
@@ -347,17 +381,8 @@
 
                     const zoneY = pos.side === "top" ? 185 : 490;
                     const zone = this.add.zone(pos.x, zoneY, 66, 274);
-                    zone.setInteractive(
-                        new Phaser.Geom.Rectangle(-33, -137, 66, 274),
-                        Phaser.Geom.Rectangle.Contains
-                    );
-                    // Point hit targets sit above the checker stack and own all clicks.
-                    zone.setDepth(50);
-                    zone.input.cursor = "pointer";
-
-                    zone.on("pointerdown", () => {
-                        this.handlePointClick(point);
-                    });
+                    // Clicks are routed by the board-wide hit test above.
+                    zone.setVisible(false);
                 }
             }
 
