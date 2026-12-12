@@ -800,7 +800,7 @@
                                 backgroundColor: "#73e2ad",
                                 padding: { left: 5, right: 5, top: 2, bottom: 2 }
                             }
-                        ).setOrigin(0.5);
+                        ).setOrigin(0.5).setDepth(21);
                         this.addDynamic(dieLabel);
                     }
                 } else {
@@ -820,6 +820,7 @@
                     }
                 }
 
+                g.setDepth(20);
                 this.addDynamic(g);
             }
 
