@@ -698,7 +698,8 @@ def on_reconnect_game(data=None):
             "game_rejoined",
             {
                 "room_id": room_id,
-                "player": player
+                "player": player,
+                "bot": bool(room.get("bot"))
             }
         )
 
