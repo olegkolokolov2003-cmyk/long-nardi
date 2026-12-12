@@ -341,14 +341,14 @@
             }
 
             createOffZones() {
-                const whiteZone = this.add.zone(1100, 340, 90, 120);
+                const whiteZone = this.add.zone(1100, 160, 90, 120);
                 whiteZone.setInteractive();
 
                 whiteZone.on("pointerdown", () => {
                     this.handleBearOffClick("white");
                 });
 
-                const blackZone = this.add.zone(100, 340, 90, 120);
+                const blackZone = this.add.zone(100, 515, 90, 120);
                 blackZone.setInteractive();
 
                 blackZone.on("pointerdown", () => {
@@ -785,9 +785,9 @@
                 const activeColor = game.turn === "white" ? C.cream : C.black;
                 const marker = this.add.graphics();
                 marker.fillStyle(activeColor, 0.95);
-                marker.fillCircle(activeX, 385, 9);
+                marker.fillCircle(activeX, game.turn === "white" ? 215 : 560, 9);
                 marker.lineStyle(2, C.gold, 0.9);
-                marker.strokeCircle(activeX, 385, 9);
+                marker.strokeCircle(activeX, game.turn === "white" ? 215 : 560, 9);
                 this.addDynamic(marker);
             }
 
