@@ -265,6 +265,33 @@ class TestStorage(unittest.TestCase):
         mock_connection.assert_not_called()
 
     @patch("storage.get_connection")
+    def test_save_accepts_partially_used_double(self, mock_connection):
+        valid = deepcopy(self.room)
+        valid["game"]["status"] = "playing"
+        valid["game"]["turn"] = game_engine.WHITE
+        valid["game"]["dice"] = [4, 4, 4]
+        valid["game"]["used_dice"] = [4]
+
+        connection = MagicMock()
+        mock_connection.return_value.__enter__.return_value = connection
+
+        self.assertTrue(storage.save_room("ROOM1234", valid))
+        connection.execute.assert_called_once()
+
+    @patch("storage.get_connection")
+    def test_save_rejects_three_total_active_dice(self, mock_connection):
+        invalid = deepcopy(self.room)
+        invalid["game"]["status"] = "playing"
+        invalid["game"]["turn"] = game_engine.WHITE
+        invalid["game"]["dice"] = [2, 5]
+        invalid["game"]["used_dice"] = [3]
+
+        with self.assertRaises(ValueError):
+            storage.save_room("ROOM1234", invalid)
+
+        mock_connection.assert_not_called()
+
+    @patch("storage.get_connection")
     def test_load_skips_incomplete_active_turn_dice(self, mock_connection):
         invalid = deepcopy(self.room)
         invalid["game"]["status"] = "playing"
