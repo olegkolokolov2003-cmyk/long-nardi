@@ -72,6 +72,21 @@
         return { x: 670 + (point - 19) * 70, y: 38, side: "top" };
     }
 
+    // Keep short stacks visibly separated while fitting all 15 checkers
+    // inside the same triangular point without clipping.
+    function getCheckerSpacing(count) {
+        const visible = Math.max(1, Math.min(15, count));
+        return visible <= 1 ? 0 : Math.min(27, 189 / (visible - 1));
+    }
+
+    function getCheckerStackY(side, count) {
+        const visible = Math.max(1, Math.min(15, count));
+        const spacing = getCheckerSpacing(visible);
+        return side === "top"
+            ? 68 + (visible - 1) * spacing
+            : 607 - (visible - 1) * spacing;
+    }
+
     function getGame() {
         return currentState?.game || null;
     }
@@ -586,7 +601,7 @@
 
                 const visible = Math.min(count, 15);
                 // Fit all 15 checkers inside each triangular point.
-                const spacing = 13.5;
+                const spacing = getCheckerSpacing(visible);
 
                 for (let i = 0; i < visible; i++) {
                     const y =
@@ -658,18 +673,14 @@
 
                     const sourcePosition = pointPosition(sourcePoint);
                     const oldCount = previousGame.board[sourcePoint - 1][color] || 1;
-                    const sourceY = sourcePosition.side === "top"
-                        ? 68 + (oldCount - 1) * 13.5
-                        : 607 - (oldCount - 1) * 13.5;
+                    const sourceY = getCheckerStackY(sourcePosition.side, oldCount);
 
                     let targetPosition;
                     let targetY;
                     if (destinationPoint) {
                         targetPosition = pointPosition(destinationPoint);
                         const newCount = game.board[destinationPoint - 1][color] || 1;
-                        targetY = targetPosition.side === "top"
-                            ? 68 + (newCount - 1) * 13.5
-                            : 607 - (newCount - 1) * 13.5;
+                        targetY = getCheckerStackY(targetPosition.side, newCount);
                     } else {
                         targetPosition = {
                             x: color === "white" ? 1100 : 100,
@@ -701,9 +712,7 @@
                 const startPoint = moves[0].from;
                 const startPosition = pointPosition(startPoint);
                 const startCount = previousGame.board[startPoint - 1][color] || 1;
-                const startY = startPosition.side === "top"
-                    ? 68 + (startCount - 1) * 13.5
-                    : 607 - (startCount - 1) * 13.5;
+                const startY = getCheckerStackY(startPosition.side, startCount);
 
                 const ghost = this.drawChecker(startPosition, startY, color, false);
                 ghost.setDepth(60);
@@ -722,8 +731,8 @@
                     const position = pointPosition(move.to);
                     const count = simulated.board[move.to - 1][color] || 0;
                     const y = position.side === "top"
-                        ? 68 + count * 13.5
-                        : 607 - count * 13.5;
+                        ? 68 + count * getCheckerSpacing(count + 1)
+                        : 607 - count * getCheckerSpacing(count + 1);
                     targets.push({ x: position.x, y });
 
                     simulated = {
@@ -784,8 +793,8 @@
                         const count = game.board[point - 1][player] || 0;
                         const visible = Math.min(count, 15);
                         const y = pos.side === "top"
-                            ? 68 + visible * 13.5
-                            : 607 - visible * 13.5;
+                            ? 68 + visible * getCheckerSpacing(visible + 1)
+                            : 607 - visible * getCheckerSpacing(visible + 1);
                         const marker = this.add.container(pos.x, y).setDepth(21);
                         const halo = this.add.graphics();
                         halo.fillStyle(C.legal, 0.10);
@@ -812,9 +821,7 @@
                         const pos = pointPosition(point);
                         const count = game.board[point - 1][player] || 1;
                         const visible = Math.min(count, 15);
-                        const y = pos.side === "top"
-                            ? 68 + (visible - 1) * 13.5
-                            : 607 - (visible - 1) * 13.5;
+                        const y = getCheckerStackY(pos.side, visible);
                         const marker = this.add.graphics().setDepth(20);
                         marker.lineStyle(1.7, C.gold, 0.9);
                         marker.strokeCircle(pos.x, y, 20);
