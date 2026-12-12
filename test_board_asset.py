@@ -76,7 +76,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("const centerX = 600;", source)
         self.assertIn("ease: \"Bounce.easeOut\"", source)
         self.assertIn("die.x += index % 2 ? 118 : -118;", source)
-        self.assertIn('this.load.image("board-art", "/static/board.svg?v=20261212-board-input-fix-02")', source)
+        self.assertIn('this.load.image("board-art", "/static/board.svg?v=20261212-board-input-fix-03")', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
 
@@ -90,6 +90,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("setDepth(20)", source)
         self.assertIn("setDepth(21)", source)
         self.assertIn('this.input.on("pointerdown"', source)
+        self.assertIn("pointer.isDown", source)
         self.assertIn("pointer.worldX", source)
         self.assertIn("pointer.worldY", source)
         self.assertIn("this.handlePointClick(point)", source)
@@ -135,8 +136,8 @@ class TestBoardAsset(unittest.TestCase):
 
     def test_client_loads_hires_checker_and_six_dice_assets(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
-        self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg?v=20261212-board-input-fix-02"', source)
-        self.assertIn('this.load.svg("checker-black", "/static/checker-black.svg?v=20261212-board-input-fix-02"', source)
+        self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg?v=20261212-board-input-fix-03"', source)
+        self.assertIn('this.load.svg("checker-black", "/static/checker-black.svg?v=20261212-board-input-fix-03"', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('resolution: Math.min(3, Math.max(2, window.devicePixelRatio || 1))', source)
         self.assertIn('this.add.image(position.x, y, texture)', source)
