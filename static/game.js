@@ -58,7 +58,7 @@
     function pointPosition(point) {
         // White head 12: bottom-left. Black head 24: top-right.
         if (point >= 1 && point <= 6) {
-            return { x: 666 + (point - 1) * 72.2, y: 612, side: "bottom" };
+            return { x: 1027 - (point - 1) * 72.2, y: 612, side: "bottom" };
         }
         if (point >= 7 && point <= 12) {
             return { x: 491 - (point - 7) * 61, y: 612, side: "bottom" };
@@ -350,14 +350,14 @@
             }
 
             createOffZones() {
-                const whiteZone = this.add.zone(100, 160, 90, 120);
+                const whiteZone = this.add.zone(100, 515, 90, 120);
                 whiteZone.setInteractive();
 
                 whiteZone.on("pointerdown", () => {
                     this.handleBearOffClick("white");
                 });
 
-                const blackZone = this.add.zone(1100, 515, 90, 120);
+                const blackZone = this.add.zone(1100, 160, 90, 120);
                 blackZone.setInteractive();
 
                 blackZone.on("pointerdown", () => {
@@ -641,7 +641,7 @@
                     for (const move of selectedMoves) {
                         if (move.bear_off === true) {
                             const x = player === "white" ? 100 : 1100;
-                            const y = player === "white" ? 160 : 515;
+                            const y = player === "white" ? 515 : 160;
 
                             g.lineStyle(4, C.legal, 0.95);
                             g.strokeRoundedRect(
@@ -785,7 +785,7 @@
                 const whiteOff = game.off.white || 0;
                 const blackOff = game.off.black || 0;
 
-                const whiteText = this.add.text(100, 145, "БЕЛЫЕ\n" + whiteOff + " / 15", {
+                const whiteText = this.add.text(100, 500, "БЕЛЫЕ\n" + whiteOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "13px",
                     color: "#f4e4c4",
@@ -793,7 +793,7 @@
                     align: "center"
                 }).setOrigin(0.5);
 
-                const blackText = this.add.text(1100, 500, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
+                const blackText = this.add.text(1100, 145, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "13px",
                     color: "#f4e4c4",
@@ -808,9 +808,9 @@
                 const activeColor = game.turn === "white" ? C.cream : C.black;
                 const marker = this.add.graphics();
                 marker.fillStyle(activeColor, 0.95);
-                marker.fillCircle(activeX, game.turn === "white" ? 215 : 560, 9);
+                marker.fillCircle(activeX, game.turn === "white" ? 560 : 215, 9);
                 marker.lineStyle(2, C.gold, 0.9);
-                marker.strokeCircle(activeX, game.turn === "white" ? 215 : 560, 9);
+                marker.strokeCircle(activeX, game.turn === "white" ? 560 : 215, 9);
                 this.addDynamic(marker);
             }
 
@@ -847,7 +847,13 @@
 
                 this.clearDynamicObjects();
 
-                this.drawLegalHints(game, player);
+                if (
+                    previousTurnKey === null &&
+                    game.status === "playing" &&
+                    (game.dice || []).length > 0
+                ) {
+                    boardDiceRollRequested = true;
+                }
 
                 for (let point = 1; point <= 24; point++) {
                     const position = pointPosition(point);
@@ -870,6 +876,7 @@
                     );
                 }
 
+                this.drawLegalHints(game, player);
                 this.drawOffCounters(game);
                 const boardDice = this.drawBoardDice(game);
                 if (boardDiceRollRequested && boardDice.length) {
