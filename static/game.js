@@ -82,7 +82,7 @@
     }
 
     function getLegalRoutes() {
-        const routes = currentState?.game?.legal_routes;
+        const routes = currentState?.legal_routes;
         return Array.isArray(routes) ? routes : [];
     }
 
