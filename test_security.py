@@ -221,6 +221,75 @@ class TestLongNardiSecurity(unittest.TestCase):
         self.assertIsNotNone(error)
         self.assertEqual(len(server.sid_to_room), 0)
 
+    def test_connection_cannot_create_multiple_rooms(self):
+        client = self.new_client()
+
+        client.emit("create_game")
+
+        created = self.get_event(client, "game_created")
+        self.assertIsNotNone(created)
+
+        rooms_before = deepcopy(server.rooms)
+        mapping_before = dict(server.sid_to_room)
+
+        client.emit("create_game")
+
+        error = self.get_event(client, "game_error")
+
+        self.assertIsNotNone(error)
+        self.assertEqual(server.rooms, rooms_before)
+        self.assertEqual(server.sid_to_room, mapping_before)
+
+    def test_cannot_join_nonexistent_room(self):
+        client = self.new_client()
+
+        rooms_before = deepcopy(server.rooms)
+        mapping_before = dict(server.sid_to_room)
+
+        client.emit(
+            "join_game",
+            {"room_id": "ABCDEF12"}
+        )
+
+        error = self.get_event(client, "game_error")
+
+        self.assertIsNotNone(error)
+        self.assertEqual(server.rooms, rooms_before)
+        self.assertEqual(server.sid_to_room, mapping_before)
+
+    def test_token_cannot_be_used_in_another_room(self):
+        white1, black1, room1 = self.create_two_players()
+
+        white2 = self.new_client()
+
+        white2.emit("create_game")
+
+        created2 = self.get_event(white2, "game_created")
+        self.assertIsNotNone(created2)
+
+        room2 = created2["room_id"]
+
+        token1 = server.rooms[room1]["player_tokens"]["white"]
+
+        stranger = self.new_client()
+
+        room_before = deepcopy(server.rooms[room2])
+        mapping_before = dict(server.sid_to_room)
+
+        stranger.emit(
+            "reconnect_game",
+            {
+                "room_id": room2,
+                "player_token": token1
+            }
+        )
+
+        error = self.get_event(stranger, "game_error")
+
+        self.assertIsNotNone(error)
+        self.assertEqual(server.rooms[room2], room_before)
+        self.assertEqual(server.sid_to_room, mapping_before)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
