@@ -164,6 +164,7 @@ class TestLongNardiConcurrency(unittest.TestCase):
             new_turn
         )
 
+    
     def test_separate_rooms_do_not_affect_each_other(self):
         white_one, black_one, room_one = self.create_two_players()
         white_two, black_two, room_two = self.create_two_players()
@@ -179,18 +180,26 @@ class TestLongNardiConcurrency(unittest.TestCase):
             else black_one
         )
 
-        current.emit("roll_dice")
+        opponent = (
+            black_one if current_player == "white"
+            else white_one
+        )
+
+        current.emit("finish_turn")
 
         self.get_event(current, "game_state")
+        self.get_event(opponent, "game_state")
 
         self.assertNotEqual(
             server.rooms[room_one]["game"],
             first_before
         )
+
         self.assertEqual(
             server.rooms[room_two]["game"],
             second_before
         )
+
 
     def test_invalid_move_does_not_change_game(self):
         white, black, room_id = self.create_two_players()
