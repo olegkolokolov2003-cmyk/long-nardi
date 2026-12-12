@@ -856,3 +856,133 @@ footer span {
         flex-wrap: wrap;
     }
 }
+
+
+/* Final premium table layout: restrained brass, clear hierarchy, no clutter. */
+.game-header {
+    max-width: 1240px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.players-bar {
+    max-width: 1060px;
+    margin-bottom: 14px;
+}
+
+.player-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 76px;
+    border-color: rgba(217, 180, 119, .24);
+    background:
+        linear-gradient(120deg, rgba(255,255,255,.045), transparent 58%),
+        linear-gradient(145deg, #17242a, #0d151a);
+    box-shadow: 0 8px 24px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.045);
+}
+
+.player-card::after {
+    content: "";
+    position: absolute;
+    inset: auto 14px 0;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: linear-gradient(90deg, transparent, rgba(217,180,119,.62), transparent);
+    opacity: .7;
+}
+
+.player-avatar {
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.28), 0 3px 9px rgba(0,0,0,.28);
+}
+
+.room-info b {
+    padding: 5px 12px;
+    border: 1px solid rgba(217,180,119,.2);
+    border-radius: 7px;
+    background: rgba(217,180,119,.055);
+}
+
+.game-status {
+    max-width: 1060px;
+    padding: 0 22px;
+}
+
+.game-status > div {
+    min-width: 145px;
+    padding: 10px 14px;
+    border: 1px solid rgba(217,180,119,.14);
+    border-radius: 9px;
+    background: rgba(17,26,32,.72);
+}
+
+.game-status b {
+    color: #f0dfc0;
+    letter-spacing: .2px;
+}
+
+.game-stage {
+    position: relative;
+    isolation: isolate;
+    padding: 0;
+    border: 1px solid rgba(225,190,132,.62);
+    background: #24170f;
+    box-shadow:
+        0 28px 75px rgba(0,0,0,.48),
+        0 0 0 1px rgba(255,255,255,.035),
+        inset 0 1px 0 rgba(255,245,221,.22);
+}
+
+#board-container {
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.game-controls {
+    max-width: 1060px;
+    padding: 14px 16px;
+    border: 1px solid rgba(217,180,119,.17);
+    border-radius: 13px;
+    background: linear-gradient(145deg, rgba(20,31,37,.96), rgba(11,18,23,.96));
+    box-shadow: 0 12px 30px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.035);
+}
+
+.game-controls .primary-button,
+.game-controls .secondary-button {
+    min-height: 46px;
+    padding-left: 22px;
+    padding-right: 22px;
+    border-radius: 9px;
+    letter-spacing: .2px;
+}
+
+.game-controls .secondary-button {
+    border-color: rgba(217,180,119,.28);
+    background: linear-gradient(145deg, rgba(217,180,119,.09), rgba(255,255,255,.025));
+}
+
+.message {
+    min-height: 25px;
+    color: #e7c98f;
+    font-weight: 600;
+    letter-spacing: .15px;
+}
+
+@media (max-width: 650px) {
+    .players-bar {
+        margin-bottom: 10px;
+    }
+
+    .player-card {
+        min-height: 58px;
+    }
+
+    .game-status > div {
+        min-width: 0;
+        padding: 8px 9px;
+    }
+
+    .game-controls {
+        padding: 11px;
+        border-radius: 10px;
+    }
+}
