@@ -51,38 +51,66 @@ jobs:
 
           python - <<'PY'
           import secrets
+
+          import game_engine
           import storage
 
-          room_id = secrets.token_hex(4).upper()
+          room_ids = []
 
-          try:
-              storage.initialize_database()
-
-              import game_engine
-
-              test_room = {
-                  "players": {"white": "test", "black": "test"},
+          def make_room(game):
+              return {
+                  "players": {"white": "test-white", "black": "test-black"},
                   "player_tokens": {
                       "white": "white-token",
                       "black": "black-token"
                   },
-                  "game": game_engine.new_game()
+                  "game": game
               }
-              test_room["game"]["status"] = "waiting"
 
-              storage.save_room(room_id, test_room)
+          try:
+              storage.initialize_database()
+
+              waiting_id = secrets.token_hex(4).upper()
+              room_ids.append(waiting_id)
+
+              waiting_game = game_engine.new_game()
+              waiting_game["status"] = "waiting"
+              storage.save_room(waiting_id, make_room(waiting_game))
+
+              active_id = secrets.token_hex(4).upper()
+              room_ids.append(active_id)
+
+              active_game, opening = game_engine.start_game()
+              player = active_game["turn"]
+              legal_turns = game_engine.get_legal_turns(active_game, player)
+              assert legal_turns
+
+              first_move = legal_turns[0][0]
+              active_game = game_engine.move_checker(
+                  active_game,
+                  player,
+                  first_move["from"],
+                  first_move["die"]
+              )
+              assert active_game["used_dice"]
+
+              storage.save_room(active_id, make_room(active_game))
 
               rooms = storage.load_rooms()
 
-              assert room_id in rooms
-              assert rooms[room_id]["game"]["board"] == test_room["game"]["board"]
-              assert rooms[room_id]["game"]["status"] == "waiting"
-              assert rooms[room_id]["players"]["white"] is None
+              assert waiting_id in rooms
+              assert rooms[waiting_id]["game"]["status"] == "waiting"
+              assert rooms[waiting_id]["players"]["white"] is None
 
-              print("Neon PostgreSQL: save and load successful.")
+              assert active_id in rooms
+              assert rooms[active_id]["game"] == active_game
+              assert rooms[active_id]["players"]["white"] is None
+
+              print("Neon PostgreSQL: waiting and active game states restored.")
 
           finally:
-              storage.delete_room(room_id)
+              for room_id in room_ids:
+                  storage.delete_room(room_id)
 
-          print("Neon PostgreSQL: delete successful.")
+          print("Neon PostgreSQL: cleanup successful.")
           PY
