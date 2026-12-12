@@ -546,10 +546,11 @@ def evaluate_bot_position(game, player=BLACK):
         if engine.is_in_home(player, point_number):
             score += count * 12
 
+        # Даже одна шашка занимает пункт и мешает сопернику
+        # остановиться на нём; в длинных нардах это не «битая» шашка.
+        score += 8
         if count >= 2:
-            score += 22 + min(count - 2, 4) * 2
-        else:
-            score -= 6
+            score += 20 + min(count - 2, 4) * 2
 
         if point_number == engine.HEADS[player]:
             score -= count * 14
