@@ -10,8 +10,8 @@ CHECKERS_PER_PLAYER = 15
 POINTS_COUNT = 24
 
 HEADS = {
-    WHITE: 12,
-    BLACK: 24,
+    WHITE: 24,
+    BLACK: 12,
 }
 
 
@@ -186,19 +186,11 @@ def can_bear_off(game, player, start_point, dice_value):
 
 def get_head_limit(game, player):
     """
-    Одна шашка с головы за ход.
-
-    Исключение:
-    первый ход второго игрока при дубле 3-3, 4-4 или 6-6.
+    В первом ходе каждый игрок может вывести две шашки
+    с головы при дубле 3-3, 4-4 или 6-6.
     """
 
     if game["turn_number"][player] != 0:
-        return 1
-
-    opening = game.get("opening") or {}
-    first_player = opening.get("first_player")
-
-    if not first_player or player == first_player:
         return 1
 
     dice = game["dice"]
