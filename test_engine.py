@@ -406,9 +406,10 @@ class TestHeadRule(unittest.TestCase):
             1
         )
 
-    def test_second_player_cannot_move_second_checker_from_head(self):
+    def test_player_cannot_move_second_checker_from_head_after_first_turn(self):
         game = opening_game()
         game["turn"] = BLACK
+        game["turn_number"][BLACK] = 1
         game["head_moves"] = 1
 
         self.assertFalse(
