@@ -392,6 +392,8 @@ def move_checker(game, player, start_point, dice_value):
     if result["off"][player] == CHECKERS_PER_PLAYER:
         result["status"] = "finished"
         result["winner"] = player
+        # После победы оставшиеся кости больше не могут быть использованы.
+        result["dice"] = []
 
     return result
 
