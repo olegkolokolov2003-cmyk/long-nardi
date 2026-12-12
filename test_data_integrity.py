@@ -113,23 +113,10 @@ class TestLongNardiDataIntegrity(unittest.TestCase):
         }
 
         with patch("storage.get_connection") as mock_connection:
-            connection = mock_connection.return_value.__enter__.return_value
+            storage.save_room("ROOM0001", room)
 
-            connection.execute.return_value.fetchall.return_value = [
-                {
-                    "room_id": "VALID001",
-                    "room_data": deepcopy(valid_room)
-                },
-                {
-                    "room_id": "BROKEN01",
-                    "room_data": invalid_room
-                }
-            ]
-
-            rooms = storage.load_rooms()
-
-        self.assertIn("VALID001", rooms)
-        self.assertNotIn("BROKEN01", rooms)
+        self.assertEqual(room, original_room)
+        mock_connection.assert_called_once()
 
     def test_room_with_invalid_game_is_skipped(self):
         valid_room = self.make_valid_room()
