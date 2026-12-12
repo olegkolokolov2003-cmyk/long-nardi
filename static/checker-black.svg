@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+ <radialGradient id="face" cx="30%" cy="22%" r="82%"><stop stop-color="#687273"/><stop offset=".3" stop-color="#343c3e"/><stop offset=".72" stop-color="#1b2224"/><stop offset="1" stop-color="#090e10"/></radialGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c5ceca"/><stop offset=".18" stop-color="#4f5b5c"/><stop offset=".45" stop-color="#a8b2ae"/><stop offset=".7" stop-color="#293133"/><stop offset="1" stop-color="#899594"/></linearGradient>
+ <radialGradient id="shine" cx="25%" cy="16%" r="78%"><stop stop-color="#fff" stop-opacity=".72"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-35%" y="-35%" width="170%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="3.2"/><feOffset dx="1" dy="4"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g filter="url(#shadow)">
+ <circle cx="64" cy="64" r="55" fill="#070a0b"/>
+ <circle cx="64" cy="61" r="53" fill="url(#rim)" stroke="#111819" stroke-width="2"/>
+ <circle cx="64" cy="59" r="47" fill="url(#face)" stroke="#8b9997" stroke-width="1.5"/>
+ <circle cx="64" cy="59" r="40" fill="none" stroke="#9eaaa7" stroke-opacity=".65" stroke-width="2"/>
+ <circle cx="64" cy="59" r="35" fill="none" stroke="#080d0f" stroke-opacity=".9" stroke-width="1.4"/>
+ <circle cx="64" cy="59" r="25" fill="none" stroke="#899694" stroke-opacity=".42" stroke-width="1.2"/>
+ <path d="M31 42 C39 23 62 16 81 25" fill="none" stroke="#e1e9e4" stroke-opacity=".62" stroke-width="2.6" stroke-linecap="round"/>
+ <ellipse cx="46" cy="38" rx="18" ry="10" fill="url(#shine)"/>
+ <circle cx="64" cy="59" r="47" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1"/>
+</g></svg>
