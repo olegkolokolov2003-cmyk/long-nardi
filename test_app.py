@@ -711,7 +711,7 @@ class TestLongNardiApp(unittest.TestCase):
 
         self.assertFalse(
             any(
-                game_app.engine.get_legal_turns(game, player)
+                engine.get_legal_turns(game, player)
             )
         )
 
