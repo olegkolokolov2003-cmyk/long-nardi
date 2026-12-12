@@ -534,8 +534,10 @@
                 checker.setDepth(10);
                 // Enlarge the click target without reaching the neighboring point.
                 // All checkers in a stack share the same destination point.
+                // SVG source is 128x128; Phaser hit areas use texture-local coordinates.
+                // The checker is displayed at 44x44, so radius 84 maps to ~29 screen pixels.
                 checker.setInteractive(
-                    new Phaser.Geom.Circle(22, 22, 29),
+                    new Phaser.Geom.Circle(64, 64, 84),
                     Phaser.Geom.Circle.Contains
                 );
                 checker.input.cursor = "pointer";
