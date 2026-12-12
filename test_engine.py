@@ -393,6 +393,7 @@ class TestBlocking(unittest.TestCase):
 
         self.assertTrue(can_move(game, WHITE, 19, 6))
 
+    
     def test_direct_detection_of_six_point_block(self):
         game = empty_playing_game()
 
@@ -407,39 +408,7 @@ class TestBlocking(unittest.TestCase):
                 WHITE,
                 game["off"]
             )
-            
-    def test_black_six_point_block_locks_all_white_checkers(self):
-        game = empty_playing_game()
-
-        for point in (6, 5, 4, 3, 2, 1):
-            game["board"][point - 1][BLACK] = 1
-
-        game["board"][11][WHITE] = 15
-
-        self.assertTrue(
-            would_lock_all_opponent_checkers(
-                game["board"],
-                BLACK,
-                game["off"]
-            )
         )
-
-    def test_black_block_does_not_lock_white_checkers_after_it(self):
-        game = empty_playing_game()
-
-        for point in (6, 5, 4, 3, 2, 1):
-            game["board"][point - 1][BLACK] = 1
-
-        game["board"][17][WHITE] = 15
-
-        self.assertFalse(
-            would_lock_all_opponent_checkers(
-                game["board"],
-                BLACK,
-                game["off"]
-            )
-        )
-
 
     def test_block_does_not_lock_opponent_ahead_of_it(self):
         game = empty_playing_game()
@@ -486,6 +455,38 @@ class TestBlocking(unittest.TestCase):
             would_lock_all_opponent_checkers(
                 game["board"],
                 WHITE,
+                game["off"]
+            )
+        )
+
+    def test_black_six_point_block_locks_all_white_checkers(self):
+        game = empty_playing_game()
+
+        for point in (6, 5, 4, 3, 2, 1):
+            game["board"][point - 1][BLACK] = 1
+
+        game["board"][11][WHITE] = 15
+
+        self.assertTrue(
+            would_lock_all_opponent_checkers(
+                game["board"],
+                BLACK,
+                game["off"]
+            )
+        )
+
+    def test_black_block_does_not_lock_white_checkers_after_it(self):
+        game = empty_playing_game()
+
+        for point in (6, 5, 4, 3, 2, 1):
+            game["board"][point - 1][BLACK] = 1
+
+        game["board"][17][WHITE] = 15
+
+        self.assertFalse(
+            would_lock_all_opponent_checkers(
+                game["board"],
+                BLACK,
                 game["off"]
             )
         )
