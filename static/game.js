@@ -270,6 +270,8 @@
                     const x = pointer.worldX;
                     const y = pointer.worldY;
                     if (x < 135 || x > 1065 || y < 35 || y > 640) return;
+                    // The horizontal center gap is not a playable point.
+                    if (y > 300 && y < 375) return;
                     if (x > 545 && x < 655) return;
 
                     const centers = [180, 250, 320, 390, 460, 530, 670, 740, 810, 880, 950, 1020];
