@@ -294,6 +294,24 @@ class TestLongNardiApp(unittest.TestCase):
             1
         )
 
+    def test_route_prefers_two_then_six_when_both_orders_are_legal(self):
+        game = engine.new_game()
+        game["status"] = "playing"
+        game["turn"] = engine.WHITE
+        game["dice"] = [6, 2]
+        game["used_dice"] = []
+        game["head_moves"] = 0
+
+        routes = game_app.get_allowed_turn_routes(game, engine.WHITE)
+        matching = [
+            route for route in routes
+            if route["from"] == 24 and route["to"] == 16
+        ]
+
+        self.assertIn([2, 6], [route["dice"] for route in matching])
+        self.assertIn([6, 2], [route["dice"] for route in matching])
+        self.assertEqual(matching[0]["dice"], [2, 6])
+
     def test_player_can_move_two_dice_as_one_valid_checker_route(self):
         client = self.make_client()
         with patch.object(game_app, "schedule_bot_turn"):
