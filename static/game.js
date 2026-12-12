@@ -781,11 +781,10 @@
                         const pos = pointPosition(move.to);
                         const targetCount = game.board[move.to - 1][player] || 0;
                         const visible = Math.min(targetCount, 15);
-                        const hintY = targetCount > 0
-                            ? (pos.side === "top"
-                                ? 68 + (visible - 1) * 13.5
-                                : 607 - (visible - 1) * 13.5)
-                            : (pos.side === "top" ? 185 : 495);
+                        // Подсветка показывает именно место, куда ляжет новая шашка.
+                        const hintY = pos.side === "top"
+                            ? 68 + visible * 13.5
+                            : 607 - visible * 13.5;
 
                         g.fillStyle(C.legal, 0.16);
                         g.fillCircle(pos.x, hintY, 28);
