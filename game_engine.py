@@ -90,7 +90,9 @@ def start_game():
     opening = opening_roll()
 
     game["turn"] = opening["first_player"]
-    game["dice"] = opening["dice"].copy()
+    # The one-die opening roll only chooses who starts.
+    # The first player then rolls a fresh pair for the actual turn.
+    game["dice"] = roll_dice()
     game["status"] = "playing"
     game["opening"] = opening
 
@@ -187,16 +189,11 @@ def can_bear_off(game, player, start_point, dice_value):
 
 def get_head_limit(game, player):
     """
-    По правилам NardGammon исключение действует на первом броске
-    партии: только первый игрок при дубле 3-3, 4-4 или 6-6
-    может вывести с головы две шашки.
+    На первом личном ходу каждого игрока при дубле 3-3,
+    4-4 или 6-6 разрешено вывести с головы до двух шашек.
     """
 
     if game["turn_number"][player] != 0:
-        return 1
-
-    opening = game.get("opening") or {}
-    if player != opening.get("first_player"):
         return 1
 
     dice = game["dice"]
