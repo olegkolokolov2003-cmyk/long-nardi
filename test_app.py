@@ -30,7 +30,10 @@ class TestLongNardiApp(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_valid_invite_page(self):
-            def test_invite_page_does_not_create_room(self):
+        response = self.client.get("/invite/ABCDEF12")
+        self.assertEqual(response.status_code, 200)
+
+    def test_invite_page_does_not_create_room(self):
         rooms_before = set(server.rooms)
 
         response = self.client.get("/invite/ABCDEF12")
@@ -58,8 +61,6 @@ class TestLongNardiApp(unittest.TestCase):
 
         finally:
             socket_client.disconnect()
-        response = self.client.get("/invite/ABCDEF12")
-        self.assertEqual(response.status_code, 200)
 
     @patch("app.storage.check_database", return_value=True)
     def test_health_database_ok(self, mock_database):
