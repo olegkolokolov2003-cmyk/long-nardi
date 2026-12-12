@@ -20,6 +20,7 @@ from game_engine import (
     get_legal_turns,
     begin_turn,
     change_turn,
+    would_lock_all_opponent_checkers,
 )
 
 
