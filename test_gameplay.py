@@ -1,5 +1,6 @@
 
 import unittest
+from copy import deepcopy
 
 import game_engine as engine
 
@@ -41,10 +42,7 @@ class TestLongNardiGameCompletion(unittest.TestCase):
                 game, point = self.make_bearing_off_game(player)
 
                 result = engine.move_checker(
-                    game,
-                    player,
-                    point,
-                    1
+                    game, player, point, 1
                 )
 
                 self.assertEqual(result["status"], "finished")
@@ -68,28 +66,19 @@ class TestLongNardiGameCompletion(unittest.TestCase):
         game, point = self.make_bearing_off_game(engine.WHITE)
 
         result = engine.move_checker(
-            game,
-            engine.WHITE,
-            point,
-            1
+            game, engine.WHITE, point, 1
         )
 
         with self.assertRaises(ValueError):
             engine.move_checker(
-                result,
-                engine.WHITE,
-                point,
-                1
+                result, engine.WHITE, point, 1
             )
 
     def test_winner_is_not_changed_after_game_finishes(self):
         game, point = self.make_bearing_off_game(engine.WHITE)
 
         result = engine.move_checker(
-            game,
-            engine.WHITE,
-            point,
-            1
+            game, engine.WHITE, point, 1
         )
 
         self.assertEqual(result["winner"], engine.WHITE)
@@ -115,6 +104,70 @@ class TestLongNardiGameCompletion(unittest.TestCase):
         self.assertEqual(game["turn"], opening["first_player"])
         self.assertEqual(len(game["dice"]), 2)
         self.assertNotEqual(opening["white"], opening["black"])
+
+    def test_bearing_off_preserves_total_checkers(self):
+        for player in engine.PLAYERS:
+            with self.subTest(player=player):
+                game, point = self.make_bearing_off_game(player)
+
+                result = engine.move_checker(
+                    game, player, point, 1
+                )
+
+                self.assertEqual(
+                    result["off"][player],
+                    engine.CHECKERS_PER_PLAYER
+                )
+
+                self.assertEqual(
+                    sum(p[player] for p in result["board"])
+                    + result["off"][player],
+                    engine.CHECKERS_PER_PLAYER
+                )
+
+    def test_bearing_off_does_not_change_original_game(self):
+        game, point = self.make_bearing_off_game(engine.WHITE)
+        original = deepcopy(game)
+
+        engine.move_checker(game, engine.WHITE, point, 1)
+
+        self.assertEqual(game, original)
+
+    def test_game_is_finished_only_after_all_checkers_are_off(self):
+        game = engine.new_game()
+        game["status"] = "playing"
+        game["turn"] = engine.WHITE
+        game["dice"] = [1]
+        game["used_dice"] = []
+
+        game["board"] = [
+            {engine.WHITE: 0, engine.BLACK: 0}
+            for _ in range(engine.POINTS_COUNT)
+        ]
+
+        game["off"] = {
+            engine.WHITE: 14,
+            engine.BLACK: 0
+        }
+
+        game["board"][12][engine.WHITE] = 1
+        game["board"][23][engine.BLACK] = 15
+
+        result = engine.move_checker(
+            game, engine.WHITE, 13, 1
+        )
+
+        self.assertEqual(result["status"], "finished")
+        self.assertEqual(result["off"][engine.WHITE], 15)
+
+    def test_finished_game_rejects_turn_start(self):
+        game = engine.new_game()
+        game["status"] = "finished"
+        game["winner"] = engine.WHITE
+        game["turn"] = engine.WHITE
+
+        with self.assertRaises(ValueError):
+            engine.begin_turn(game, engine.WHITE)
 
 
 if __name__ == "__main__":
