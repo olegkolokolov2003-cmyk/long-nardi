@@ -207,7 +207,15 @@ def broadcast_state(room_id):
 
 def save_room_safely(room_id, room):
     try:
-        storage.save_room(room_id, room)
+        result = storage.save_room(room_id, room)
+
+        if result is False:
+            logger.error(
+                "База данных отклонила сохранение комнаты %s",
+                room_id
+            )
+            return False
+
         return True
 
     except Exception:
@@ -275,7 +283,7 @@ def remove_player_from_current_room(sid):
                 to=other_sid
             )
 
-    # Игровая комната остаётся в базе для возвращения игроков.
+    # Комната остаётся в базе для возвращения игроков.
     broadcast_state(old_room_id)
 
 
@@ -299,7 +307,16 @@ def invite(room_id):
 
 @app.route("/health")
 def health():
-    if not storage.check_database():
+    try:
+        database_available = storage.check_database()
+
+    except Exception:
+        logger.exception(
+            "Ошибка проверки доступности базы данных"
+        )
+        database_available = False
+
+    if not database_available:
         return {
             "status": "error",
             "database": "unavailable"
@@ -396,6 +413,7 @@ def on_join_game(data=None):
 
         try:
             game, opening = engine.start_game()
+
             room["players"][BLACK] = sid
             room["game"] = game
 
