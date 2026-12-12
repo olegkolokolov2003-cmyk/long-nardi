@@ -61,6 +61,18 @@ class TestBoardAsset(unittest.TestCase):
                     for element in root.iter()
                 ))
 
+    def test_client_uses_combined_routes_and_renders_dice_on_the_board(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        self.assertIn("currentState?.legal_routes", source)
+        self.assertIn('socket.emit("move_sequence"', source)
+        self.assertIn('this.add.text(1118, 255, "КОСТИ"', source)
+        self.assertIn("x: 1118", source)
+
+    def test_duplicate_dice_below_the_board_are_hidden(self):
+        source = (Path(__file__).parent / "static" / "style.css").read_text()
+        self.assertIn("#dice-display", source)
+        self.assertIn("display: none !important;", source)
+
     def test_legal_move_hints_render_above_checker_images(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn("g.setDepth(20);", source)
