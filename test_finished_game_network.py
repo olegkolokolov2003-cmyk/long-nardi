@@ -105,8 +105,7 @@ class TestFinishedGameNetwork(unittest.TestCase):
                 ("finish_turn", None)
             ):
                 with self.subTest(
-                    event=event_name,
-                    client=client
+                    event=event_name
                 ):
                     client.emit(event_name, payload)
 
@@ -120,10 +119,10 @@ class TestFinishedGameNetwork(unittest.TestCase):
                         f"{event_name} должен быть отклонён"
                     )
 
-        self.assertEqual(
-            server.rooms[room_id]["game"],
-            game_before
-        )
+                    self.assertEqual(
+                        server.rooms[room_id]["game"],
+                        game_before
+                    )
 
     def test_finished_game_does_not_change_after_broadcast(self):
         white, black, room_id = self.start_game()
@@ -139,6 +138,38 @@ class TestFinishedGameNetwork(unittest.TestCase):
         self.assertEqual(
             server.rooms[room_id]["game"],
             game_before
+        )
+
+    def test_repeated_actions_cannot_change_finished_game(self):
+        white, black, room_id = self.start_game()
+
+        self.finish_game(room_id)
+
+        game_before = deepcopy(
+            server.rooms[room_id]["game"]
+        )
+
+        for client in (white, black):
+            for _ in range(3):
+                client.emit("roll_dice")
+                client.emit(
+                    "move_checker",
+                    {"from": 12, "die": 1}
+                )
+                client.emit("finish_turn")
+
+        self.assertEqual(
+            server.rooms[room_id]["game"],
+            game_before
+        )
+
+        self.assertEqual(
+            server.rooms[room_id]["game"]["winner"],
+            server.WHITE
+        )
+        self.assertEqual(
+            server.rooms[room_id]["game"]["status"],
+            "finished"
         )
 
 
