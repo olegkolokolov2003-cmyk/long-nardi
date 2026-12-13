@@ -59,17 +59,18 @@
     container.style.aspectRatio = "1200 / 675";
 
     function pointPosition(point) {
-        // White head 24: top-right. Black head 12: bottom-left.
+        // Coordinates follow the 24 real points on the photographic board.
+        // Each half has six points; the center hinge remains a non-playable gap.
         if (point >= 1 && point <= 6) {
-            return { x: 1020 - (point - 1) * 70, y: 612, side: "bottom" };
+            return { x: 978 - (point - 1) * 56.8, y: 586, side: "bottom" };
         }
         if (point >= 7 && point <= 12) {
-            return { x: 530 - (point - 7) * 70, y: 612, side: "bottom" };
+            return { x: 507 - (point - 7) * 56.8, y: 586, side: "bottom" };
         }
         if (point >= 13 && point <= 18) {
-            return { x: 180 + (point - 13) * 70, y: 38, side: "top" };
+            return { x: 223 + (point - 13) * 56.8, y: 67, side: "top" };
         }
-        return { x: 670 + (point - 19) * 70, y: 38, side: "top" };
+        return { x: 693 + (point - 19) * 56.8, y: 67, side: "top" };
     }
 
     // Keep short stacks visibly separated while fitting all 15 checkers
@@ -83,8 +84,8 @@
         const visible = Math.max(1, Math.min(15, count));
         const spacing = getCheckerSpacing(visible);
         return side === "top"
-            ? 68 + (visible - 1) * spacing
-            : 607 - (visible - 1) * spacing;
+            ? 67 + (visible - 1) * spacing
+            : 586 - (visible - 1) * spacing;
     }
 
     function getGame() {
@@ -243,7 +244,7 @@
             }
 
             preload() {
-                this.load.image("board-art", "/static/board.svg?v=20261214-material-finish-12");
+                this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-board-1");
                 this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-material-finish-12", {
                     width: 256,
                     height: 256
@@ -269,12 +270,12 @@
                     if (!pointer.isDown) return;
                     const x = pointer.worldX;
                     const y = pointer.worldY;
-                    if (x < 135 || x > 1065 || y < 35 || y > 640) return;
+                    if (x < 185 || x > 1015 || y < 38 || y > 637) return;
                     // The horizontal center gap is not a playable point.
-                    if (y > 300 && y < 375) return;
-                    if (x > 545 && x < 655) return;
+                    if (y > 307 && y < 368) return;
+                    if (x > 548 && x < 652) return;
 
-                    const centers = [180, 250, 320, 390, 460, 530, 670, 740, 810, 880, 950, 1020];
+                    const centers = [223, 280, 337, 394, 451, 507, 693, 750, 807, 864, 921, 978];
                     let nearestIndex = 0;
                     let nearestDistance = Infinity;
                     centers.forEach((center, index) => {
@@ -284,7 +285,7 @@
                             nearestIndex = index;
                         }
                     });
-                    if (nearestDistance > 43) return;
+                    if (nearestDistance > 31) return;
 
                     let point;
                     if (y < 337) {
@@ -326,7 +327,7 @@
 
                 for (let point = 1; point <= 24; point++) {
                     const pos = pointPosition(point);
-                    const labelY = pos.side === "top" ? 22 : 651;
+                    const labelY = pos.side === "top" ? 25 : 650;
                     const plate = this.add.graphics();
                     plate.fillStyle(0x4b2818, 0.98);
                     plate.fillRoundedRect(pos.x - 12, labelY - 8, 24, 16, 3);
@@ -399,7 +400,7 @@
                     const pos = pointPosition(point);
 
                     const zoneY = pos.side === "top" ? 185 : 490;
-                    const zone = this.add.zone(pos.x, zoneY, 66, 274);
+                    const zone = this.add.zone(pos.x, zoneY, 56, 274);
                     // Clicks are routed by the board-wide hit test above.
                     zone.setVisible(false);
                 }
@@ -608,8 +609,8 @@
                 for (let i = 0; i < visible; i++) {
                     const y =
                         position.side === "top"
-                            ? 68 + i * spacing
-                            : 607 - i * spacing;
+                            ? 67 + i * spacing
+                            : 586 - i * spacing;
 
                     this.drawChecker(
                         position,
@@ -623,8 +624,8 @@
                 if (count > 1) {
                     const y =
                         position.side === "top"
-                            ? 68 + (visible - 1) * spacing
-                            : 607 - (visible - 1) * spacing;
+                            ? 67 + (visible - 1) * spacing
+                            : 586 - (visible - 1) * spacing;
 
                     const label = this.add.text(
                         position.x + 20,
