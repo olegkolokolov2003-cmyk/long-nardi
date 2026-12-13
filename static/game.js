@@ -763,7 +763,7 @@
                 for (const move of moves) {
                     if (move.bear_off || move.to === null) {
                         targets.push({
-                            x: color === "white" ? 1100 : 100,
+                            x: color === "white" ? 630 : 45,
                             y: color === "white" ? 515 : 160
                         });
                         break;
@@ -1165,7 +1165,7 @@
             backgroundColor: "#153b32",
             transparent: false,
             antialias: true,
-            // 1200 × 675 logical canvas at 3.2× renders exactly 3840 × 2160.
+            // 675 × 675 logical board at 3.2× renders at high density.
             resolution: 3.2,
             scale: {
                 mode: Phaser.Scale.FIT,
