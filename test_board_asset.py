@@ -28,7 +28,7 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
             encoding="utf-8"
         )
-        self.assertIn('this.load.image("board-art", "https://www.farrar-tanner.com/media/catalog/product/b/g/bgg1-inlaid-ebony-burl-backgammon-tournament8.jpg?height=700&image-type=image&store=default_us&width=700")', source)
+        self.assertIn('this.load.image("board-art", "/board-art.jpg?v=20261214-material-finish-16")', source)
         self.assertNotIn("board.svg", source)
         self.assertNotIn("board-photo.jpg", source)
         self.assertNotIn("board.webp", source)
