@@ -35,6 +35,19 @@ socketio = SocketIO(
     async_mode="threading"
 )
 
+@app.after_request
+def prevent_stale_html_cache(response):
+    # Always fetch the current game shell so mobile browsers cannot keep
+    # serving an older board layout after a deployment.
+    if response.mimetype == "text/html":
+        response.headers["Cache-Control"] = (
+            "no-store, no-cache, must-revalidate, max-age=0"
+        )
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
+
+
 
 storage.initialize_database()
 
