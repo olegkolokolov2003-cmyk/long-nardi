@@ -833,8 +833,8 @@
                         const count = game.board[point - 1][player] || 0;
                         const visible = Math.min(count, 15);
                         const y = pos.side === "top"
-                            ? 68 + visible * getCheckerSpacing(visible + 1)
-                            : 607 - visible * getCheckerSpacing(visible + 1);
+                            ? 105 + visible * getCheckerSpacing(visible + 1)
+                            : 570 - visible * getCheckerSpacing(visible + 1);
                         const marker = this.add.container(pos.x, y).setDepth(21);
                         const halo = this.add.graphics();
                         halo.fillStyle(C.legal, 0.10);
@@ -905,15 +905,15 @@
                 }
 
                 const isDoubleRoll = values.length > 2;
-                const size = isDoubleRoll ? 30 : 44;
+                const size = isDoubleRoll ? 30 : 42;
                 const positions = isDoubleRoll
                     ? values.map((_, index) => ({
                         x: centerX + (index % 2 ? 18 : -18),
                         y: centerY - 18 + Math.floor(index / 2) * 36
                     }))
                     : values.map((_, index) => ({
-                        x: centerX + (index === 0 ? -10 : 10),
-                        y: centerY + (index === 0 ? -23 : 23)
+                        x: centerX + (index === 0 ? -24 : 24),
+                        y: centerY
                     }));
                 const diceObjects = [];
                 values.forEach((value, index) => {
