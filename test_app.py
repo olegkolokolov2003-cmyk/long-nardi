@@ -239,6 +239,10 @@ class TestLongNardiApp(unittest.TestCase):
             response.json["status"],
             "ok"
         )
+        self.assertEqual(
+            response.json["build"],
+            "20261214-material-finish-16"
+        )
 
     def test_health_endpoint_database_failure(self):
         with patch.object(
