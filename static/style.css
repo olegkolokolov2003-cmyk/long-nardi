@@ -456,9 +456,9 @@ main {
     font-size: 13px;
 }
 
-.game-stage {
-    width: min(1100px, calc(100% - 32px));
-    aspect-ratio: 1200 / 675;
+ .game-stage {
+    width: min(720px, calc(100% - 24px));
+    aspect-ratio: 1 / 1;
     min-height: 0;
     margin: 0 auto;
     overflow: hidden;
@@ -477,7 +477,7 @@ main {
 
 #board-container {
     width: 100%;
-    aspect-ratio: 1200 / 675;
+    aspect-ratio: 1 / 1;
     min-height: 0;
 }
 
