@@ -105,6 +105,15 @@ class TestBoardAsset(unittest.TestCase):
         )
         self.assertIn("if (x > 317.5 && x < 357.5) return;", source)
 
+    def test_bear_off_hit_zones_do_not_overlap_outer_playable_points(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("this.add.zone(650, 515, 40, 120)", source)
+        self.assertIn("this.add.zone(25, 160, 40, 120)", source)
+        self.assertNotIn("this.add.zone(630, 515, 70, 120)", source)
+        self.assertNotIn("this.add.zone(45, 160, 70, 120)", source)
+
     def test_legal_move_hints_render_above_checker_images(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn("setDepth(20)", source)
