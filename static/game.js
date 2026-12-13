@@ -1099,20 +1099,57 @@
                         const baseScaleX = die.scaleX;
                         const baseScaleY = die.scaleY;
                         const direction = index % 2 ? 1 : -1;
-                        die.x += direction * (124 + (index % 3) * 16);
-                        die.y -= 86 + index * 11;
-                        die.angle = index % 2 ? -900 : 1080;
-                        die.setScale(baseScaleX * 0.52, baseScaleY * 0.52);
+                        const delay = index * 75;
+
+                        // A soft contact shadow makes the throw feel grounded
+                        // instead of looking like a flat icon spinning in place.
+                        const shadow = this.add.ellipse(
+                            targetX + direction * 150,
+                            targetY + 35,
+                            34,
+                            13,
+                            0x000000,
+                            0.08
+                        ).setDepth(24);
+                        this.addDynamic(shadow);
+
+                        die.x = targetX + direction * 178;
+                        die.y = targetY - 132 - index * 12;
+                        die.angle = index % 2 ? -1260 : 1440;
+                        die.setScale(baseScaleX * 0.58, baseScaleY * 0.58);
+
+                        this.tweens.add({
+                            targets: shadow,
+                            x: targetX,
+                            y: targetY + 34,
+                            scaleX: 1.75,
+                            scaleY: 1.25,
+                            alpha: 0.34,
+                            duration: 980,
+                            delay,
+                            ease: "Sine.easeOut"
+                        });
+
                         this.tweens.add({
                             targets: die,
                             x: targetX,
                             y: targetY,
-                            angle: index % 2 ? 2 : -2,
+                            angle: 0,
                             scaleX: baseScaleX,
                             scaleY: baseScaleY,
-                            duration: 920,
-                            delay: index * 65,
-                            ease: "Bounce.easeOut"
+                            duration: 980,
+                            delay,
+                            ease: "Bounce.easeOut",
+                            onComplete: () => {
+                                if (!die.active) return;
+                                this.tweens.add({
+                                    targets: die,
+                                    angle: index % 2 ? 1.5 : -1.5,
+                                    duration: 75,
+                                    yoyo: true,
+                                    ease: "Sine.easeInOut"
+                                });
+                            }
                         });
                     });
                     boardDiceRollRequested = false;
