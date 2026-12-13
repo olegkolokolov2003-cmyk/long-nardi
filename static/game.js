@@ -244,13 +244,13 @@
 
             preload() {
                 this.load.image("board-art", "https://www.farrar-tanner.com/media/catalog/product/b/g/bgg1-inlaid-ebony-burl-backgammon-tournament8.jpg?height=700&image-type=image&store=default_us&width=700");
-                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-material-finish-12", {
+                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-material-finish-14", {
                     width: 256,
                     height: 256
                 });
-                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-material-finish-12", { width: 256, height: 256 });
+                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-material-finish-14", { width: 256, height: 256 });
                 for (let value = 1; value <= 6; value++) {
-                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-material-finish-12`, { width: 256, height: 256 });
+                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-material-finish-14`, { width: 256, height: 256 });
                 }
             }
 
