@@ -90,7 +90,7 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "style.css").read_text(
             encoding="utf-8"
         )
-        self.assertIn("aspect-ratio: 1200 / 675;", source)
+        self.assertIn("aspect-ratio: 1 / 1;", source)
         self.assertIn("#board-container {\n        min-height: 0;", source)
         self.assertNotIn("min-height: 220px", source)
 
