@@ -619,38 +619,6 @@
                     );
                 }
 
-                if (count > 1) {
-                    const y =
-                        position.side === "top"
-                            ? 105 + (visible - 1) * spacing
-                            : 570 - (visible - 1) * spacing;
-
-                    const label = this.add.text(
-                        position.x + 20,
-                        y,
-                        String(count),
-                        {
-                            fontFamily: "Arial",
-                            fontSize: "13px",
-                            fontStyle: "bold",
-                            color: color === "white"
-                                ? "#20190f"
-                                : "#ffffff",
-                            backgroundColor: color === "white"
-                                ? "#e5cda0"
-                                : "#343a3b",
-                            padding: {
-                                left: 4,
-                                right: 4,
-                                top: 2,
-                                bottom: 2
-                            }
-                        }
-                    ).setOrigin(0.5);
-
-                    label.setDepth(10);
-                    this.addDynamic(label);
-                }
             }
 
             animateCheckerHop(checker, targetX, targetY, duration, onComplete) {
