@@ -73,7 +73,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("currentState?.legal_routes", source)
         self.assertIn('socket.emit("move_sequence"', source)
         self.assertIn('this.add.text(centerX, 289, "БРОСОК КОСТЕЙ"', source)
-        self.assertIn("const centerX = 600;", source)
+        self.assertIn("const centerX = 337.5;", source)
         self.assertIn("ease: \"Bounce.easeOut\"", source)
         self.assertIn("die.x = targetX + direction * 178;", source)
         self.assertIn("die.y = targetY - 132 - index * 12;", source)
@@ -103,7 +103,7 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
             encoding="utf-8"
         )
-        self.assertIn("if (x > 580 && x < 620) return;", source)
+        self.assertIn("if (x > 317.5 && x < 357.5) return;", source)
 
     def test_legal_move_hints_render_above_checker_images(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
@@ -253,10 +253,10 @@ class TestBoardAsset(unittest.TestCase):
     def test_client_uses_the_same_24_point_coordinate_map(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         expected = (
-            'return { x: 934 - (point - 1) * 43.875, y: 570, side: "bottom" };',
-            'return { x: 553.5 - (point - 7) * 43.875, y: 570, side: "bottom" };',
-            'return { x: 334.2 + (point - 13) * 43.875, y: 105, side: "top" };',
-            'return { x: 646.5 + (point - 19) * 43.875, y: 105, side: "top" };',
+            'return { x: 671.5 - (point - 1) * 43.875, y: 570, side: "bottom" };',
+            'return { x: 291, y: 570, side: "bottom" };',
+            'return { x: 71.7 + (point - 13) * 43.875, y: 105, side: "top" };',
+            'return { x: 384 + (point - 19) * 43.875, y: 105, side: "top" };',
         )
         for mapping in expected:
             self.assertIn(mapping, source)
