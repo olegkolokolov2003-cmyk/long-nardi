@@ -254,7 +254,7 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         expected = (
             'return { x: 671.5 - (point - 1) * 43.875, y: 570, side: "bottom" };',
-            'return { x: 291, y: 570, side: "bottom" };',
+            'return { x: 291 - (point - 7) * 43.875, y: 570, side: "bottom" };',
             'return { x: 71.7 + (point - 13) * 43.875, y: 105, side: "top" };',
             'return { x: 384 + (point - 19) * 43.875, y: 105, side: "top" };',
         )
