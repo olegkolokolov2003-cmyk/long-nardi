@@ -82,7 +82,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("alpha: 0.34,", source)
         self.assertIn("angle: 0,", source)
         self.assertIn("const size = isDoubleRoll ? 30 : 44;", source)
-        self.assertIn('this.load.image("board-art", "/static/board.svg?v=20261214-material-finish-12")', source)
+        self.assertIn('this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-board-1")', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
 
@@ -103,7 +103,7 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
             encoding="utf-8"
         )
-        self.assertIn("if (y > 300 && y < 375) return;", source)
+        self.assertIn("if (y > 307 && y < 368) return;", source)
 
     def test_legal_move_hints_render_above_checker_images(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
@@ -238,10 +238,10 @@ class TestBoardAsset(unittest.TestCase):
     def test_client_uses_the_same_24_point_coordinate_map(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         expected = (
-            'return { x: 1020 - (point - 1) * 70, y: 612, side: "bottom" };',
-            'return { x: 530 - (point - 7) * 70, y: 612, side: "bottom" };',
-            'return { x: 180 + (point - 13) * 70, y: 38, side: "top" };',
-            'return { x: 670 + (point - 19) * 70, y: 38, side: "top" };',
+            'return { x: 978 - (point - 1) * 56.8, y: 586, side: "bottom" };',
+            'return { x: 507 - (point - 7) * 56.8, y: 586, side: "bottom" };',
+            'return { x: 223 + (point - 13) * 56.8, y: 67, side: "top" };',
+            'return { x: 693 + (point - 19) * 56.8, y: 67, side: "top" };',
         )
         for mapping in expected:
             self.assertIn(mapping, source)
