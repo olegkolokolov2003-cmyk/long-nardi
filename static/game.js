@@ -59,7 +59,7 @@
     container.style.aspectRatio = "1200 / 675";
 
     function pointPosition(point) {
-        // Six real points in each quadrant of the photographic board.
+        // Six points in each quadrant of the top-down ebony board photo.
         if (point >= 1 && point <= 6) {
             return { x: 910 - (point - 1) * 52, y: 570, side: "bottom" };
         }
@@ -270,8 +270,7 @@
                     const x = pointer.worldX;
                     const y = pointer.worldY;
                     if (x < 200 || x > 1000 || y < 38 || y > 637) return;
-                    // The horizontal center gap is not a playable point.
-                    if (x > 555 && x < 625) return;
+                    // The vertical center hinge is not a playable point.
                     if (x > 555 && x < 625) return;
 
                     const centers = [285, 337, 389, 441, 493, 545, 635, 687, 739, 791, 843, 895];
