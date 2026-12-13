@@ -64,7 +64,7 @@
             return { x: 671.5 - (point - 1) * 43.875, y: 570, side: "bottom" };
         }
         if (point >= 7 && point <= 12) {
-            return { x: 291, y: 570, side: "bottom" };
+            return { x: 291 - (point - 7) * 43.875, y: 570, side: "bottom" };
         }
         if (point >= 13 && point <= 18) {
             return { x: 71.7 + (point - 13) * 43.875, y: 105, side: "top" };
