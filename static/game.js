@@ -61,7 +61,7 @@
     function pointPosition(point) {
         // Six points in each quadrant of the top-down ebony board photo.
         if (point >= 1 && point <= 6) {
-            return { x: 671.5 - (point - 1) * 43.875, y: 570, side: "bottom" };
+            return { x: 603.375 - (point - 1) * 43.875, y: 570, side: "bottom" };
         }
         if (point >= 7 && point <= 12) {
             return { x: 291 - (point - 7) * 43.875, y: 570, side: "bottom" };
