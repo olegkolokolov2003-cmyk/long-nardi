@@ -82,7 +82,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("alpha: 0.34,", source)
         self.assertIn("angle: 0,", source)
         self.assertIn("const size = isDoubleRoll ? 30 : 44;", source)
-        self.assertIn('this.load.image("board-art", "/static/board-photo.jpg?v=20261214-photo-board-1")', source)
+        self.assertIn('this.load.image("board-art", "https://www.farrar-tanner.com/media/catalog/product/b/g/bgg1.jpg?height=1200&image-type=image&store=default_us&width=1200")', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
 
@@ -103,7 +103,7 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
             encoding="utf-8"
         )
-        self.assertIn("if (y > 307 && y < 368) return;", source)
+        self.assertIn("if (x > 555 && x < 625) return;", source)
 
     def test_legal_move_hints_render_above_checker_images(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
@@ -238,10 +238,10 @@ class TestBoardAsset(unittest.TestCase):
     def test_client_uses_the_same_24_point_coordinate_map(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         expected = (
-            'return { x: 978 - (point - 1) * 56.8, y: 586, side: "bottom" };',
-            'return { x: 507 - (point - 7) * 56.8, y: 586, side: "bottom" };',
-            'return { x: 223 + (point - 13) * 56.8, y: 67, side: "top" };',
-            'return { x: 693 + (point - 19) * 56.8, y: 67, side: "top" };',
+            'return { x: 910 - (point - 1) * 52, y: 570, side: "bottom" };',
+            'return { x: 545 - (point - 7) * 52, y: 570, side: "bottom" };',
+            'return { x: 285 + (point - 13) * 52, y: 105, side: "top" };',
+            'return { x: 635 + (point - 19) * 52, y: 105, side: "top" };',
         )
         for mapping in expected:
             self.assertIn(mapping, source)
