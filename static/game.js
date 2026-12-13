@@ -405,14 +405,17 @@
             }
 
             createOffZones() {
-                const whiteZone = this.add.zone(630, 515, 70, 120);
+                // Keep the bear-off hit areas inside the outer rails.
+                // The old wide zones overlapped points 1 and 13, so one tap
+                // could reach both the point handler and the bear-off handler.
+                const whiteZone = this.add.zone(650, 515, 40, 120);
                 whiteZone.setInteractive();
 
                 whiteZone.on("pointerdown", () => {
                     this.handleBearOffClick("white");
                 });
 
-                const blackZone = this.add.zone(45, 160, 70, 120);
+                const blackZone = this.add.zone(25, 160, 40, 120);
                 blackZone.setInteractive();
 
                 blackZone.on("pointerdown", () => {
