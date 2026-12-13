@@ -61,22 +61,22 @@
     function pointPosition(point) {
         // Six points in each quadrant of the top-down ebony board photo.
         if (point >= 1 && point <= 6) {
-            return { x: 910 - (point - 1) * 52, y: 570, side: "bottom" };
+            return { x: 934 - (point - 1) * 43.875, y: 570, side: "bottom" };
         }
         if (point >= 7 && point <= 12) {
-            return { x: 545 - (point - 7) * 52, y: 570, side: "bottom" };
+            return { x: 553.5 - (point - 7) * 43.875, y: 570, side: "bottom" };
         }
         if (point >= 13 && point <= 18) {
-            return { x: 285 + (point - 13) * 52, y: 105, side: "top" };
+            return { x: 334.2 + (point - 13) * 43.875, y: 105, side: "top" };
         }
-        return { x: 635 + (point - 19) * 52, y: 105, side: "top" };
+        return { x: 646.5 + (point - 19) * 43.875, y: 105, side: "top" };
     }
 
     // Keep short stacks visibly separated while fitting all 15 checkers
     // inside the same triangular point without clipping.
     function getCheckerSpacing(count) {
         const visible = Math.max(1, Math.min(15, count));
-        return visible <= 1 ? 0 : Math.min(27, 189 / (visible - 1));
+        return visible <= 1 ? 0 : Math.min(24, 210 / (visible - 1));
     }
 
     function getCheckerStackY(side, count) {
@@ -269,11 +269,11 @@
                     if (!pointer.isDown) return;
                     const x = pointer.worldX;
                     const y = pointer.worldY;
-                    if (x < 200 || x > 1000 || y < 38 || y > 637) return;
+                    if (x < 262 || x > 938 || y < 20 || y > 655) return;
                     // The vertical center hinge is not a playable point.
-                    if (x > 555 && x < 625) return;
+                    if (x > 580 && x < 620) return;
 
-                    const centers = [285, 337, 389, 441, 493, 545, 635, 687, 739, 791, 843, 895];
+                    const centers = [334.2, 378.075, 421.95, 465.825, 509.7, 553.575, 646.5, 690.375, 734.25, 778.125, 822, 865.875];
                     let nearestIndex = 0;
                     let nearestDistance = Infinity;
                     centers.forEach((center, index) => {
@@ -283,7 +283,7 @@
                             nearestIndex = index;
                         }
                     });
-                    if (nearestDistance > 31) return;
+                    if (nearestDistance > 22) return;
 
                     let point;
                     if (y < 337) {
@@ -320,7 +320,7 @@
 
             drawBoard() {
                 const board = this.add.image(WIDTH / 2, HEIGHT / 2, "board-art");
-                board.setDisplaySize(800, HEIGHT);
+                board.setDisplaySize(675, 675);
                 board.setDepth(-20);
 
                 for (let point = 1; point <= 24; point++) {
@@ -571,7 +571,7 @@
                     : "checker-black";
 
                 const checker = this.add.image(position.x, y, texture);
-                checker.setDisplaySize(48, 48);
+                checker.setDisplaySize(38, 38);
                 checker.setDepth(10);
                 // Input is handled by the full-point overlay, not tiny stacked sprites.
                 this.addDynamic(checker);
@@ -580,7 +580,7 @@
                     const ring = this.add.container(position.x, y).setDepth(11);
                     const outline = this.add.graphics();
                     outline.lineStyle(2.2, C.selected, 0.98);
-                    outline.strokeCircle(0, 0, 25);
+                    outline.strokeCircle(0, 0, 21);
                     ring.add(outline);
                     this.addDynamic(ring);
                     this.tweens.add({
@@ -607,8 +607,8 @@
                 for (let i = 0; i < visible; i++) {
                     const y =
                         position.side === "top"
-                            ? 67 + i * spacing
-                            : 586 - i * spacing;
+                            ? 105 + i * spacing
+                            : 570 - i * spacing;
 
                     this.drawChecker(
                         position,
@@ -622,8 +622,8 @@
                 if (count > 1) {
                     const y =
                         position.side === "top"
-                            ? 67 + (visible - 1) * spacing
-                            : 586 - (visible - 1) * spacing;
+                            ? 105 + (visible - 1) * spacing
+                            : 570 - (visible - 1) * spacing;
 
                     const label = this.add.text(
                         position.x + 20,
@@ -772,8 +772,8 @@
                     const position = pointPosition(move.to);
                     const count = simulated.board[move.to - 1][color] || 0;
                     const y = position.side === "top"
-                        ? 68 + count * getCheckerSpacing(count + 1)
-                        : 607 - count * getCheckerSpacing(count + 1);
+                        ? 105 + count * getCheckerSpacing(count + 1)
+                        : 570 - count * getCheckerSpacing(count + 1);
                     targets.push({ x: position.x, y });
 
                     simulated = {
