@@ -9,7 +9,7 @@
         return;
     }
 
-    const WIDTH = 1200;
+    const WIDTH = 675;
     const HEIGHT = 675;
 
     const C = {
@@ -56,20 +56,20 @@
     }
 
     container.style.width = "100%";
-    container.style.aspectRatio = "1200 / 675";
+    container.style.aspectRatio = "1 / 1";
 
     function pointPosition(point) {
         // Six points in each quadrant of the top-down ebony board photo.
         if (point >= 1 && point <= 6) {
-            return { x: 934 - (point - 1) * 43.875, y: 570, side: "bottom" };
+            return { x: 671.5 - (point - 1) * 43.875, y: 570, side: "bottom" };
         }
         if (point >= 7 && point <= 12) {
-            return { x: 553.5 - (point - 7) * 43.875, y: 570, side: "bottom" };
+            return { x: 291, y: 570, side: "bottom" };
         }
         if (point >= 13 && point <= 18) {
-            return { x: 334.2 + (point - 13) * 43.875, y: 105, side: "top" };
+            return { x: 71.7 + (point - 13) * 43.875, y: 105, side: "top" };
         }
-        return { x: 646.5 + (point - 19) * 43.875, y: 105, side: "top" };
+        return { x: 384 + (point - 19) * 43.875, y: 105, side: "top" };
     }
 
     // Keep short stacks visibly separated while fitting all 15 checkers
@@ -269,11 +269,11 @@
                     if (!pointer.isDown) return;
                     const x = pointer.worldX;
                     const y = pointer.worldY;
-                    if (x < 262 || x > 938 || y < 20 || y > 655) return;
+                    if (x < 0 || x > 675 || y < 20 || y > 655) return;
                     // The vertical center hinge is not a playable point.
-                    if (x > 580 && x < 620) return;
+                    if (x > 317.5 && x < 357.5) return;
 
-                    const centers = [334.2, 378.075, 421.95, 465.825, 509.7, 553.575, 646.5, 690.375, 734.25, 778.125, 822, 865.875];
+                    const centers = [71.7, 115.575, 159.45, 203.325, 247.2, 291.075, 384, 427.875, 471.75, 515.625, 559.5, 603.375];
                     let nearestIndex = 0;
                     let nearestDistance = Infinity;
                     centers.forEach((center, index) => {
@@ -405,14 +405,14 @@
             }
 
             createOffZones() {
-                const whiteZone = this.add.zone(1100, 515, 90, 120);
+                const whiteZone = this.add.zone(630, 515, 70, 120);
                 whiteZone.setInteractive();
 
                 whiteZone.on("pointerdown", () => {
                     this.handleBearOffClick("white");
                 });
 
-                const blackZone = this.add.zone(100, 160, 90, 120);
+                const blackZone = this.add.zone(45, 160, 70, 120);
                 blackZone.setInteractive();
 
                 blackZone.on("pointerdown", () => {
@@ -725,7 +725,7 @@
                         targetY = getCheckerStackY(targetPosition.side, newCount);
                     } else {
                         targetPosition = {
-                            x: color === "white" ? 1100 : 100,
+                            x: color === "white" ? 630 : 45,
                             side: color === "white" ? "bottom" : "top"
                         };
                         targetY = color === "white" ? 515 : 160;
@@ -815,7 +815,7 @@
                     for (const route of routes) {
                         if (route.from !== selectedPoint) continue;
                         if (route.bear_off === true) {
-                            const x = player === "white" ? 1100 : 100;
+                            const x = player === "white" ? 630 : 45;
                             const y = player === "white" ? 515 : 160;
                             const marker = this.add.graphics().setDepth(21);
                             marker.lineStyle(2, C.legal, 0.95);
@@ -876,7 +876,7 @@
                 const remaining = Array.isArray(game.dice) ? game.dice : [];
                 const used = Array.isArray(game.used_dice) ? game.used_dice : [];
                 const values = [...remaining, ...used];
-                const centerX = 600;
+                const centerX = 337.5;
                 const centerY = 339;
                 const title = this.add.text(centerX, 289, "БРОСОК КОСТЕЙ", {
                     fontFamily: "Arial",
@@ -935,19 +935,19 @@
 
                 const whitePlate = this.add.graphics();
                 whitePlate.fillStyle(0x4b2818, 0.96);
-                whitePlate.fillRoundedRect(1055, 472, 90, 56, 6);
+                whitePlate.fillRoundedRect(580, 472, 90, 56, 6);
                 whitePlate.lineStyle(1, 0xd0a66a, 0.55);
-                whitePlate.strokeRoundedRect(1055, 472, 90, 56, 6);
+                whitePlate.strokeRoundedRect(580, 472, 90, 56, 6);
                 this.addDynamic(whitePlate);
 
                 const blackPlate = this.add.graphics();
                 blackPlate.fillStyle(0x4b2818, 0.96);
-                blackPlate.fillRoundedRect(55, 117, 90, 56, 6);
+                blackPlate.fillRoundedRect(5, 117, 90, 56, 6);
                 blackPlate.lineStyle(1, 0xd0a66a, 0.55);
-                blackPlate.strokeRoundedRect(55, 117, 90, 56, 6);
+                blackPlate.strokeRoundedRect(5, 117, 90, 56, 6);
                 this.addDynamic(blackPlate);
 
-                const whiteText = this.add.text(1100, 500, "БЕЛЫЕ\n" + whiteOff + " / 15", {
+                const whiteText = this.add.text(625, 500, "БЕЛЫЕ\n" + whiteOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "13px",
                     color: "#f4e4c4",
@@ -955,7 +955,7 @@
                     align: "center"
                 }).setOrigin(0.5);
 
-                const blackText = this.add.text(100, 145, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
+                const blackText = this.add.text(50, 145, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "13px",
                     color: "#f4e4c4",
@@ -966,7 +966,7 @@
                 this.addDynamic(whiteText);
                 this.addDynamic(blackText);
 
-                const activeX = game.turn === "white" ? 1100 : 100;
+                const activeX = game.turn === "white" ? 630 : 45;
                 const activeColor = game.turn === "white" ? C.cream : C.black;
                 const marker = this.add.graphics();
                 marker.fillStyle(activeColor, 0.95);
