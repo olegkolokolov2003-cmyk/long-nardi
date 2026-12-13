@@ -82,7 +82,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("alpha: 0.34,", source)
         self.assertIn("angle: 0,", source)
         self.assertIn("const size = isDoubleRoll ? 30 : 44;", source)
-        self.assertIn('this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-board-1")', source)
+        self.assertIn('this.load.image("board-art", "/static/board-photo.jpg?v=20261214-photo-board-1")', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
 
