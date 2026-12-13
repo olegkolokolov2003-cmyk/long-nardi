@@ -24,14 +24,17 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn('socket.emit("finish_turn")', source)
         self.assertIn('Обе кости можно пройти одной шашкой.', source)
 
-    def test_runtime_uses_the_selected_real_board_photo_not_legacy_assets(self):
+    def test_board_is_drawn_flat_from_a_top_down_coordinate_system(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
             encoding="utf-8"
         )
-        self.assertIn('this.load.image("board-art", "/board-art.jpg?v=20261214-material-finish-16")', source)
+        self.assertIn("Four perfectly aligned playing quadrants", source)
+        self.assertIn("Exactly six points in each quadrant", source)
+        self.assertIn("g.fillRoundedRect(5, 5, 665, 665, 15)", source)
+        self.assertIn("g.fillRect(317, 31, 41, 613)", source)
+        self.assertNotIn('this.load.image("board-art"', source)
+        self.assertNotIn("board-art.jpg", source)
         self.assertNotIn("board.svg", source)
-        self.assertNotIn("board-photo.jpg", source)
-        self.assertNotIn("board.webp", source)
 
     def test_client_uses_combined_routes_and_renders_dice_on_the_board(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
@@ -47,7 +50,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("alpha: 0.34,", source)
         self.assertIn("angle: 0,", source)
         self.assertIn("const size = isDoubleRoll ? 30 : 42;", source)
-        self.assertIn('this.load.image("board-art", "/board-art.jpg?v=20261214-material-finish-16")', source)
+        self.assertIn("Four perfectly aligned playing quadrants", source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
 
@@ -222,7 +225,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("? 105 + count * getCheckerSpacing(count + 1)", source)
         self.assertIn(": 570 - count * getCheckerSpacing(count + 1)", source)
         self.assertIn("checker.setDisplaySize(38, 38)", source)
-        self.assertIn("board.setDisplaySize(675, 675)", source)
+        self.assertIn("g.fillRoundedRect(5, 5, 665, 665, 15)", source)
 
     def test_legal_move_hints_use_the_same_stack_anchor(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
