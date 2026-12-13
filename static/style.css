@@ -815,8 +815,8 @@ footer span {
 
 
 /* Premium board presentation and crisp Phaser canvas scaling. */
-.game-stage {
-    width: min(1200px, calc(100% - 32px));
+ .game-stage {
+    width: min(720px, calc(100% - 24px));
     border: 1px solid rgba(226, 190, 132, .48);
     border-radius: 18px;
     background:
