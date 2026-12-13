@@ -110,24 +110,6 @@
         }
     }
 
-    function animateDice() {
-        const diceDisplay = document.getElementById("dice-display");
-
-        if (!diceDisplay) return;
-
-        diceDisplay.classList.remove("dice-rolling");
-        void diceDisplay.offsetWidth;
-        diceDisplay.classList.add("dice-rolling");
-    }
-
-    function stopDiceAnimation() {
-        const diceDisplay = document.getElementById("dice-display");
-
-        if (diceDisplay) {
-            diceDisplay.classList.remove("dice-rolling");
-        }
-    }
-
     function clearActionTimeout() {
         if (actionTimeout !== null) {
             clearTimeout(actionTimeout);
@@ -244,13 +226,13 @@
 
             preload() {
                 this.load.image("board-art", "https://www.farrar-tanner.com/media/catalog/product/b/g/bgg1-inlaid-ebony-burl-backgammon-tournament8.jpg?height=700&image-type=image&store=default_us&width=700");
-                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-material-finish-14", {
+                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-material-finish-15", {
                     width: 256,
                     height: 256
                 });
-                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-material-finish-14", { width: 256, height: 256 });
+                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-material-finish-15", { width: 256, height: 256 });
                 for (let value = 1; value <= 6; value++) {
-                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-material-finish-14`, { width: 256, height: 256 });
+                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-material-finish-15`, { width: 256, height: 256 });
                 }
             }
 
@@ -1164,7 +1146,6 @@
     }
 
     socket.on("game_state", data => {
-        stopDiceAnimation();
 
         finishPendingAction();
 
@@ -1244,7 +1225,6 @@
     });
 
     socket.on("game_created", () => {
-        stopDiceAnimation();
         selectedPoint = null;
         preferredNextPoint = null;
         finishPendingAction();
@@ -1252,14 +1232,12 @@
     });
 
     socket.on("game_joined", () => {
-        stopDiceAnimation();
         selectedPoint = null;
         finishPendingAction();
         createGame();
     });
 
     socket.on("game_rejoined", () => {
-        stopDiceAnimation();
         selectedPoint = null;
         pendingAnimationMoves = null;
         disconnected = false;
@@ -1268,7 +1246,6 @@
     });
 
     socket.on("game_error", data => {
-        stopDiceAnimation();
         boardDiceRollRequested = false;
         pendingAnimationMoves = null;
         preferredNextPoint = null;
@@ -1296,7 +1273,6 @@
 
         clearActionTimeout();
         selectedPoint = null;
-        stopDiceAnimation();
         updateControls();
 
         showMessage(
@@ -1315,7 +1291,6 @@
         pendingAction = false;
 
         clearActionTimeout();
-        stopDiceAnimation();
 
         updateControls();
 
@@ -1358,7 +1333,6 @@
 
     if (backButton) {
         backButton.addEventListener("click", () => {
-            stopDiceAnimation();
             selectedPoint = null;
 
             if (boardScene && currentState) {
