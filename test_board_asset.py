@@ -82,7 +82,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("alpha: 0.34,", source)
         self.assertIn("angle: 0,", source)
         self.assertIn("const size = isDoubleRoll ? 30 : 44;", source)
-        self.assertIn('this.load.image("board-art", "https://www.farrar-tanner.com/media/catalog/product/b/g/bgg1.jpg?height=1200&image-type=image&store=default_us&width=1200")', source)
+        self.assertIn('this.load.image("board-art", "https://www.farrar-tanner.com/media/catalog/product/b/g/bgg1-inlaid-ebony-burl-backgammon-tournament8.jpg?height=700&image-type=image&store=default_us&width=700")', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
 
@@ -234,6 +234,15 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn('socket.emit("finish_turn")', source)
         self.assertIn("data.players?.white", source)
         self.assertIn("data.players?.black", source)
+
+    def test_checker_stack_render_and_move_animation_share_exact_anchor(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        self.assertIn("? 105 + i * spacing", source)
+        self.assertIn(": 570 - i * spacing", source)
+        self.assertIn("? 105 + count * getCheckerSpacing(count + 1)", source)
+        self.assertIn(": 570 - count * getCheckerSpacing(count + 1)", source)
+        self.assertIn("checker.setDisplaySize(38, 38)", source)
+        self.assertIn("board.setDisplaySize(675, 675)", source)
 
     def test_client_uses_the_same_24_point_coordinate_map(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
