@@ -15,39 +15,7 @@ class TestBoardAsset(unittest.TestCase):
             and "data-point" in element.attrib
         }
 
-    def test_board_has_exactly_24_unique_playable_points(self):
-        self.assertEqual(set(self.points), set(range(1, 25)))
-        self.assertEqual(len(self.points), 24)
 
-    def test_each_quadrant_has_six_points(self):
-        quadrants = {"top_left": 0, "top_right": 0,
-                     "bottom_left": 0, "bottom_right": 0}
-        for point, element in self.points.items():
-            coords = [float(value) for value in
-                      element.attrib["points"].replace(",", " ").split()]
-            xs = coords[0::2]
-            ys = coords[1::2]
-            center_x = (min(xs) + max(xs)) / 2
-            center_y = sum(ys) / 3
-
-            if point in range(13, 19):
-                quadrant = "top_left"
-                expected_x = 180 + (point - 13) * 70
-            elif point in range(19, 25):
-                quadrant = "top_right"
-                expected_x = 670 + (point - 19) * 70
-            elif point in range(7, 13):
-                quadrant = "bottom_left"
-                expected_x = 530 - (point - 7) * 70
-            else:
-                quadrant = "bottom_right"
-                expected_x = 1020 - (point - 1) * 70
-
-            quadrants[quadrant] += 1
-            self.assertAlmostEqual(center_x, expected_x)
-            self.assertTrue(40 <= center_y <= 635)
-
-        self.assertEqual(set(quadrants.values()), {6})
 
     def test_both_checker_textures_are_valid_svg_assets(self):
         for filename in ("checker-white.svg", "checker-black.svg"):
@@ -67,6 +35,15 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn('Нет доступных ходов — автоматически передаём ход.', source)
         self.assertIn('socket.emit("finish_turn")', source)
         self.assertIn('Обе кости можно пройти одной шашкой.', source)
+
+    def test_runtime_uses_the_selected_real_board_photo_not_legacy_assets(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('this.load.image("board-art", "https://www.farrar-tanner.com/media/catalog/product/b/g/bgg1-inlaid-ebony-burl-backgammon-tournament8.jpg?height=700&image-type=image&store=default_us&width=700")', source)
+        self.assertNotIn("board.svg", source)
+        self.assertNotIn("board-photo.jpg", source)
+        self.assertNotIn("board.webp", source)
 
     def test_client_uses_combined_routes_and_renders_dice_on_the_board(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
@@ -230,12 +207,6 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("() => fly(index + 1)", source)
         self.assertNotIn("duration: 850,\n                        ease: \"Cubic.easeInOut\"", source)
 
-    def test_board_is_a_4k_vector_asset(self):
-        path = Path(__file__).parent / "static" / "board.svg"
-        root = ET.parse(path).getroot()
-        self.assertEqual(root.attrib.get("width"), "3840")
-        self.assertEqual(root.attrib.get("height"), "2160")
-        self.assertEqual(root.attrib.get("viewBox"), "0 0 1200 675")
 
     def test_turn_pass_is_automatic_and_manual_button_is_removed(self):
         html = (Path(__file__).parent / "templates" / "index.html").read_text()
