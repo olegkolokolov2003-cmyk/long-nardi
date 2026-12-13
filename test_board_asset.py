@@ -244,6 +244,12 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("checker.setDisplaySize(38, 38)", source)
         self.assertIn("board.setDisplaySize(675, 675)", source)
 
+    def test_legal_move_hints_use_the_same_stack_anchor(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        self.assertIn("? 105 + visible * getCheckerSpacing(visible + 1)", source)
+        self.assertIn(": 570 - visible * getCheckerSpacing(visible + 1)", source)
+        self.assertIn("const size = isDoubleRoll ? 30 : 42;", source)
+
     def test_client_uses_the_same_24_point_coordinate_map(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         expected = (
