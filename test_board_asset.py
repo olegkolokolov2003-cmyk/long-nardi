@@ -82,7 +82,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("alpha: 0.34,", source)
         self.assertIn("angle: 0,", source)
         self.assertIn("const size = isDoubleRoll ? 30 : 44;", source)
-        self.assertIn('this.load.image("board-art", "/static/board.svg?v=20261212-board-hit-gap-11")', source)
+        self.assertIn('this.load.image("board-art", "/static/board.svg?v=20261214-material-finish-12")', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
 
@@ -159,8 +159,8 @@ class TestBoardAsset(unittest.TestCase):
 
     def test_client_loads_hires_checker_and_six_dice_assets(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
-        self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg?v=20261212-board-hit-gap-11"', source)
-        self.assertIn('this.load.svg("checker-black", "/static/checker-black.svg?v=20261212-board-hit-gap-11"', source)
+        self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-material-finish-12"', source)
+        self.assertIn('this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-material-finish-12"', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('resolution: 3.2', source)
         self.assertIn('this.add.image(position.x, y, texture)', source)
