@@ -81,7 +81,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("this.addDynamic(shadow);", source)
         self.assertIn("alpha: 0.34,", source)
         self.assertIn("angle: 0,", source)
-        self.assertIn("const size = isDoubleRoll ? 30 : 44;", source)
+        self.assertIn("const size = isDoubleRoll ? 30 : 42;", source)
         self.assertIn('this.load.image("board-art", "https://www.farrar-tanner.com/media/catalog/product/b/g/bgg1-inlaid-ebony-burl-backgammon-tournament8.jpg?height=700&image-type=image&store=default_us&width=700")', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
