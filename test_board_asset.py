@@ -117,6 +117,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("zone.setVisible(false)", source)
         self.assertNotIn("checker.setInteractive(", source)
         self.assertIn("checker.setDisplaySize(38, 38)", source)
+        self.assertNotIn("String(count)", source)
         self.assertIn("halo.strokeCircle(0, 0, 12)", source)
         self.assertIn("duration: 820", source)
         self.assertIn("function getCheckerSpacing(count)", source)
