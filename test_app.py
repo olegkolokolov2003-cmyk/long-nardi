@@ -1554,5 +1554,27 @@ class TestLongNardiApp(unittest.TestCase):
         )
 
 
+    def test_board_photo_is_served_same_origin_and_cached(self):
+        original_cache = game_app._board_image_bytes
+        game_app._board_image_bytes = None
+
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.headers.get_content_type.return_value = "image/jpeg"
+        response.read.return_value = b"\\xff\\xd8fake-jpeg\\xff\\xd9"
+
+        try:
+            with patch.object(game_app, "urlopen", return_value=response) as fetch:
+                first = self.client.get("/board-art.jpg")
+                second = self.client.get("/board-art.jpg")
+
+            self.assertEqual(first.status_code, 200)
+            self.assertEqual(first.mimetype, "image/jpeg")
+            self.assertEqual(first.data, b"\\xff\\xd8fake-jpeg\\xff\\xd9")
+            self.assertEqual(second.data, first.data)
+            fetch.assert_called_once()
+        finally:
+            game_app._board_image_bytes = original_cache
+
 if __name__ == "__main__":
     unittest.main()
