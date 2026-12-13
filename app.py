@@ -41,7 +41,7 @@ socketio = SocketIO(
 def prevent_stale_html_cache(response):
     # Always fetch the current game shell so mobile browsers cannot keep
     # serving an older board layout after a deployment.
-    if response.mimetype == "text/html":
+    if response.mimetype == "text/html" or request.path == "/health":
         response.headers["Cache-Control"] = (
             "no-store, no-cache, must-revalidate, max-age=0"
         )
@@ -63,6 +63,7 @@ WHITE = engine.WHITE
 BLACK = engine.BLACK
 
 ROOM_CODE_PATTERN = re.compile(r"^[A-F0-9]{8}$")
+BUILD_ID = "20261214-material-finish-16"
 
 
 def send_error(message):
@@ -481,12 +482,14 @@ def health():
     if not database_available:
         return {
             "status": "error",
-            "database": "unavailable"
+            "database": "unavailable",
+            "build": BUILD_ID
         }, 503
 
     return {
         "status": "ok",
-        "database": "ok"
+        "database": "ok",
+        "build": BUILD_ID
     }, 200
 
 
