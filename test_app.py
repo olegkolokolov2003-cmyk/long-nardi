@@ -1563,10 +1563,11 @@ class TestLongNardiApp(unittest.TestCase):
         response.headers.get_content_type.return_value = "image/jpeg"
         response.read.return_value = b"\\xff\\xd8fake-jpeg\\xff\\xd9"
 
+        client = game_app.app.test_client()
         try:
             with patch.object(game_app, "urlopen", return_value=response) as fetch:
-                first = self.client.get("/board-art.jpg")
-                second = self.client.get("/board-art.jpg")
+                first = client.get("/board-art.jpg")
+                second = client.get("/board-art.jpg")
 
             self.assertEqual(first.status_code, 200)
             self.assertEqual(first.mimetype, "image/jpeg")
