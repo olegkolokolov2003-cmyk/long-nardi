@@ -1,21 +1,8 @@
 import unittest
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
 class TestBoardAsset(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        path = Path(__file__).parent / "static" / "board.svg"
-        cls.root = ET.parse(path).getroot()
-        cls.points = {
-            int(element.attrib["data-point"]): element
-            for element in cls.root.iter()
-            if element.tag.endswith("polygon")
-            and "data-point" in element.attrib
-        }
-
-
 
     def test_both_checker_textures_are_valid_svg_assets(self):
         for filename in ("checker-white.svg", "checker-black.svg"):
