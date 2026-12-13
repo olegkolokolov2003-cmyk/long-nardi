@@ -61,15 +61,15 @@
     function pointPosition(point) {
         // Six real points in each quadrant of the photographic board.
         if (point >= 1 && point <= 6) {
-            return { x: 978 - (point - 1) * 56.8, y: 586, side: "bottom" };
+            return { x: 910 - (point - 1) * 52, y: 570, side: "bottom" };
         }
         if (point >= 7 && point <= 12) {
-            return { x: 507 - (point - 7) * 56.8, y: 586, side: "bottom" };
+            return { x: 545 - (point - 7) * 52, y: 570, side: "bottom" };
         }
         if (point >= 13 && point <= 18) {
-            return { x: 223 + (point - 13) * 56.8, y: 67, side: "top" };
+            return { x: 285 + (point - 13) * 52, y: 105, side: "top" };
         }
-        return { x: 693 + (point - 19) * 56.8, y: 67, side: "top" };
+        return { x: 635 + (point - 19) * 52, y: 105, side: "top" };
     }
 
     // Keep short stacks visibly separated while fitting all 15 checkers
@@ -83,8 +83,8 @@
         const visible = Math.max(1, Math.min(15, count));
         const spacing = getCheckerSpacing(visible);
         return side === "top"
-            ? 67 + (visible - 1) * spacing
-            : 586 - (visible - 1) * spacing;
+            ? 105 + (visible - 1) * spacing
+            : 570 - (visible - 1) * spacing;
     }
 
     function getGame() {
@@ -243,7 +243,7 @@
             }
 
             preload() {
-                this.load.image("board-art", "/static/board-photo.jpg?v=20261214-photo-board-1");
+                this.load.image("board-art", "https://www.farrar-tanner.com/media/catalog/product/b/g/bgg1.jpg?height=1200&image-type=image&store=default_us&width=1200");
                 this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-material-finish-12", {
                     width: 256,
                     height: 256
@@ -269,12 +269,12 @@
                     if (!pointer.isDown) return;
                     const x = pointer.worldX;
                     const y = pointer.worldY;
-                    if (x < 185 || x > 1015 || y < 38 || y > 637) return;
+                    if (x < 200 || x > 1000 || y < 38 || y > 637) return;
                     // The horizontal center gap is not a playable point.
-                    if (y > 307 && y < 368) return;
-                    if (x > 548 && x < 652) return;
+                    if (x > 555 && x < 625) return;
+                    if (x > 555 && x < 625) return;
 
-                    const centers = [223, 280, 337, 394, 451, 507, 693, 750, 807, 864, 921, 978];
+                    const centers = [285, 337, 389, 441, 493, 545, 635, 687, 739, 791, 843, 895];
                     let nearestIndex = 0;
                     let nearestDistance = Infinity;
                     centers.forEach((center, index) => {
@@ -321,7 +321,7 @@
 
             drawBoard() {
                 const board = this.add.image(WIDTH / 2, HEIGHT / 2, "board-art");
-                board.setDisplaySize(WIDTH, HEIGHT);
+                board.setDisplaySize(800, HEIGHT);
                 board.setDepth(-20);
 
                 for (let point = 1; point <= 24; point++) {
