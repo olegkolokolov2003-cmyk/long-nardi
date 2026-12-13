@@ -225,14 +225,15 @@
             }
 
             preload() {
-                this.load.image("board-art", "/board-art.jpg?v=20261214-material-finish-16");
-                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-material-finish-16", {
+                // The board is drawn in a true top-down coordinate system.
+                // No perspective photograph or image transform is used.
+                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-topdown-17", {
                     width: 256,
                     height: 256
                 });
-                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-material-finish-16", { width: 256, height: 256 });
+                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-topdown-17", { width: 256, height: 256 });
                 for (let value = 1; value <= 6; value++) {
-                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-material-finish-16`, { width: 256, height: 256 });
+                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-topdown-17`, { width: 256, height: 256 });
                 }
             }
 
@@ -301,13 +302,76 @@
             }
 
             drawBoard() {
-                const board = this.add.image(WIDTH / 2, HEIGHT / 2, "board-art");
-                board.setDisplaySize(675, 675);
-                board.setDepth(-20);
+                const g = this.add.graphics();
+                g.setDepth(-20);
 
+                // Square, straight-on board: outer walnut frame and flat playing field.
+                g.fillStyle(0x080b0d, 1);
+                g.fillRoundedRect(5, 5, 665, 665, 15);
+                g.lineStyle(2, 0xd0a66a, 0.82);
+                g.strokeRoundedRect(7, 7, 661, 661, 14);
+
+                g.fillStyle(0x342116, 1);
+                g.fillRoundedRect(17, 17, 641, 641, 9);
+                g.lineStyle(2, 0x8f633d, 0.8);
+                g.strokeRoundedRect(19, 19, 637, 637, 8);
+
+                // Four perfectly aligned playing quadrants with a central bar.
+                g.fillStyle(0x241811, 1);
+                g.fillRoundedRect(31, 31, 613, 613, 3);
+                g.fillStyle(0x38271d, 1);
+                g.fillRect(317, 31, 41, 613);
+                g.lineStyle(1, 0x9a754f, 0.75);
+                g.lineBetween(317, 31, 317, 644);
+                g.lineBetween(358, 31, 358, 644);
+                g.lineStyle(1, 0x120d0a, 0.9);
+                g.lineBetween(337.5, 31, 337.5, 644);
+
+                // Subtle straight wood-grain lines; every line stays parallel to the frame.
+                for (let i = 0; i < 18; i++) {
+                    const y = 42 + i * 34;
+                    g.lineStyle(1, i % 2 ? 0x9b7651 : 0x0c0907, 0.10);
+                    g.lineBetween(34, y, 313, y);
+                    g.lineBetween(362, y, 641, y);
+                }
+
+                // Exactly six points in each quadrant. Their bases share one line,
+                // and their tips terminate symmetrically at the center.
                 for (let point = 1; point <= 24; point++) {
                     const pos = pointPosition(point);
-                    const labelY = pos.side === "top" ? 25 : 650;
+                    const top = pos.side === "top";
+                    const baseY = top ? 43 : 632;
+                    const tipY = top ? 315 : 360;
+                    const half = 19.2;
+                    const light = point % 2 === 0;
+                    const fill = light ? 0xc5a27a : 0x60432f;
+
+                    g.fillStyle(0x080605, 0.48);
+                    g.beginPath();
+                    g.moveTo(pos.x - half + 2, baseY + (top ? 3 : -3));
+                    g.lineTo(pos.x + half + 2, baseY + (top ? 3 : -3));
+                    g.lineTo(pos.x + 2, tipY + 3);
+                    g.closePath();
+                    g.fillPath();
+
+                    g.fillStyle(fill, 1);
+                    g.beginPath();
+                    g.moveTo(pos.x - half, baseY);
+                    g.lineTo(pos.x + half, baseY);
+                    g.lineTo(pos.x, tipY);
+                    g.closePath();
+                    g.fillPath();
+
+                    g.lineStyle(1, light ? 0xf0d8b2 : 0xa17a56, 0.5);
+                    g.lineBetween(pos.x - half + 2, baseY + (top ? 2 : -2), pos.x, tipY - (top ? 3 : -3));
+                    g.lineStyle(1, 0x160f0a, 0.65);
+                    g.lineBetween(pos.x + half - 2, baseY + (top ? 2 : -2), pos.x, tipY - (top ? 3 : -3));
+                }
+
+                // Number plates are centered on the same twelve fixed columns.
+                for (let point = 1; point <= 24; point++) {
+                    const pos = pointPosition(point);
+                    const labelY = pos.side === "top" ? 26 : 649;
                     const plate = this.add.graphics();
                     plate.fillStyle(0x4b2818, 0.98);
                     plate.fillRoundedRect(pos.x - 12, labelY - 8, 24, 16, 3);
