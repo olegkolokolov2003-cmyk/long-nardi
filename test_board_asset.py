@@ -205,7 +205,7 @@ class TestBoardAsset(unittest.TestCase):
         )
         self.assertIn("const baseScaleX = die.scaleX;", source)
         self.assertIn("const baseScaleY = die.scaleY;", source)
-        self.assertIn("die.setScale(baseScaleX * 0.52, baseScaleY * 0.52);", source)
+        self.assertIn("die.setScale(baseScaleX * 0.58, baseScaleY * 0.58);", source)
         self.assertIn("scaleX: baseScaleX,", source)
         self.assertIn("scaleY: baseScaleY,", source)
 
