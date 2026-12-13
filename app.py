@@ -4,9 +4,11 @@ import re
 import secrets
 import logging
 import threading
+from io import BytesIO
+from urllib.request import Request as URLRequest, urlopen
 from copy import deepcopy
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, send_file
 from flask_socketio import SocketIO, emit
 
 import game_engine as engine
@@ -421,6 +423,47 @@ def invite(room_id):
     return render_template(
         "index.html",
         invite_room=room_id
+    )
+
+
+_BOARD_IMAGE_URL = (
+    "https://www.farrar-tanner.com/media/catalog/product/b/g/"
+    "bgg1-inlaid-ebony-burl-backgammon-tournament8.jpg"
+    "?height=700&image-type=image&store=default_us&width=700"
+)
+_board_image_bytes = None
+_board_image_lock = threading.Lock()
+
+
+@app.route("/board-art.jpg")
+def board_art():
+    global _board_image_bytes
+
+    if _board_image_bytes is None:
+        with _board_image_lock:
+            if _board_image_bytes is None:
+                try:
+                    upstream_request = URLRequest(
+                        _BOARD_IMAGE_URL,
+                        headers={"User-Agent": "LONG-NARDI/1.0"}
+                    )
+                    with urlopen(upstream_request, timeout=12) as upstream:
+                        image_bytes = upstream.read(5 * 1024 * 1024 + 1)
+                        content_type = upstream.headers.get_content_type()
+
+                    if content_type != "image/jpeg" or len(image_bytes) > 5 * 1024 * 1024:
+                        raise ValueError("Некорректный ответ с фотографией доски.")
+
+                    _board_image_bytes = image_bytes
+
+                except Exception:
+                    logger.exception("Не удалось получить фотографию игровой доски.")
+                    return {"error": "Изображение доски временно недоступно."}, 502
+
+    return send_file(
+        BytesIO(_board_image_bytes),
+        mimetype="image/jpeg",
+        max_age=86400
     )
 
 
