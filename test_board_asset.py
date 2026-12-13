@@ -59,10 +59,21 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("#board-container {\n        min-height: 0;", source)
         self.assertNotIn("min-height: 220px", source)
 
-    def test_duplicate_dice_below_the_board_are_hidden(self):
-        source = (Path(__file__).parent / "static" / "style.css").read_text()
-        self.assertIn("#dice-display", source)
-        self.assertIn("display: none !important;", source)
+    def test_legacy_dom_dice_are_removed_and_phaser_owns_the_dice(self):
+        html = (Path(__file__).parent / "templates" / "index.html").read_text(
+            encoding="utf-8"
+        )
+        client = (Path(__file__).parent / "static" / "game.js").read_text(
+            encoding="utf-8"
+        )
+        styles = (Path(__file__).parent / "static" / "style.css").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("dice-display", html)
+        self.assertNotIn("dice-display", client)
+        self.assertNotIn(".dice-display", styles)
+        self.assertIn("drawBoardDice(game)", client)
+        self.assertIn('this.load.svg(`die-${value}`', client)
 
     def test_board_taps_ignore_the_non_playable_center_gap(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
@@ -134,8 +145,8 @@ class TestBoardAsset(unittest.TestCase):
 
     def test_client_loads_hires_checker_and_six_dice_assets(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
-        self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-material-finish-14"', source)
-        self.assertIn('this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-material-finish-14"', source)
+        self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-material-finish-15"', source)
+        self.assertIn('this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-material-finish-15"', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('resolution: 3.2', source)
         self.assertIn('this.add.image(position.x, y, texture)', source)
