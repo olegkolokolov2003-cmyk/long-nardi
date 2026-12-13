@@ -83,8 +83,8 @@
         const visible = Math.max(1, Math.min(15, count));
         const spacing = getCheckerSpacing(visible);
         return side === "top"
-            ? 68 + (visible - 1) * spacing
-            : 607 - (visible - 1) * spacing;
+            ? 67 + (visible - 1) * spacing
+            : 586 - (visible - 1) * spacing;
     }
 
     function getGame() {
@@ -608,8 +608,8 @@
                 for (let i = 0; i < visible; i++) {
                     const y =
                         position.side === "top"
-                            ? 68 + i * spacing
-                            : 607 - i * spacing;
+                            ? 67 + i * spacing
+                            : 586 - i * spacing;
 
                     this.drawChecker(
                         position,
@@ -623,8 +623,8 @@
                 if (count > 1) {
                     const y =
                         position.side === "top"
-                            ? 68 + (visible - 1) * spacing
-                            : 607 - (visible - 1) * spacing;
+                            ? 67 + (visible - 1) * spacing
+                            : 586 - (visible - 1) * spacing;
 
                     const label = this.add.text(
                         position.x + 20,
