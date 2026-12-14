@@ -80,8 +80,8 @@
     }
 
     function getCheckerSpacing(count) {
-        const visible = Math.max(1, Math.min(15, count));
-        return visible <= 1 ? 0 : BOARD_GEOMETRY.stackTravel / (visible - 1);
+        // Fixed pitch keeps short stacks compact and all 15 checkers inside the point.
+        return BOARD_GEOMETRY.stackTravel / 14;
     }
 
     function getCheckerStackY(side, count) {
@@ -551,8 +551,8 @@
                 const baseScaleX = checker.scaleX;
                 const baseScaleY = checker.scaleY;
                 const lift = Math.min(
-                    78,
-                    Math.max(34, Math.hypot(targetX - startX, targetY - startY) * 0.12)
+                    58,
+                    Math.max(24, Math.hypot(targetX - startX, targetY - startY) * 0.085)
                 );
                 const controlX = (startX + targetX) / 2;
                 const controlY = (startY + targetY) / 2 - lift;
@@ -575,7 +575,7 @@
                             2 * inverse * t * controlY +
                             t * t * targetY;
                         checker.setPosition(x, y);
-                        const squash = 1 + Math.sin(Math.PI * t) * 0.08;
+                        const squash = 1 + Math.sin(Math.PI * t) * 0.035;
                         checker.setScale(baseScaleX * squash, baseScaleY * squash);
                     },
                     onComplete: () => {
@@ -617,10 +617,10 @@
                         targetY = getCheckerStackY(targetPosition.side, newCount);
                     } else {
                         targetPosition = {
-                            x: color === "white" ? 630 : 45,
+                            x: color === "white" ? 639 : 36,
                             side: color === "white" ? "bottom" : "top"
                         };
-                        targetY = color === "white" ? 515 : 160;
+                        targetY = color === "white" ? 535 : 140;
                     }
 
                     const ghost = this.drawChecker(
@@ -631,7 +631,7 @@
                         ghost,
                         targetPosition.x,
                         targetY,
-                        560,
+                        480,
                         () => ghost.destroy()
                     );
                     break;
@@ -655,8 +655,8 @@
                 for (const move of moves) {
                     if (move.bear_off || move.to === null) {
                         targets.push({
-                            x: color === "white" ? 630 : 45,
-                            y: color === "white" ? 515 : 160
+                            x: color === "white" ? 639 : 36,
+                            y: color === "white" ? 535 : 140
                         });
                         break;
                     }
@@ -689,7 +689,7 @@
                         ghost,
                         targets[index].x,
                         targets[index].y,
-                        430,
+                        390,
                         () => fly(index + 1)
                     );
                 };
@@ -705,8 +705,8 @@
                     for (const route of routes) {
                         if (route.from !== selectedPoint) continue;
                         if (route.bear_off === true) {
-                            const x = player === "white" ? 630 : 45;
-                            const y = player === "white" ? 515 : 160;
+                            const x = player === "white" ? 639 : 36;
+                            const y = player === "white" ? 535 : 140;
                             const marker = this.add.graphics().setDepth(21);
                             marker.lineStyle(2, C.legal, 0.95);
                             marker.strokeRoundedRect(x - 24, y - 24, 48, 48, 8);
@@ -766,41 +766,18 @@
                 const values = [...remaining, ...used];
                 const centerX = 337.5;
                 const centerY = 339;
-                const title = this.add.text(centerX, 289, "БРОСОК КОСТЕЙ", {
-                    fontFamily: "Arial",
-                    fontSize: "11px",
-                    color: "#e5c58e",
-                    fontStyle: "bold",
-                    letterSpacing: 2,
-                    stroke: "#24150e",
-                    strokeThickness: 3
-                }).setOrigin(0.5).setDepth(25);
-                this.addDynamic(title);
+                if (!values.length) return [];
 
-                if (!values.length) {
-                    const waiting = this.add.text(centerX, centerY, "БРОСЬТЕ", {
-                        fontFamily: "Arial",
-                        fontSize: "10px",
-                        color: "#d7bd91",
-                        fontStyle: "bold",
-                        letterSpacing: 1,
-                        align: "center",
-                        stroke: "#24150e",
-                        strokeThickness: 3
-                    }).setOrigin(0.5).setDepth(25);
-                    this.addDynamic(waiting);
-                    return [];
-                }
-
+                // Dice sit in the central wooden channel, away from printed crowns.
                 const isDoubleRoll = values.length > 2;
-                const size = isDoubleRoll ? 30 : 42;
+                const size = isDoubleRoll ? 27 : 34;
                 const positions = isDoubleRoll
                     ? values.map((_, index) => ({
-                        x: centerX + (index % 2 ? 18 : -18),
-                        y: centerY - 18 + Math.floor(index / 2) * 36
+                        x: centerX + (index % 2 ? 17 : -17),
+                        y: centerY - 17 + Math.floor(index / 2) * 34
                     }))
                     : values.map((_, index) => ({
-                        x: centerX + (index === 0 ? -24 : 24),
+                        x: centerX + (index === 0 ? -18 : 18),
                         y: centerY
                     }));
                 const diceObjects = [];
@@ -823,19 +800,19 @@
 
                 const whitePlate = this.add.graphics();
                 whitePlate.fillStyle(0x4b2818, 0.96);
-                whitePlate.fillRoundedRect(610, 478, 58, 54, 6);
+                whitePlate.fillRoundedRect(610, 508, 58, 54, 6);
                 whitePlate.lineStyle(1, 0xd0a66a, 0.55);
-                whitePlate.strokeRoundedRect(610, 478, 58, 54, 6);
+                whitePlate.strokeRoundedRect(610, 508, 58, 54, 6);
                 this.addDynamic(whitePlate);
 
                 const blackPlate = this.add.graphics();
                 blackPlate.fillStyle(0x4b2818, 0.96);
-                blackPlate.fillRoundedRect(7, 126, 58, 54, 6);
+                blackPlate.fillRoundedRect(7, 113, 58, 54, 6);
                 blackPlate.lineStyle(1, 0xd0a66a, 0.55);
-                blackPlate.strokeRoundedRect(7, 126, 58, 54, 6);
+                blackPlate.strokeRoundedRect(7, 113, 58, 54, 6);
                 this.addDynamic(blackPlate);
 
-                const whiteText = this.add.text(625, 500, "БЕЛЫЕ\n" + whiteOff + " / 15", {
+                const whiteText = this.add.text(639, 535, "БЕЛЫЕ\n" + whiteOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "9px",
                     color: "#f4e4c4",
@@ -843,7 +820,7 @@
                     align: "center"
                 }).setOrigin(0.5);
 
-                const blackText = this.add.text(50, 145, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
+                const blackText = this.add.text(36, 140, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
                     fontFamily: "Arial",
                     fontSize: "9px",
                     color: "#f4e4c4",
@@ -854,7 +831,7 @@
                 this.addDynamic(whiteText);
                 this.addDynamic(blackText);
 
-                const activeX = game.turn === "white" ? 630 : 45;
+                const activeX = game.turn === "white" ? 639 : 36;
                 const activeColor = game.turn === "white" ? C.cream : C.black;
                 const marker = this.add.graphics();
                 marker.fillStyle(activeColor, 0.95);
