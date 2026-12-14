@@ -58,35 +58,42 @@
     container.style.width = "100%";
     container.style.aspectRatio = "1 / 1";
 
+    // Calibrated against the uploaded 1254x1254 photographic board.
+    const BOARD_GEOMETRY = {
+        topBaseY: 43,
+        bottomBaseY: 632,
+        stackTravel: 202,
+        pointCenters: [98, 137, 176, 215, 254, 293, 382, 421, 460, 499, 538, 577],
+        centerGapLeft: 319,
+        centerGapRight: 356
+    };
+
     function pointPosition(point) {
-        // Centers are measured from the approved realistic board artwork.
-        // Six exact slots per quadrant; checker stacks and hit zones share them.
         const xByPoint = {
-            1: 580, 2: 539, 3: 498, 4: 457, 5: 416, 6: 375,
-            7: 300, 8: 259, 9: 218, 10: 177, 11: 136, 12: 95,
-            13: 95, 14: 136, 15: 177, 16: 218, 17: 259, 18: 300,
-            19: 375, 20: 416, 21: 457, 22: 498, 23: 539, 24: 580
+            1: 577, 2: 538, 3: 499, 4: 460, 5: 421, 6: 382,
+            7: 293, 8: 254, 9: 215, 10: 176, 11: 137, 12: 98,
+            13: 98, 14: 137, 15: 176, 16: 215, 17: 254, 18: 293,
+            19: 382, 20: 421, 21: 460, 22: 499, 23: 538, 24: 577
         };
-        return {
-            x: xByPoint[point],
-            y: point <= 12 ? 570 : 105,
-            side: point <= 12 ? "bottom" : "top"
-        };
+        const side = point <= 12 ? "bottom" : "top";
+        return { x: xByPoint[point], y: side === "top" ? BOARD_GEOMETRY.topBaseY : BOARD_GEOMETRY.bottomBaseY, side };
     }
 
-    // Keep short stacks visibly separated while fitting all 15 checkers
-    // inside the same triangular point without clipping.
     function getCheckerSpacing(count) {
         const visible = Math.max(1, Math.min(15, count));
-        return visible <= 1 ? 0 : Math.min(24, 210 / (visible - 1));
+        return visible <= 1 ? 0 : BOARD_GEOMETRY.stackTravel / (visible - 1);
     }
 
     function getCheckerStackY(side, count) {
         const visible = Math.max(1, Math.min(15, count));
-        const spacing = getCheckerSpacing(visible);
-        return side === "top"
-            ? 105 + (visible - 1) * spacing
-            : 570 - (visible - 1) * spacing;
+        const offset = (visible - 1) * getCheckerSpacing(visible);
+        return side === "top" ? BOARD_GEOMETRY.topBaseY + offset : BOARD_GEOMETRY.bottomBaseY - offset;
+    }
+
+    function getNextCheckerY(side, count) {
+        const visible = Math.max(0, Math.min(14, count));
+        const offset = visible * getCheckerSpacing(visible + 1);
+        return side === "top" ? BOARD_GEOMETRY.topBaseY + offset : BOARD_GEOMETRY.bottomBaseY - offset;
     }
 
     function getGame() {
@@ -228,7 +235,7 @@
 
             preload() {
                 // Use the actual approved photographic board, not a vector redraw.
-                this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-hq-03");
+                this.load.image("board-art", "/static/34cf91da-bb09-4854-a247-439d5e1f26d3.png?v=20261214-new-board-01");
                 this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-walnut-01", {
                     width: 256,
                     height: 256
@@ -254,11 +261,10 @@
                     if (!pointer.isDown) return;
                     const x = pointer.worldX;
                     const y = pointer.worldY;
-                    if (x < 0 || x > 675 || y < 20 || y > 655) return;
-                    // The vertical center hinge is not a playable point.
-                    if (x > 326 && x < 349) return;
+                    if (x < 70 || x > 605 || y < 28 || y > 647) return;
+                    if (x > BOARD_GEOMETRY.centerGapLeft && x < BOARD_GEOMETRY.centerGapRight) return;
 
-                    const centers = [95, 136, 177, 218, 259, 300, 375, 416, 457, 498, 539, 580];
+                    const centers = BOARD_GEOMETRY.pointCenters;
                     let nearestIndex = 0;
                     let nearestDistance = Infinity;
                     centers.forEach((center, index) => {
@@ -268,7 +274,7 @@
                             nearestIndex = index;
                         }
                     });
-                    if (nearestDistance > 22) return;
+                    if (nearestDistance > 20) return;
 
                     let point;
                     if (y < 337) {
@@ -304,90 +310,18 @@
             }
 
             drawBoard() {
-                // One photographic-style board texture; live checkers, dice,
-                // highlights and hit zones remain separate Phaser objects.
-                const board = this.add.image(337.5, 337.5, "board-art");
-                board.setDisplaySize(675, 675);
+                // Use the photograph as the complete board; no legacy vector redraw or labels.
+                const board = this.add.image(WIDTH / 2, HEIGHT / 2, "board-art");
+                board.setDisplaySize(WIDTH, HEIGHT);
                 board.setDepth(-20);
-
-                // Number labels sit on the frame and use the exact same
-                // twelve x-centres as the six physical points in each quadrant.
-                for (let point = 1; point <= 24; point++) {
-                    const pos = pointPosition(point);
-                    const labelY = pos.side === "top" ? 26 : 649;
-                    const plate = this.add.graphics();
-                    plate.fillStyle(0x3b2114, 0.96);
-                    plate.fillRoundedRect(pos.x - 12, labelY - 8, 24, 16, 3);
-                    plate.lineStyle(1, 0xd0a66a, 0.7);
-                    plate.strokeRoundedRect(pos.x - 12, labelY - 8, 24, 16, 3);
-                    plate.setDepth(3);
-
-                    this.add.text(pos.x, labelY, String(point), {
-                        fontFamily: "Georgia",
-                        fontSize: "10px",
-                        color: "#f0d7a8",
-                        fontStyle: "bold"
-                    }).setOrigin(0.5).setDepth(4);
-                }
-            }
-
-            drawPoint(graphics, point) {
-                const pos = pointPosition(point);
-
-                const half = 27;
-                const baseY = pos.side === "top" ? 48 : 632;
-                const tipY = pos.side === "top" ? 322 : 358;
-
-                const color =
-                    point % 2 === 0
-                        ? 0x9a6040
-                        : 0xe0c18c;
-
-                graphics.fillStyle(0x000000, 0.16);
-                graphics.beginPath();
-                graphics.moveTo(pos.x - half + 2, baseY + 2);
-                graphics.lineTo(pos.x + half + 2, baseY + 2);
-                graphics.lineTo(pos.x + 2, tipY + 2);
-                graphics.closePath();
-                graphics.fillPath();
-
-                graphics.fillStyle(color, 0.98);
-                graphics.beginPath();
-                graphics.moveTo(pos.x - half, baseY);
-                graphics.lineTo(pos.x + half, baseY);
-                graphics.lineTo(pos.x, tipY);
-                graphics.closePath();
-                graphics.fillPath();
-
-                graphics.lineStyle(1, 0xffe1ad, 0.35);
-                graphics.beginPath();
-                graphics.moveTo(pos.x - half + 2, baseY + 1);
-                graphics.lineTo(pos.x, tipY - 2);
-                graphics.strokePath();
-
-                graphics.lineStyle(1, 0x21150e, 0.45);
-                graphics.beginPath();
-                graphics.moveTo(pos.x, tipY);
-                graphics.lineTo(pos.x + half, baseY);
-                graphics.strokePath();
-
-                const numberY =
-                    pos.side === "top" ? 25 : 651;
-
-                this.add.text(pos.x, numberY, String(point), {
-                    fontFamily: "Georgia",
-                    fontSize: "12px",
-                    color: "#ead7b4",
-                    fontStyle: "bold"
-                }).setOrigin(0.5);
             }
 
             createPointZones() {
                 for (let point = 1; point <= 24; point++) {
                     const pos = pointPosition(point);
 
-                    const zoneY = pos.side === "top" ? 185 : 490;
-                    const zone = this.add.zone(pos.x, zoneY, 56, 274);
+                    const zoneY = pos.side === "top" ? 145 : 530;
+                    const zone = this.add.zone(pos.x, zoneY, 38, 220);
                     // Clicks are routed by the board-wide hit test above.
                     zone.setVisible(false);
                 }
@@ -397,14 +331,14 @@
                 // Keep the bear-off hit areas inside the outer rails.
                 // The old wide zones overlapped points 1 and 13, so one tap
                 // could reach both the point handler and the bear-off handler.
-                const whiteZone = this.add.zone(650, 515, 40, 120);
+                const whiteZone = this.add.zone(651, 535, 34, 190);
                 whiteZone.setInteractive();
 
                 whiteZone.on("pointerdown", () => {
                     this.handleBearOffClick("white");
                 });
 
-                const blackZone = this.add.zone(25, 160, 40, 120);
+                const blackZone = this.add.zone(24, 140, 34, 190);
                 blackZone.setInteractive();
 
                 blackZone.on("pointerdown", () => {
@@ -598,9 +532,7 @@
 
                 for (let i = 0; i < visible; i++) {
                     const y =
-                        position.side === "top"
-                            ? 105 + i * spacing
-                            : 570 - i * spacing;
+                        position.side === "top" ? BOARD_GEOMETRY.topBaseY + i * spacing : BOARD_GEOMETRY.bottomBaseY - i * spacing;
 
                     this.drawChecker(
                         position,
@@ -792,9 +724,7 @@
                         const pos = pointPosition(point);
                         const count = game.board[point - 1][player] || 0;
                         const visible = Math.min(count, 15);
-                        const y = pos.side === "top"
-                            ? 105 + visible * getCheckerSpacing(visible + 1)
-                            : 570 - visible * getCheckerSpacing(visible + 1);
+                        const y = pos.side === "top" ? getNextCheckerY(pos.side, visible) : getNextCheckerY(pos.side, visible);
                         const marker = this.add.container(pos.x, y).setDepth(21);
                         const halo = this.add.graphics();
                         halo.fillStyle(C.legal, 0.10);
