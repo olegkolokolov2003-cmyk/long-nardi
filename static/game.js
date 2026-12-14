@@ -64,13 +64,13 @@
     // Coordinates are in the 675x675 Phaser world, not CSS pixels.
     const BOARD_GEOMETRY = {
         // The first checker is inset by its radius from the inner wooden rail.
-        topBaseY: 34,
-        bottomBaseY: 640,
+        topBaseY: 47,
+        bottomBaseY: 628,
         // The upper and lower triangles have different usable lengths on this board.
         // Measured against the actual 1254x1254 board artwork.
         // The upper triangles are shorter than the lower ones.
         topCheckerSpacing: 12.8,
-        bottomCheckerSpacing: 14.7,
+        bottomCheckerSpacing: 16.5,
         topTriangleTipY: 244,
         bottomTriangleTipY: 375,
         // Centers of the 12 vertical point lanes, from left to right.
