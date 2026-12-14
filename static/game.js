@@ -823,21 +823,21 @@
 
                 const whitePlate = this.add.graphics();
                 whitePlate.fillStyle(0x4b2818, 0.96);
-                whitePlate.fillRoundedRect(580, 472, 90, 56, 6);
+                whitePlate.fillRoundedRect(610, 478, 58, 54, 6);
                 whitePlate.lineStyle(1, 0xd0a66a, 0.55);
-                whitePlate.strokeRoundedRect(580, 472, 90, 56, 6);
+                whitePlate.strokeRoundedRect(610, 478, 58, 54, 6);
                 this.addDynamic(whitePlate);
 
                 const blackPlate = this.add.graphics();
                 blackPlate.fillStyle(0x4b2818, 0.96);
-                blackPlate.fillRoundedRect(5, 117, 90, 56, 6);
+                blackPlate.fillRoundedRect(7, 126, 58, 54, 6);
                 blackPlate.lineStyle(1, 0xd0a66a, 0.55);
-                blackPlate.strokeRoundedRect(5, 117, 90, 56, 6);
+                blackPlate.strokeRoundedRect(7, 126, 58, 54, 6);
                 this.addDynamic(blackPlate);
 
                 const whiteText = this.add.text(625, 500, "БЕЛЫЕ\n" + whiteOff + " / 15", {
                     fontFamily: "Arial",
-                    fontSize: "13px",
+                    fontSize: "9px",
                     color: "#f4e4c4",
                     fontStyle: "bold",
                     align: "center"
@@ -845,7 +845,7 @@
 
                 const blackText = this.add.text(50, 145, "ЧЁРНЫЕ\n" + blackOff + " / 15", {
                     fontFamily: "Arial",
-                    fontSize: "13px",
+                    fontSize: "9px",
                     color: "#f4e4c4",
                     fontStyle: "bold",
                     align: "center"
