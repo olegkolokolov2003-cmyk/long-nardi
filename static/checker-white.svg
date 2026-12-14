@@ -1,27 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
 <defs>
- <radialGradient id="ivory" cx="30%" cy="20%" r="82%">
-  <stop offset="0" stop-color="#fffef9"/><stop offset=".34" stop-color="#f8efd9"/>
-  <stop offset=".72" stop-color="#dfcba5"/><stop offset="1" stop-color="#a17c50"/>
- </radialGradient>
- <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-  <stop stop-color="#fff1c4"/><stop offset=".2" stop-color="#9d713e"/>
-  <stop offset=".48" stop-color="#f7e3b2"/><stop offset=".76" stop-color="#886039"/>
-  <stop offset="1" stop-color="#e8c98f"/>
- </linearGradient>
- <radialGradient id="shine" cx="26%" cy="13%" r="76%">
-  <stop stop-color="#fff" stop-opacity=".76"/><stop offset=".42" stop-color="#fff" stop-opacity=".12"/>
-  <stop offset="1" stop-color="#fff" stop-opacity="0"/>
- </radialGradient>
+  <radialGradient id="ivory" cx="30%" cy="22%" r="82%">
+    <stop offset="0" stop-color="#fffef9"/>
+    <stop offset=".34" stop-color="#f8efd9"/>
+    <stop offset=".72" stop-color="#dfcba5"/>
+    <stop offset="1" stop-color="#a17c50"/>
+  </radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#fff1c4"/>
+    <stop offset=".2" stop-color="#9d713e"/>
+    <stop offset=".48" stop-color="#f7e3b2"/>
+    <stop offset=".76" stop-color="#886039"/>
+    <stop offset="1" stop-color="#e8c98f"/>
+  </linearGradient>
+  <radialGradient id="shine" cx="26%" cy="13%" r="76%">
+    <stop stop-color="#fff" stop-opacity=".72"/>
+    <stop offset=".42" stop-color="#fff" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
 </defs>
-<!-- centered, symmetric layered ivory-and-brass checker -->
-<ellipse cx="64" cy="68" rx="53" ry="53" fill="#24170d" opacity=".42"/>
+<ellipse cx="64" cy="69" rx="51" ry="51" fill="#24170d" opacity=".34"/>
 <circle cx="64" cy="64" r="55" fill="#6d4a27"/>
-<circle cx="64" cy="62.5" r="54" fill="url(#rim)" stroke="#654321" stroke-width="1.8"/>
-<circle cx="64" cy="62" r="47.5" fill="url(#ivory)" stroke="#fff4d8" stroke-width="1.3"/>
-<circle cx="64" cy="62" r="40.5" fill="none" stroke="#a27c4c" stroke-opacity=".62" stroke-width="1.8"/>
-<circle cx="64" cy="62" r="35.5" fill="none" stroke="#fff9e9" stroke-opacity=".88" stroke-width="1.3"/>
-<circle cx="64" cy="62" r="26.5" fill="none" stroke="#b48b58" stroke-opacity=".42" stroke-width="1"/>
-<path d="M31 43 C40 24 68 17 89 31" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".56"/>
-<ellipse cx="46" cy="39" rx="20" ry="12" fill="url(#shine)"/>
+<circle cx="64" cy="64" r="53.5" fill="url(#rim)" stroke="#654321" stroke-width="1.8"/>
+<circle cx="64" cy="64" r="47" fill="url(#ivory)" stroke="#fff4d8" stroke-width="1.3"/>
+<circle cx="64" cy="64" r="40" fill="none" stroke="#a27c4c" stroke-opacity=".62" stroke-width="1.8"/>
+<circle cx="64" cy="64" r="35" fill="none" stroke="#fff9e9" stroke-opacity=".88" stroke-width="1.3"/>
+<circle cx="64" cy="64" r="26" fill="none" stroke="#b48b58" stroke-opacity=".42" stroke-width="1"/>
+<path d="M31 44 C40 25 68 18 89 32" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".52"/>
+<ellipse cx="46" cy="40" rx="20" ry="12" fill="url(#shine)"/>
 </svg>
