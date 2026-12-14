@@ -64,8 +64,8 @@
     // Coordinates are in the 675x675 Phaser world, not CSS pixels.
     const BOARD_GEOMETRY = {
         // The first checker is inset by its radius from the inner wooden rail.
-        topBaseY: 47,
-        bottomBaseY: 603,
+        topBaseY: 34,
+        bottomBaseY: 640,
         // The upper and lower triangles have different usable lengths on this board.
         // Measured against the actual 1254x1254 board artwork.
         // The upper triangles are shorter than the lower ones.
@@ -74,17 +74,17 @@
         topTriangleTipY: 244,
         bottomTriangleTipY: 375,
         // Centers of the 12 vertical point lanes, from left to right.
-        pointCenters: [96, 134, 173, 211, 249, 287, 387, 425, 463, 502, 540, 578],
+        pointCenters: [96, 139, 182, 225, 268, 311, 383, 426, 469, 512, 555, 598],
         centerGapLeft: 326,
         centerGapRight: 349,
         checkerSize: 30
     };
 
     const POINT_X = [
-        573, 535, 497, 459, 420, 382,
-        287, 249, 211, 173, 134, 96,
-        96, 134, 173, 211, 249, 287,
-        387, 425, 463, 502, 540, 578
+        598, 555, 512, 469, 426, 383,
+        311, 268, 225, 182, 139, 96,
+        96, 139, 182, 225, 268, 311,
+        383, 426, 469, 512, 555, 598
     ];
 
     function pointPosition(point) {
