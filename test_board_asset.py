@@ -32,7 +32,9 @@ class TestBoardAsset(unittest.TestCase):
         data = asset.read_bytes()
         self.assertTrue(data.startswith(b"RIFF"))
         self.assertEqual(data[8:12], b"WEBP")
-        self.assertIn('this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-hq-02")', source)
+        self.assertEqual(int.from_bytes(data[4:8], "little") + 8, len(data))
+        self.assertEqual(data[12:16], b"VP8 ")
+        self.assertIn('this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-hq-03")', source)
         self.assertIn('this.add.image(337.5, 337.5, "board-art")', source)
         self.assertIn("board.setDisplaySize(675, 675)", source)
 
@@ -59,7 +61,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("alpha: 0.34,", source)
         self.assertIn("angle: 0,", source)
         self.assertIn("const size = isDoubleRoll ? 30 : 42;", source)
-        self.assertIn('this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-hq-02")', source)
+        self.assertIn('this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-hq-03")', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
 
