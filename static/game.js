@@ -663,9 +663,7 @@
 
                     const position = pointPosition(move.to);
                     const count = simulated.board[move.to - 1][color] || 0;
-                    const y = position.side === "top"
-                        ? 105 + count * getCheckerSpacing(count + 1)
-                        : 570 - count * getCheckerSpacing(count + 1);
+                    const y = getNextCheckerY(position.side, count);
                     targets.push({ x: position.x, y });
 
                     simulated = {
