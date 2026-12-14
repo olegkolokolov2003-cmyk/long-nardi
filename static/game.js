@@ -64,7 +64,8 @@
     const BOARD_GEOMETRY = {
         topBaseY: 43,
         bottomBaseY: 632,
-        stackTravel: 198,
+        topStackTravel: 202,
+        bottomStackTravel: 256,
         pointCenters: [97, 135, 173, 210, 248, 286, 381, 419, 457, 495, 533, 570],
         centerGapLeft: 319,
         centerGapRight: 356
@@ -81,21 +82,28 @@
         return { x: xByPoint[point], y: side === "top" ? BOARD_GEOMETRY.topBaseY : BOARD_GEOMETRY.bottomBaseY, side };
     }
 
-    function getCheckerSpacing(count) {
-        // Fixed pitch keeps short stacks compact and all 15 checkers inside the point.
-        return BOARD_GEOMETRY.stackTravel / 14;
+    function getCheckerSpacing(side) {
+        // The photographed board has different usable triangle lengths above and below the hinge.
+        const travel = side === "top"
+            ? BOARD_GEOMETRY.topStackTravel
+            : BOARD_GEOMETRY.bottomStackTravel;
+        return travel / 14;
     }
 
     function getCheckerStackY(side, count) {
         const visible = Math.max(1, Math.min(15, count));
-        const offset = (visible - 1) * getCheckerSpacing(visible);
-        return side === "top" ? BOARD_GEOMETRY.topBaseY + offset : BOARD_GEOMETRY.bottomBaseY - offset;
+        const offset = (visible - 1) * getCheckerSpacing(side);
+        return side === "top"
+            ? BOARD_GEOMETRY.topBaseY + offset
+            : BOARD_GEOMETRY.bottomBaseY - offset;
     }
 
     function getNextCheckerY(side, count) {
         const visible = Math.max(0, Math.min(14, count));
-        const offset = visible * getCheckerSpacing(visible + 1);
-        return side === "top" ? BOARD_GEOMETRY.topBaseY + offset : BOARD_GEOMETRY.bottomBaseY - offset;
+        const offset = visible * getCheckerSpacing(side);
+        return side === "top"
+            ? BOARD_GEOMETRY.topBaseY + offset
+            : BOARD_GEOMETRY.bottomBaseY - offset;
     }
 
     function getGame() {
@@ -531,7 +539,7 @@
 
                 const visible = Math.min(count, 15);
                 // Fit all 15 checkers inside each triangular point.
-                const spacing = getCheckerSpacing(visible);
+                const spacing = getCheckerSpacing(position.side);
 
                 for (let i = 0; i < visible; i++) {
                     const y =
