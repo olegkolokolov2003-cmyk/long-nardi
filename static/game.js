@@ -67,9 +67,12 @@
         topBaseY: 47,
         bottomBaseY: 603,
         // The upper and lower triangles have different usable lengths on this board.
-        // Both halves use the same physical overlap so stacks look consistent.
-        topCheckerSpacing: 15.0,
-        bottomCheckerSpacing: 15.0,
+        // Measured against the actual 1254x1254 board artwork.
+        // The upper triangles are shorter than the lower ones.
+        topCheckerSpacing: 12.8,
+        bottomCheckerSpacing: 14.7,
+        topTriangleTipY: 244,
+        bottomTriangleTipY: 375,
         // Centers of the 12 vertical point lanes, from left to right.
         pointCenters: [96, 134, 173, 211, 249, 287, 387, 425, 463, 502, 540, 578],
         centerGapLeft: 326,
@@ -93,15 +96,26 @@
         };
     }
 
-    function getCheckerSpacing(side) {
-        return side === "top"
+    function getCheckerSpacing(side, count = 15) {
+        const visible = Math.max(1, Math.min(15, count));
+        const preferred = side === "top"
             ? BOARD_GEOMETRY.topCheckerSpacing
             : BOARD_GEOMETRY.bottomCheckerSpacing;
+
+        if (visible <= 1) return preferred;
+
+        // Never allow the outer edge of the last checker to cross the
+        // physical tip of its triangle, even in a full 15-checker stack.
+        const radius = BOARD_GEOMETRY.checkerSize / 2;
+        const available = side === "top"
+            ? BOARD_GEOMETRY.topTriangleTipY - radius - BOARD_GEOMETRY.topBaseY
+            : BOARD_GEOMETRY.bottomBaseY - radius - BOARD_GEOMETRY.bottomTriangleTipY;
+        return Math.min(preferred, available / (visible - 1));
     }
 
     function getCheckerStackY(side, count) {
         const visible = Math.max(1, Math.min(15, count));
-        const offset = (visible - 1) * getCheckerSpacing(side);
+        const offset = (visible - 1) * getCheckerSpacing(side, visible);
         return side === "top"
             ? BOARD_GEOMETRY.topBaseY + offset
             : BOARD_GEOMETRY.bottomBaseY - offset;
@@ -109,7 +123,8 @@
 
     function getNextCheckerY(side, count) {
         const visible = Math.max(0, Math.min(14, count));
-        const offset = visible * getCheckerSpacing(side);
+        const spacing = getCheckerSpacing(side, visible + 1);
+        const offset = visible * spacing;
         return side === "top"
             ? BOARD_GEOMETRY.topBaseY + offset
             : BOARD_GEOMETRY.bottomBaseY - offset;
@@ -548,7 +563,7 @@
 
                 const visible = Math.min(count, 15);
                 // Fit all 15 checkers inside each triangular point.
-                const spacing = getCheckerSpacing(position.side);
+                const spacing = getCheckerSpacing(position.side, visible);
 
                 for (let i = 0; i < visible; i++) {
                     const y = position.side === "top"
