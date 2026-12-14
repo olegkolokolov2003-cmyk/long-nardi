@@ -59,17 +59,19 @@
     container.style.aspectRatio = "1 / 1";
 
     function pointPosition(point) {
-        // Six points in each quadrant of the top-down ebony board photo.
-        if (point >= 1 && point <= 6) {
-            return { x: 603.375 - (point - 1) * 43.875, y: 570, side: "bottom" };
-        }
-        if (point >= 7 && point <= 12) {
-            return { x: 291 - (point - 7) * 43.875, y: 570, side: "bottom" };
-        }
-        if (point >= 13 && point <= 18) {
-            return { x: 71.7 + (point - 13) * 43.875, y: 105, side: "top" };
-        }
-        return { x: 384 + (point - 19) * 43.875, y: 105, side: "top" };
+        // Centers are measured from the approved realistic board artwork.
+        // Six exact slots per quadrant; checker stacks and hit zones share them.
+        const xByPoint = {
+            1: 580, 2: 539, 3: 498, 4: 457, 5: 416, 6: 375,
+            7: 300, 8: 259, 9: 218, 10: 177, 11: 136, 12: 95,
+            13: 95, 14: 136, 15: 177, 16: 218, 17: 259, 18: 300,
+            19: 375, 20: 416, 21: 457, 22: 498, 23: 539, 24: 580
+        };
+        return {
+            x: xByPoint[point],
+            y: point <= 12 ? 570 : 105,
+            side: point <= 12 ? "bottom" : "top"
+        };
     }
 
     // Keep short stacks visibly separated while fitting all 15 checkers
@@ -258,9 +260,9 @@
                     const y = pointer.worldY;
                     if (x < 0 || x > 675 || y < 20 || y > 655) return;
                     // The vertical center hinge is not a playable point.
-                    if (x > 317.5 && x < 357.5) return;
+                    if (x > 326 && x < 349) return;
 
-                    const centers = [71.7, 115.575, 159.45, 203.325, 247.2, 291.075, 384, 427.875, 471.75, 515.625, 559.5, 603.375];
+                    const centers = [95, 136, 177, 218, 259, 300, 375, 416, 457, 498, 539, 580];
                     let nearestIndex = 0;
                     let nearestDistance = Infinity;
                     centers.forEach((center, index) => {
