@@ -863,3 +863,147 @@ footer span {
         max-width: none;
     }
 }
+
+
+/* Final board sizing: compact enough to preserve the photographic detail. */
+.game-stage {
+    width: min(840px, calc(100% - 24px));
+    max-width: 840px;
+}
+
+#board-container,
+#board-container canvas {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1;
+    display: block;
+}
+
+.game-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#toggle-fullscreen {
+    white-space: nowrap;
+}
+
+/* Whole-game full screen with a board constrained by the real viewport. */
+#game-screen.is-fullscreen,
+#game-screen:fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: auto;
+    margin: 0;
+    padding: max(8px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+    background: #090d12;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+#game-screen.is-fullscreen .game-header,
+#game-screen:fullscreen .game-header {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 4px 0 10px;
+    flex: 0 0 auto;
+}
+
+#game-screen.is-fullscreen .players-bar,
+#game-screen:fullscreen .players-bar,
+#game-screen.is-fullscreen .game-status,
+#game-screen:fullscreen .game-status {
+    width: min(1060px, 100%);
+    margin-left: auto;
+    margin-right: auto;
+    flex: 0 0 auto;
+}
+
+#game-screen.is-fullscreen .game-stage,
+#game-screen:fullscreen .game-stage {
+    width: min(840px, calc(100vw - 28px), calc(100dvh - 250px));
+    max-width: 100%;
+    flex: 0 0 auto;
+    margin: 0 auto;
+}
+
+#game-screen.is-fullscreen .game-controls,
+#game-screen:fullscreen .game-controls {
+    width: min(1060px, 100%);
+    margin: 10px auto 4px;
+    flex: 0 0 auto;
+}
+
+#game-screen.is-fullscreen .message,
+#game-screen:fullscreen .message {
+    flex: 0 0 auto;
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .game-stage {
+        width: calc(100% - 12px);
+        max-width: 840px;
+    }
+
+    .game-header-actions {
+        gap: 5px;
+    }
+
+    #toggle-fullscreen,
+    #copy-invite {
+        padding-left: 9px;
+        padding-right: 9px;
+        font-size: 11px;
+    }
+
+    #game-screen.is-fullscreen,
+    #game-screen:fullscreen {
+        padding-left: max(5px, env(safe-area-inset-left));
+        padding-right: max(5px, env(safe-area-inset-right));
+    }
+
+    #game-screen.is-fullscreen .game-stage,
+    #game-screen:fullscreen .game-stage {
+        width: min(calc(100vw - 10px), calc(100dvh - 225px));
+    }
+
+    #game-screen.is-fullscreen .game-header,
+    #game-screen:fullscreen .game-header {
+        padding-bottom: 6px;
+    }
+
+    #game-screen.is-fullscreen .players-bar,
+    #game-screen:fullscreen .players-bar {
+        margin-bottom: 7px;
+    }
+
+    #game-screen.is-fullscreen .game-status,
+    #game-screen:fullscreen .game-status {
+        margin-bottom: 8px;
+    }
+}
+
+@media (max-height: 620px) and (orientation: landscape) {
+    #game-screen.is-fullscreen .game-stage,
+    #game-screen:fullscreen .game-stage {
+        width: min(calc(100vw - 280px), calc(100dvh - 105px));
+    }
+
+    #game-screen.is-fullscreen .players-bar,
+    #game-screen:fullscreen .players-bar {
+        display: none;
+    }
+
+    #game-screen.is-fullscreen .game-status,
+    #game-screen:fullscreen .game-status {
+        margin-bottom: 5px;
+    }
+}
