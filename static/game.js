@@ -62,9 +62,10 @@
 
     // Calibrated against the uploaded 1254x1254 photographic board.
     const BOARD_GEOMETRY = {
-        topBaseY: 43,
-        bottomBaseY: 632,
-        checkerSpacing: 14.4,
+        // Checker stacks sit inside the playable points, clear of the wooden rails.
+        topBaseY: 62,
+        bottomBaseY: 613,
+        checkerSpacing: 14.1,
         pointCenters: [97, 135, 173, 210, 248, 286, 381, 419, 457, 495, 533, 570],
         centerGapLeft: 319,
         centerGapRight: 356
@@ -539,7 +540,9 @@
 
                 for (let i = 0; i < visible; i++) {
                     const y =
-                        position.side === "top" ? BOARD_GEOMETRY.topBaseY + i * spacing : BOARD_GEOMETRY.bottomBaseY - i * spacing;
+                        position.side === "top"
+                            ? BOARD_GEOMETRY.topBaseY + i * spacing
+                            : BOARD_GEOMETRY.bottomBaseY - i * spacing;
 
                     this.drawChecker(
                         position,
