@@ -1,27 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
 <defs>
- <radialGradient id="ivory" cx="30%" cy="20%" r="82%">
-  <stop offset="0" stop-color="#fffef9"/><stop offset=".34" stop-color="#f8efd9"/>
-  <stop offset=".72" stop-color="#dfcba5"/><stop offset="1" stop-color="#a17c50"/>
- </radialGradient>
- <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-  <stop stop-color="#fff1c4"/><stop offset=".2" stop-color="#9d713e"/>
-  <stop offset=".48" stop-color="#f7e3b2"/><stop offset=".76" stop-color="#886039"/>
-  <stop offset="1" stop-color="#e8c98f"/>
- </linearGradient>
- <radialGradient id="shine" cx="26%" cy="13%" r="76%">
-  <stop stop-color="#fff" stop-opacity=".76"/><stop offset=".42" stop-color="#fff" stop-opacity=".12"/>
-  <stop offset="1" stop-color="#fff" stop-opacity="0"/>
- </radialGradient>
+  <radialGradient id="ivory" cx="34%" cy="27%" r="76%">
+    <stop offset="0" stop-color="#fffefb"/>
+    <stop offset=".38" stop-color="#f8efd9"/>
+    <stop offset=".76" stop-color="#dfcba7"/>
+    <stop offset="1" stop-color="#b18b5b"/>
+  </radialGradient>
+  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff0c8"/>
+    <stop offset=".24" stop-color="#9d7445"/>
+    <stop offset=".5" stop-color="#f7dfad"/>
+    <stop offset=".78" stop-color="#8c6339"/>
+    <stop offset="1" stop-color="#f3d9a5"/>
+  </linearGradient>
+  <radialGradient id="gloss" cx="30%" cy="17%" r="72%">
+    <stop offset="0" stop-color="#fff" stop-opacity=".8"/>
+    <stop offset=".45" stop-color="#fff" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+    <feGaussianBlur stdDeviation="2.2"/>
+    <feOffset dy="3"/>
+    <feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
 </defs>
-<!-- centered, symmetric layered ivory-and-brass checker -->
-<ellipse cx="64" cy="68" rx="53" ry="53" fill="#24170d" opacity=".42"/>
-<circle cx="64" cy="64" r="55" fill="#6d4a27"/>
-<circle cx="64" cy="62.5" r="54" fill="url(#rim)" stroke="#654321" stroke-width="1.8"/>
-<circle cx="64" cy="62" r="47.5" fill="url(#ivory)" stroke="#fff4d8" stroke-width="1.3"/>
-<circle cx="64" cy="62" r="40.5" fill="none" stroke="#a27c4c" stroke-opacity=".62" stroke-width="1.8"/>
-<circle cx="64" cy="62" r="35.5" fill="none" stroke="#fff9e9" stroke-opacity=".88" stroke-width="1.3"/>
-<circle cx="64" cy="62" r="26.5" fill="none" stroke="#b48b58" stroke-opacity=".42" stroke-width="1"/>
-<path d="M31 43 C40 24 68 17 89 31" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".56"/>
-<ellipse cx="46" cy="39" rx="20" ry="12" fill="url(#shine)"/>
+<g filter="url(#shadow)">
+  <circle cx="64" cy="64" r="61" fill="#624321"/>
+  <circle cx="64" cy="64" r="59" fill="url(#brass)" stroke="#654725" stroke-width="1.5"/>
+  <circle cx="64" cy="64" r="53" fill="url(#ivory)" stroke="#fff4d8" stroke-width="1.6"/>
+  <circle cx="64" cy="64" r="46.5" fill="none" stroke="#a27c4c" stroke-opacity=".72" stroke-width="2"/>
+  <circle cx="64" cy="64" r="41.5" fill="none" stroke="#fff9eb" stroke-opacity=".92" stroke-width="1.4"/>
+  <circle cx="64" cy="64" r="31" fill="none" stroke="#b48b58" stroke-opacity=".42" stroke-width="1.2"/>
+  <ellipse cx="64" cy="64" rx="49" ry="49" fill="url(#gloss)"/>
+  <path d="M29 43 C40 23 70 17 91 31" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".58"/>
+</g>
 </svg>
