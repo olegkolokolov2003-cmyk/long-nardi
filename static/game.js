@@ -60,31 +60,42 @@
     container.style.width = "100%";
     container.style.aspectRatio = "1 / 1";
 
-    // Calibrated against the uploaded 1254x1254 photographic board.
+    // Geometry measured against the uploaded 1254x1254 board image.
+    // Coordinates are in the 675x675 Phaser world, not CSS pixels.
     const BOARD_GEOMETRY = {
-        // Checker stacks sit inside the playable points, clear of the wooden rails.
-        topBaseY: 62,
-        bottomBaseY: 613,
-        checkerSpacing: 14.1,
-        pointCenters: [97, 135, 173, 210, 248, 286, 381, 419, 457, 495, 533, 570],
-        centerGapLeft: 319,
-        centerGapRight: 356
+        // The first checker is inset by its radius from the inner wooden rail.
+        topBaseY: 47,
+        bottomBaseY: 603,
+        // The upper and lower triangles have different usable lengths on this board.
+        topCheckerSpacing: 13.0,
+        bottomCheckerSpacing: 15.0,
+        // Centers of the 12 vertical point lanes, from left to right.
+        pointCenters: [96, 134, 173, 211, 249, 287, 382, 420, 459, 497, 535, 573],
+        centerGapLeft: 326,
+        centerGapRight: 349,
+        checkerSize: 30
     };
 
+    const POINT_X = [
+        573, 535, 497, 459, 420, 382,
+        287, 249, 211, 173, 134, 96,
+        96, 134, 173, 211, 249, 287,
+        382, 420, 459, 497, 535, 573
+    ];
+
     function pointPosition(point) {
-        const xByPoint = {
-            1: 570, 2: 533, 3: 495, 4: 457, 5: 419, 6: 381,
-            7: 286, 8: 248, 9: 210, 10: 173, 11: 135, 12: 97,
-            13: 97, 14: 135, 15: 173, 16: 210, 17: 248, 18: 286,
-            19: 381, 20: 419, 21: 457, 22: 495, 23: 533, 24: 570
-        };
         const side = point <= 12 ? "bottom" : "top";
-        return { x: xByPoint[point], y: side === "top" ? BOARD_GEOMETRY.topBaseY : BOARD_GEOMETRY.bottomBaseY, side };
+        return {
+            x: POINT_X[point - 1],
+            y: side === "top" ? BOARD_GEOMETRY.topBaseY : BOARD_GEOMETRY.bottomBaseY,
+            side
+        };
     }
 
     function getCheckerSpacing(side) {
-        // The photographed board has different usable triangle lengths above and below the hinge.
-        return BOARD_GEOMETRY.checkerSpacing;
+        return side === "top"
+            ? BOARD_GEOMETRY.topCheckerSpacing
+            : BOARD_GEOMETRY.bottomCheckerSpacing;
     }
 
     function getCheckerStackY(side, count) {
@@ -243,13 +254,13 @@
             preload() {
                 // Use the actual approved photographic board, not a vector redraw.
                 this.load.image("board-art", "/static/34cf91da-bb09-4854-a247-439d5e1f26d3.png?v=20261214-new-board-01");
-                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-even-stack-04", {
+                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-precision-stack-01", {
                     width: 512,
                     height: 512
                 });
-                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-even-stack-04", { width: 512, height: 512 });
+                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-precision-stack-01", { width: 512, height: 512 });
                 for (let value = 1; value <= 6; value++) {
-                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-even-stack-04`, { width: 512, height: 512 });
+                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-precision-stack-01`, { width: 512, height: 512 });
                 }
             }
 
@@ -505,7 +516,7 @@
                     : "checker-black";
 
                 const checker = this.add.image(position.x, y, texture);
-                checker.setDisplaySize(31, 31);
+                checker.setDisplaySize(BOARD_GEOMETRY.checkerSize, BOARD_GEOMETRY.checkerSize);
                 checker.setDepth(10);
                 // Input is handled by the full-point overlay, not tiny stacked sprites.
                 this.addDynamic(checker);
@@ -539,10 +550,9 @@
                 const spacing = getCheckerSpacing(position.side);
 
                 for (let i = 0; i < visible; i++) {
-                    const y =
-                        position.side === "top"
-                            ? BOARD_GEOMETRY.topBaseY + i * spacing
-                            : BOARD_GEOMETRY.bottomBaseY - i * spacing;
+                    const y = position.side === "top"
+                        ? BOARD_GEOMETRY.topBaseY + i * spacing
+                        : BOARD_GEOMETRY.bottomBaseY - i * spacing;
 
                     this.drawChecker(
                         position,
