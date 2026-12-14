@@ -70,7 +70,7 @@
         topCheckerSpacing: 13.0,
         bottomCheckerSpacing: 15.0,
         // Centers of the 12 vertical point lanes, from left to right.
-        pointCenters: [96, 134, 173, 211, 249, 287, 382, 420, 459, 497, 535, 573],
+        pointCenters: [96, 134, 173, 211, 249, 287, 387, 425, 463, 502, 540, 578],
         centerGapLeft: 326,
         centerGapRight: 349,
         checkerSize: 30
@@ -80,7 +80,7 @@
         573, 535, 497, 459, 420, 382,
         287, 249, 211, 173, 134, 96,
         96, 134, 173, 211, 249, 287,
-        382, 420, 459, 497, 535, 573
+        387, 425, 463, 502, 540, 578
     ];
 
     function pointPosition(point) {
