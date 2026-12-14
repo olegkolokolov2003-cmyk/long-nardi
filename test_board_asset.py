@@ -251,16 +251,16 @@ class TestBoardAsset(unittest.TestCase):
     def test_client_uses_the_same_24_point_coordinate_map(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         expected = (
-            "1: 577, 2: 538, 3: 499, 4: 460, 5: 421, 6: 382",
-            "7: 293, 8: 254, 9: 215, 10: 176, 11: 137, 12: 98",
-            "13: 98, 14: 137, 15: 176, 16: 215, 17: 254, 18: 293",
-            "19: 382, 20: 421, 21: 460, 22: 499, 23: 538, 24: 577",
+            "1: 570, 2: 533, 3: 495, 4: 457, 5: 419, 6: 381",
+            "7: 286, 8: 248, 9: 210, 10: 173, 11: 135, 12: 97",
+            "13: 97, 14: 135, 15: 173, 16: 210, 17: 248, 18: 286",
+            "19: 381, 20: 419, 21: 457, 22: 495, 23: 533, 24: 570",
         )
         for mapping in expected:
             self.assertIn(mapping, source)
         self.assertNotIn("board-photo.webp", source)
         self.assertNotIn("105", source)
-        self.assertNotIn("570", source)
+        self.assertNotIn("577", source)
 
 
 
