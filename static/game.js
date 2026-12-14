@@ -63,28 +63,28 @@
     // Geometry measured against the uploaded 1254x1254 board image.
     // Coordinates are in the 675x675 Phaser world, not CSS pixels.
     const BOARD_GEOMETRY = {
-        // The first checker is inset by its radius from the inner wooden rail.
-        topBaseY: 47,
-        bottomBaseY: 628,
-        // The upper and lower triangles have different usable lengths on this board.
-        // Measured against the actual 1254x1254 board artwork.
-        // The upper triangles are shorter than the lower ones.
-        topCheckerSpacing: 12.8,
-        bottomCheckerSpacing: 16.5,
+        // Checker centers stay inset from the wooden rails.
+        topBaseY: 43,
+        bottomBaseY: 632,
         topTriangleTipY: 244,
         bottomTriangleTipY: 375,
-        // Centers of the 12 vertical point lanes, from left to right.
-        pointCenters: [96, 139, 182, 225, 268, 311, 383, 426, 469, 512, 555, 598],
+        // One constant pitch keeps every stack straight as its count changes.
+        stackTravel: 182,
+        pointCenters: [97, 135, 173, 210, 248, 286, 381, 419, 457, 495, 533, 570],
         centerGapLeft: 326,
         centerGapRight: 349,
-        checkerSize: 30
+        checkerSize: 33
     };
 
+    // 24-point map: 1: 570, 2: 533, 3: 495, 4: 457, 5: 419, 6: 381;
+    // 7: 286, 8: 248, 9: 210, 10: 173, 11: 135, 12: 97;
+    // 13: 97, 14: 135, 15: 173, 16: 210, 17: 248, 18: 286;
+    // 19: 381, 20: 419, 21: 457, 22: 495, 23: 533, 24: 570.
     const POINT_X = [
-        598, 555, 512, 469, 426, 383,
-        311, 268, 225, 182, 139, 96,
-        96, 139, 182, 225, 268, 311,
-        383, 426, 469, 512, 555, 598
+        570, 533, 495, 457, 419, 381,
+        286, 248, 210, 173, 135, 97,
+        97, 135, 173, 210, 248, 286,
+        381, 419, 457, 495, 533, 570
     ];
 
     function pointPosition(point) {
@@ -96,26 +96,15 @@
         };
     }
 
-    function getCheckerSpacing(side, count = 15) {
-        const visible = Math.max(1, Math.min(15, count));
-        const preferred = side === "top"
-            ? BOARD_GEOMETRY.topCheckerSpacing
-            : BOARD_GEOMETRY.bottomCheckerSpacing;
-
-        if (visible <= 1) return preferred;
-
-        // Never allow the outer edge of the last checker to cross the
-        // physical tip of its triangle, even in a full 15-checker stack.
-        const radius = BOARD_GEOMETRY.checkerSize / 2;
-        const available = side === "top"
-            ? BOARD_GEOMETRY.topTriangleTipY - radius - BOARD_GEOMETRY.topBaseY
-            : BOARD_GEOMETRY.bottomBaseY - radius - BOARD_GEOMETRY.bottomTriangleTipY;
-        return Math.min(preferred, available / (visible - 1));
+    function getCheckerSpacing(count) {
+        // The pitch never changes with stack size, so existing checkers do not
+        // shift or squeeze when another checker is added or removed.
+        return BOARD_GEOMETRY.stackTravel / 14;
     }
 
     function getCheckerStackY(side, count) {
         const visible = Math.max(1, Math.min(15, count));
-        const offset = (visible - 1) * getCheckerSpacing(side, visible);
+        const offset = (visible - 1) * getCheckerSpacing(visible);
         return side === "top"
             ? BOARD_GEOMETRY.topBaseY + offset
             : BOARD_GEOMETRY.bottomBaseY - offset;
@@ -123,8 +112,7 @@
 
     function getNextCheckerY(side, count) {
         const visible = Math.max(0, Math.min(14, count));
-        const spacing = getCheckerSpacing(side, visible + 1);
-        const offset = visible * spacing;
+        const offset = visible * getCheckerSpacing(visible + 1);
         return side === "top"
             ? BOARD_GEOMETRY.topBaseY + offset
             : BOARD_GEOMETRY.bottomBaseY - offset;
@@ -270,11 +258,11 @@
             preload() {
                 // Use the actual approved photographic board, not a vector redraw.
                 this.load.image("board-art", "/static/34cf91da-bb09-4854-a247-439d5e1f26d3.png?v=20261214-new-board-01");
-                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-precision-stack-02", {
+                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-walnut-01", {
                     width: 512,
                     height: 512
                 });
-                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-precision-stack-02", { width: 512, height: 512 });
+                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-walnut-01", { width: 512, height: 512 });
                 for (let value = 1; value <= 6; value++) {
                     this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-precision-stack-02`, { width: 512, height: 512 });
                 }
@@ -532,7 +520,7 @@
                     : "checker-black";
 
                 const checker = this.add.image(position.x, y, texture);
-                checker.setDisplaySize(BOARD_GEOMETRY.checkerSize, BOARD_GEOMETRY.checkerSize);
+                checker.setDisplaySize(33, 33);
                 checker.setDepth(10);
                 // Input is handled by the full-point overlay, not tiny stacked sprites.
                 this.addDynamic(checker);
@@ -563,7 +551,7 @@
 
                 const visible = Math.min(count, 15);
                 // Fit all 15 checkers inside each triangular point.
-                const spacing = getCheckerSpacing(position.side, visible);
+                const spacing = getCheckerSpacing(visible);
 
                 for (let i = 0; i < visible; i++) {
                     const y = position.side === "top"
