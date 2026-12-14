@@ -64,8 +64,7 @@
     const BOARD_GEOMETRY = {
         topBaseY: 43,
         bottomBaseY: 632,
-        topStackTravel: 202,
-        bottomStackTravel: 256,
+        checkerSpacing: 14.4,
         pointCenters: [97, 135, 173, 210, 248, 286, 381, 419, 457, 495, 533, 570],
         centerGapLeft: 319,
         centerGapRight: 356
@@ -84,10 +83,7 @@
 
     function getCheckerSpacing(side) {
         // The photographed board has different usable triangle lengths above and below the hinge.
-        const travel = side === "top"
-            ? BOARD_GEOMETRY.topStackTravel
-            : BOARD_GEOMETRY.bottomStackTravel;
-        return travel / 14;
+        return BOARD_GEOMETRY.checkerSpacing;
     }
 
     function getCheckerStackY(side, count) {
@@ -246,13 +242,13 @@
             preload() {
                 // Use the actual approved photographic board, not a vector redraw.
                 this.load.image("board-art", "/static/34cf91da-bb09-4854-a247-439d5e1f26d3.png?v=20261214-new-board-01");
-                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-aligned-checkers-02", {
+                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-even-stack-04", {
                     width: 512,
                     height: 512
                 });
-                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-aligned-checkers-02", { width: 512, height: 512 });
+                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-even-stack-04", { width: 512, height: 512 });
                 for (let value = 1; value <= 6; value++) {
-                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-aligned-checkers-02`, { width: 512, height: 512 });
+                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-even-stack-04`, { width: 512, height: 512 });
                 }
             }
 
@@ -508,7 +504,7 @@
                     : "checker-black";
 
                 const checker = this.add.image(position.x, y, texture);
-                checker.setDisplaySize(33, 33);
+                checker.setDisplaySize(31, 31);
                 checker.setDepth(10);
                 // Input is handled by the full-point overlay, not tiny stacked sprites.
                 this.addDynamic(checker);
