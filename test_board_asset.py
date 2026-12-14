@@ -24,28 +24,27 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn('socket.emit("finish_turn")', source)
         self.assertIn('Обе кости можно пройти одной шашкой.', source)
 
-    def test_photographic_board_asset_and_six_slots_per_quadrant(self):
+    def test_uploaded_photographic_board_and_six_slots_per_quadrant(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
             encoding="utf-8"
         )
-        asset = Path(__file__).parent / "static" / "board-photo.webp"
+        asset = Path(__file__).parent / "static" / "34cf91da-bb09-4854-a247-439d5e1f26d3.png"
         data = asset.read_bytes()
-        self.assertTrue(data.startswith(b"RIFF"))
-        self.assertEqual(data[8:12], b"WEBP")
-        self.assertEqual(int.from_bytes(data[4:8], "little") + 8, len(data))
-        self.assertEqual(data[12:16], b"VP8 ")
-        self.assertIn('this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-hq-03")', source)
-        self.assertIn('this.add.image(337.5, 337.5, "board-art")', source)
-        self.assertIn("board.setDisplaySize(675, 675)", source)
-
-        expected = {
-            1: 580, 2: 539, 3: 498, 4: 457, 5: 416, 6: 375,
-            7: 300, 8: 259, 9: 218, 10: 177, 11: 136, 12: 95,
-            13: 95, 14: 136, 15: 177, 16: 218, 17: 259, 18: 300,
-            19: 375, 20: 416, 21: 457, 22: 498, 23: 539, 24: 580,
-        }
-        for point, x in expected.items():
-            self.assertIn(f"{point}: {x}", source)
+        self.assertTrue(data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"))
+        self.assertIn(
+            'this.load.image("board-art", "/static/34cf91da-bb09-4854-a247-439d5e1f26d3.png?v=20261214-new-board-01")',
+            source
+        )
+        self.assertIn('this.add.image(WIDTH / 2, HEIGHT / 2, "board-art")', source)
+        self.assertIn("board.setDisplaySize(WIDTH, HEIGHT)", source)
+        self.assertIn("topBaseY: 43", source)
+        self.assertIn("bottomBaseY: 632", source)
+        self.assertIn(
+            "pointCenters: [98, 137, 176, 215, 254, 293, 382, 421, 460, 499, 538, 577]",
+            source
+        )
+        self.assertNotIn("board-photo.webp", source)
+        self.assertNotIn("drawPoint(graphics, point)", source)
 
     def test_client_uses_combined_routes_and_renders_dice_on_the_board(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
@@ -61,7 +60,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("alpha: 0.34,", source)
         self.assertIn("angle: 0,", source)
         self.assertIn("const size = isDoubleRoll ? 30 : 42;", source)
-        self.assertIn('this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-hq-03")', source)
+        self.assertIn('this.load.image("board-art", "/static/34cf91da-bb09-4854-a247-439d5e1f26d3.png?v=20261214-new-board-01")', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
 
@@ -229,31 +228,33 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("data.players?.white", source)
         self.assertIn("data.players?.black", source)
 
-    def test_checker_stack_render_and_move_animation_share_exact_anchor(self):
+    def test_checker_stack_render_and_move_animation_share_new_board_geometry(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
-        self.assertIn("? 105 + i * spacing", source)
-        self.assertIn(": 570 - i * spacing", source)
-        self.assertIn("? 105 + count * getCheckerSpacing(count + 1)", source)
-        self.assertIn(": 570 - count * getCheckerSpacing(count + 1)", source)
-        self.assertIn("checker.setDisplaySize(38, 38)", source)
-        self.assertIn('this.add.image(337.5, 337.5, "board-art")', source)
+        self.assertIn("BOARD_GEOMETRY.topBaseY + i * spacing", source)
+        self.assertIn("BOARD_GEOMETRY.bottomBaseY - i * spacing", source)
+        self.assertIn("getNextCheckerY(position.side, count)", source)
+        self.assertIn('this.add.image(WIDTH / 2, HEIGHT / 2, "board-art")', source)
+        self.assertNotIn("105 +", source)
+        self.assertNotIn("570 -", source)
 
     def test_legal_move_hints_use_the_same_stack_anchor(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
-        self.assertIn("? 105 + visible * getCheckerSpacing(visible + 1)", source)
-        self.assertIn(": 570 - visible * getCheckerSpacing(visible + 1)", source)
-        self.assertIn("const size = isDoubleRoll ? 30 : 42;", source)
+        self.assertIn("getNextCheckerY(pos.side, visible)", source)
+        self.assertIn("getCheckerStackY(pos.side, visible)", source)
 
     def test_client_uses_the_same_24_point_coordinate_map(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         expected = (
-            "1: 580, 2: 539, 3: 498, 4: 457, 5: 416, 6: 375",
-            "7: 300, 8: 259, 9: 218, 10: 177, 11: 136, 12: 95",
-            "13: 95, 14: 136, 15: 177, 16: 218, 17: 259, 18: 300",
-            "19: 375, 20: 416, 21: 457, 22: 498, 23: 539, 24: 580",
+            "1: 577, 2: 538, 3: 499, 4: 460, 5: 421, 6: 382",
+            "7: 293, 8: 254, 9: 215, 10: 176, 11: 137, 12: 98",
+            "13: 98, 14: 137, 15: 176, 16: 215, 17: 254, 18: 293",
+            "19: 382, 20: 421, 21: 460, 22: 499, 23: 538, 24: 577",
         )
         for mapping in expected:
             self.assertIn(mapping, source)
+        self.assertNotIn("board-photo.webp", source)
+        self.assertNotIn("105", source)
+        self.assertNotIn("570", source)
 
 
 if __name__ == "__main__":
