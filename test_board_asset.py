@@ -50,16 +50,18 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn("currentState?.legal_routes", source)
         self.assertIn('socket.emit("move_sequence"', source)
-        self.assertIn('this.add.text(centerX, 289, "БРОСОК КОСТЕЙ"', source)
+        self.assertNotIn("БРОСОК КОСТЕЙ", source)
+        self.assertNotIn("БРОСЬТЕ", source)
         self.assertIn("const centerX = 337.5;", source)
         self.assertIn("ease: \"Bounce.easeOut\"", source)
         self.assertIn("die.x = targetX + direction * 178;", source)
         self.assertIn("die.y = targetY - 132 - index * 12;", source)
+        self.assertIn("const size = isDoubleRoll ? 27 : 34;", source)
         self.assertIn("const shadow = this.add.ellipse(", source)
         self.assertIn("this.addDynamic(shadow);", source)
         self.assertIn("alpha: 0.34,", source)
         self.assertIn("angle: 0,", source)
-        self.assertIn("const size = isDoubleRoll ? 30 : 42;", source)
+        self.assertNotIn("const size = isDoubleRoll ? 30 : 42;", source)
         self.assertIn('this.load.image("board-art", "/static/34cf91da-bb09-4854-a247-439d5e1f26d3.png?v=20261214-new-board-01")', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
@@ -100,6 +102,8 @@ class TestBoardAsset(unittest.TestCase):
         )
         self.assertIn("this.add.zone(651, 535, 34, 190)", source)
         self.assertIn("this.add.zone(24, 140, 34, 190)", source)
+        self.assertIn('this.add.text(639, 535, "БЕЛЫЕ\\n"', source)
+        self.assertIn('this.add.text(36, 140, "ЧЁРНЫЕ\\n"', source)
         self.assertNotIn("this.add.zone(630, 515, 70, 120)", source)
         self.assertNotIn("this.add.zone(45, 160, 70, 120)", source)
 
@@ -119,8 +123,10 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("halo.strokeCircle(0, 0, 12)", source)
         self.assertIn("duration: 820", source)
         self.assertIn("function getCheckerSpacing(count)", source)
-        self.assertIn("BOARD_GEOMETRY.stackTravel / (visible - 1)", source)
+        self.assertIn("BOARD_GEOMETRY.stackTravel / 14", source)
+        self.assertNotIn("BOARD_GEOMETRY.stackTravel / (visible - 1)", source)
         self.assertIn("getCheckerStackY(pos.side, visible)", source)
+        self.assertIn("const squash = 1 + Math.sin(Math.PI * t) * 0.035;", source)
         self.assertNotIn("13.5", source)
 
     def test_single_die_step_keeps_checker_selected_for_legal_continuation(self):
@@ -259,3 +265,18 @@ class TestBoardAsset(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_board_expands_on_desktop_without_overflowing_mobile(self):
+        styles = (Path(__file__).parent / "static" / "style.css").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("width: min(920px, calc(100% - 24px));", styles)
+        self.assertIn("width: calc(100% - 8px);", styles)
+        self.assertIn("aspect-ratio: 1 / 1;", styles)
+
+    def test_checker_stacks_use_constant_pitch_for_every_stack_size(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        self.assertIn("return BOARD_GEOMETRY.stackTravel / 14;", source)
+        self.assertIn("visible * getCheckerSpacing(visible + 1)", source)
+        self.assertNotIn("BOARD_GEOMETRY.stackTravel / (visible - 1)", source)
+
