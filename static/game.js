@@ -67,7 +67,8 @@
         topBaseY: 47,
         bottomBaseY: 603,
         // The upper and lower triangles have different usable lengths on this board.
-        topCheckerSpacing: 13.0,
+        // Both halves use the same physical overlap so stacks look consistent.
+        topCheckerSpacing: 15.0,
         bottomCheckerSpacing: 15.0,
         // Centers of the 12 vertical point lanes, from left to right.
         pointCenters: [96, 134, 173, 211, 249, 287, 387, 425, 463, 502, 540, 578],
@@ -254,13 +255,13 @@
             preload() {
                 // Use the actual approved photographic board, not a vector redraw.
                 this.load.image("board-art", "/static/34cf91da-bb09-4854-a247-439d5e1f26d3.png?v=20261214-new-board-01");
-                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-precision-stack-01", {
+                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-precision-stack-02", {
                     width: 512,
                     height: 512
                 });
-                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-precision-stack-01", { width: 512, height: 512 });
+                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-precision-stack-02", { width: 512, height: 512 });
                 for (let value = 1; value <= 6; value++) {
-                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-precision-stack-01`, { width: 512, height: 512 });
+                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-precision-stack-02`, { width: 512, height: 512 });
                 }
             }
 
@@ -575,7 +576,12 @@
                     Math.max(24, Math.hypot(targetX - startX, targetY - startY) * 0.085)
                 );
                 const controlX = (startX + targetX) / 2;
-                const controlY = (startY + targetY) / 2 - lift;
+                const middleY = (startY + targetY) / 2;
+                // The checker should arc toward the center of the board,
+                // not always toward the top edge (which looked wrong on
+                // moves that start in the upper half).
+                const towardCenter = middleY <= HEIGHT / 2 ? 1 : -1;
+                const controlY = middleY + towardCenter * lift;
                 const progress = { value: 0 };
 
                 this.tweens.add({
