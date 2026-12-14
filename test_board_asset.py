@@ -24,27 +24,26 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn('socket.emit("finish_turn")', source)
         self.assertIn('Обе кости можно пройти одной шашкой.', source)
 
-    def test_realistic_board_asset_has_exactly_six_points_per_quadrant(self):
+    def test_photographic_board_asset_and_six_slots_per_quadrant(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
             encoding="utf-8"
         )
-        asset = Path(__file__).parent / "static" / "board-realistic.svg"
-        root = ET.parse(asset).getroot()
-        points = [element for element in root.iter() if element.tag.endswith("polygon")]
-        self.assertEqual(len(points), 24)
-        self.assertIn('this.load.svg("board-art", "/static/board-realistic.svg?v=20261214-walnut-01"', source)
+        asset = Path(__file__).parent / "static" / "board-photo.webp"
+        data = asset.read_bytes()
+        self.assertTrue(data.startswith(b"RIFF"))
+        self.assertEqual(data[8:12], b"WEBP")
+        self.assertIn('this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-01")', source)
         self.assertIn('this.add.image(337.5, 337.5, "board-art")', source)
         self.assertIn("board.setDisplaySize(675, 675)", source)
-        self.assertEqual(root.attrib.get("viewBox"), "0 0 675 675")
 
-        centers = [71.7, 115.575, 159.45, 203.325, 247.2, 291.075,
-                   384, 427.875, 471.75, 515.625, 559.5, 603.375]
-        polygon_centers = []
-        for point in points:
-            coordinates = point.attrib["points"].split()
-            polygon_centers.append(float(coordinates[2].split(",")[0]))
-        for x in centers:
-            self.assertTrue(any(abs(center - x) < 0.02 for center in polygon_centers))
+        expected = {
+            1: 580, 2: 539, 3: 498, 4: 457, 5: 416, 6: 375,
+            7: 300, 8: 259, 9: 218, 10: 177, 11: 136, 12: 95,
+            13: 95, 14: 136, 15: 177, 16: 218, 17: 259, 18: 300,
+            19: 375, 20: 416, 21: 457, 22: 498, 23: 539, 24: 580,
+        }
+        for point, x in expected.items():
+            self.assertIn(f"{point}: {x}", source)
 
     def test_client_uses_combined_routes_and_renders_dice_on_the_board(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
@@ -60,7 +59,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("alpha: 0.34,", source)
         self.assertIn("angle: 0,", source)
         self.assertIn("const size = isDoubleRoll ? 30 : 42;", source)
-        self.assertIn('this.load.svg("board-art", "/static/board-realistic.svg?v=20261214-walnut-01"', source)
+        self.assertIn('this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-01")', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
 
