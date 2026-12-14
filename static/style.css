@@ -839,3 +839,27 @@ footer span {
         flex-wrap: wrap;
     }
 }
+
+
+/* Larger board with a single responsive square viewport. */
+.game-stage {
+    width: min(920px, calc(100% - 24px));
+    max-width: 920px;
+    aspect-ratio: 1 / 1;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#board-container,
+#board-container canvas {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1;
+}
+
+@media (max-width: 700px) {
+    .game-stage {
+        width: calc(100% - 8px);
+        max-width: none;
+    }
+}
