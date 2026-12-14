@@ -227,12 +227,8 @@
             }
 
             preload() {
-                // The realistic walnut artwork uses the exact same 675x675
-                // coordinate system as the live point and checker hit zones.
-                this.load.svg("board-art", "/static/board-realistic.svg?v=20261214-walnut-01", {
-                    width: 675,
-                    height: 675
-                });
+                // Use the actual approved photographic board, not a vector redraw.
+                this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-01");
                 this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-walnut-01", {
                     width: 256,
                     height: 256
