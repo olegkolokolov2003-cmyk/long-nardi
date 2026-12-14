@@ -246,13 +246,13 @@
             preload() {
                 // Use the actual approved photographic board, not a vector redraw.
                 this.load.image("board-art", "/static/34cf91da-bb09-4854-a247-439d5e1f26d3.png?v=20261214-new-board-01");
-                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-aligned-checkers-02", {
+                this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-centered-checkers-03", {
                     width: 512,
                     height: 512
                 });
-                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-aligned-checkers-02", { width: 512, height: 512 });
+                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-centered-checkers-03", { width: 512, height: 512 });
                 for (let value = 1; value <= 6; value++) {
-                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-aligned-checkers-02`, { width: 512, height: 512 });
+                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-centered-checkers-03`, { width: 512, height: 512 });
                 }
             }
 
