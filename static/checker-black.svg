@@ -1,26 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
 <defs>
- <radialGradient id="onyx" cx="29%" cy="18%" r="82%">
-  <stop offset="0" stop-color="#87918f"/><stop offset=".3" stop-color="#465253"/>
-  <stop offset=".7" stop-color="#1b2426"/><stop offset="1" stop-color="#080d0f"/>
- </radialGradient>
- <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-  <stop stop-color="#e8efea"/><stop offset=".2" stop-color="#3d4949"/>
-  <stop offset=".48" stop-color="#b9c4be"/><stop offset=".76" stop-color="#202a2d"/>
-  <stop offset="1" stop-color="#aab5af"/>
- </linearGradient>
- <radialGradient id="shine" cx="25%" cy="13%" r="78%">
-  <stop stop-color="#fff" stop-opacity=".62"/><stop offset=".4" stop-color="#fff" stop-opacity=".1"/>
-  <stop offset="1" stop-color="#fff" stop-opacity="0"/>
- </radialGradient>
+  <radialGradient id="graphite" cx="34%" cy="26%" r="77%">
+    <stop offset="0" stop-color="#879391"/>
+    <stop offset=".34" stop-color="#4c5959"/>
+    <stop offset=".72" stop-color="#1b2527"/>
+    <stop offset="1" stop-color="#090e10"/>
+  </radialGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e7eeea"/>
+    <stop offset=".23" stop-color="#3b4848"/>
+    <stop offset=".5" stop-color="#b8c3bd"/>
+    <stop offset=".78" stop-color="#202a2d"/>
+    <stop offset="1" stop-color="#aab5af"/>
+  </linearGradient>
+  <radialGradient id="gloss" cx="29%" cy="17%" r="74%">
+    <stop offset="0" stop-color="#fff" stop-opacity=".66"/>
+    <stop offset=".43" stop-color="#fff" stop-opacity=".1"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+    <feGaussianBlur stdDeviation="2.2"/>
+    <feOffset dy="3"/>
+    <feComponentTransfer><feFuncA type="linear" slope=".34"/></feComponentTransfer>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
 </defs>
-<!-- centered, symmetric layered graphite-and-steel checker -->
-<ellipse cx="64" cy="68" rx="53" ry="53" fill="#020506" opacity=".55"/>
-<circle cx="64" cy="62.5" r="54" fill="url(#rim)" stroke="#11191b" stroke-width="1.8"/>
-<circle cx="64" cy="62" r="47.5" fill="url(#onyx)" stroke="#aab6b1" stroke-width="1.3"/>
-<circle cx="64" cy="62" r="40.5" fill="none" stroke="#b5c0bb" stroke-opacity=".66" stroke-width="1.8"/>
-<circle cx="64" cy="62" r="35.5" fill="none" stroke="#080e10" stroke-opacity=".92" stroke-width="1.3"/>
-<circle cx="64" cy="62" r="26.5" fill="none" stroke="#c1cbc5" stroke-opacity=".34" stroke-width="1"/>
-<path d="M31 43 C40 24 68 17 89 31" fill="none" stroke="#f4faf5" stroke-width="2.8" stroke-linecap="round" opacity=".45"/>
-<ellipse cx="46" cy="39" rx="20" ry="12" fill="url(#shine)"/>
+<g filter="url(#shadow)">
+  <circle cx="64" cy="64" r="61" fill="#05090a"/>
+  <circle cx="64" cy="64" r="59" fill="url(#steel)" stroke="#11191b" stroke-width="1.5"/>
+  <circle cx="64" cy="64" r="53" fill="url(#graphite)" stroke="#aab6b1" stroke-width="1.6"/>
+  <circle cx="64" cy="64" r="46.5" fill="none" stroke="#c1cbc5" stroke-opacity=".7" stroke-width="2"/>
+  <circle cx="64" cy="64" r="41.5" fill="none" stroke="#080e10" stroke-opacity=".95" stroke-width="1.4"/>
+  <circle cx="64" cy="64" r="31" fill="none" stroke="#c1cbc5" stroke-opacity=".36" stroke-width="1.2"/>
+  <ellipse cx="64" cy="64" rx="49" ry="49" fill="url(#gloss)"/>
+  <path d="M29 43 C40 23 70 17 91 31" fill="none" stroke="#f4faf5" stroke-width="3" stroke-linecap="round" opacity=".48"/>
+</g>
 </svg>
