@@ -219,7 +219,7 @@ class TestBoardAsset(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("animateCheckerHop(checker, targetX, targetY", source)
-        self.assertIn("Math.sin(Math.PI * t) * 0.08", source)
+        self.assertIn("Math.sin(Math.PI * t) * 0.035", source)
         self.assertIn("const baseScaleX = checker.scaleX;", source)
         self.assertIn("checker.setScale(baseScaleX, baseScaleY);", source)
         self.assertIn("() => fly(index + 1)", source)
