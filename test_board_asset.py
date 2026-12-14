@@ -30,7 +30,7 @@ class TestBoardAsset(unittest.TestCase):
         )
         asset = Path(__file__).parent / "static" / "34cf91da-bb09-4854-a247-439d5e1f26d3.png"
         data = asset.read_bytes()
-        self.assertTrue(data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"))
+        self.assertTrue(data.startswith(bytes([137, 80, 78, 71, 13, 10, 26, 10])))
         self.assertIn(
             'this.load.image("board-art", "/static/34cf91da-bb09-4854-a247-439d5e1f26d3.png?v=20261214-new-board-01")',
             source
@@ -92,14 +92,14 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
             encoding="utf-8"
         )
-        self.assertIn("if (x > 326 && x < 349) return;", source)
+        self.assertIn("x > BOARD_GEOMETRY.centerGapLeft && x < BOARD_GEOMETRY.centerGapRight", source)
 
     def test_bear_off_hit_zones_do_not_overlap_outer_playable_points(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
             encoding="utf-8"
         )
-        self.assertIn("this.add.zone(650, 515, 40, 120)", source)
-        self.assertIn("this.add.zone(25, 160, 40, 120)", source)
+        self.assertIn("this.add.zone(651, 535, 34, 190)", source)
+        self.assertIn("this.add.zone(24, 140, 34, 190)", source)
         self.assertNotIn("this.add.zone(630, 515, 70, 120)", source)
         self.assertNotIn("this.add.zone(45, 160, 70, 120)", source)
 
@@ -119,7 +119,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("halo.strokeCircle(0, 0, 12)", source)
         self.assertIn("duration: 820", source)
         self.assertIn("function getCheckerSpacing(count)", source)
-        self.assertIn("Math.min(24, 210 / (visible - 1))", source)
+        self.assertIn("BOARD_GEOMETRY.stackTravel / (visible - 1)", source)
         self.assertIn("getCheckerStackY(pos.side, visible)", source)
         self.assertNotIn("13.5", source)
 
