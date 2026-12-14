@@ -49,6 +49,8 @@
     const container = document.getElementById("board-container");
     const rollButton = document.getElementById("roll-dice");
     const finishButton = document.getElementById("finish-turn");
+    const fullscreenButton = document.getElementById("toggle-fullscreen");
+    const gameScreenElement = document.getElementById("game-screen");
 
     if (!container) {
         console.error("Не найден board-container.");
@@ -62,18 +64,18 @@
     const BOARD_GEOMETRY = {
         topBaseY: 43,
         bottomBaseY: 632,
-        stackTravel: 202,
-        pointCenters: [98, 137, 176, 215, 254, 293, 382, 421, 460, 499, 538, 577],
+        stackTravel: 198,
+        pointCenters: [97, 135, 173, 210, 248, 286, 381, 419, 457, 495, 533, 570],
         centerGapLeft: 319,
         centerGapRight: 356
     };
 
     function pointPosition(point) {
         const xByPoint = {
-            1: 577, 2: 538, 3: 499, 4: 460, 5: 421, 6: 382,
-            7: 293, 8: 254, 9: 215, 10: 176, 11: 137, 12: 98,
-            13: 98, 14: 137, 15: 176, 16: 215, 17: 254, 18: 293,
-            19: 382, 20: 421, 21: 460, 22: 499, 23: 538, 24: 577
+            1: 570, 2: 533, 3: 495, 4: 457, 5: 419, 6: 381,
+            7: 286, 8: 248, 9: 210, 10: 173, 11: 135, 12: 97,
+            13: 97, 14: 135, 15: 173, 16: 210, 17: 248, 18: 286,
+            19: 381, 20: 419, 21: 457, 22: 495, 23: 533, 24: 570
         };
         const side = point <= 12 ? "bottom" : "top";
         return { x: xByPoint[point], y: side === "top" ? BOARD_GEOMETRY.topBaseY : BOARD_GEOMETRY.bottomBaseY, side };
@@ -237,17 +239,18 @@
                 // Use the actual approved photographic board, not a vector redraw.
                 this.load.image("board-art", "/static/34cf91da-bb09-4854-a247-439d5e1f26d3.png?v=20261214-new-board-01");
                 this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-walnut-01", {
-                    width: 256,
-                    height: 256
+                    width: 512,
+                    height: 512
                 });
-                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-walnut-01", { width: 256, height: 256 });
+                this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-walnut-01", { width: 512, height: 512 });
                 for (let value = 1; value <= 6; value++) {
-                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-walnut-01`, { width: 256, height: 256 });
+                    this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-walnut-01`, { width: 512, height: 512 });
                 }
             }
 
             create() {
                 boardScene = this;
+                this.cameras.main.roundPixels = true;
 
                 this.drawBoard();
                 this.createPointZones();
@@ -497,7 +500,7 @@
                     : "checker-black";
 
                 const checker = this.add.image(position.x, y, texture);
-                checker.setDisplaySize(38, 38);
+                checker.setDisplaySize(33, 33);
                 checker.setDepth(10);
                 // Input is handled by the full-point overlay, not tiny stacked sprites.
                 this.addDynamic(checker);
@@ -1042,6 +1045,58 @@
         });
 
         gameStarted = true;
+    }
+
+    function syncFullscreenButton() {
+        if (!fullscreenButton || !gameScreenElement) return;
+        const active = gameScreenElement.classList.contains("is-fullscreen");
+        fullscreenButton.textContent = active ? "Выйти из полного экрана" : "На весь экран";
+        fullscreenButton.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+
+    if (fullscreenButton && gameScreenElement) {
+        fullscreenButton.addEventListener("click", async () => {
+            const entering = !gameScreenElement.classList.contains("is-fullscreen");
+            if (entering) {
+                gameScreenElement.classList.add("is-fullscreen");
+                try {
+                    if (gameScreenElement.requestFullscreen && !document.fullscreenElement) {
+                        await gameScreenElement.requestFullscreen();
+                    }
+                } catch (error) {
+                    // CSS full-screen fallback remains available on mobile browsers.
+                }
+            } else {
+                gameScreenElement.classList.remove("is-fullscreen");
+                try {
+                    if (document.fullscreenElement === gameScreenElement) {
+                        await document.exitFullscreen();
+                    }
+                } catch (error) {
+                    // The page-level fallback is still exited.
+                }
+            }
+            syncFullscreenButton();
+            if (gameInstance) gameInstance.scale.refresh();
+        });
+
+        document.addEventListener("fullscreenchange", () => {
+            if (!document.fullscreenElement && gameScreenElement.classList.contains("is-fullscreen")) {
+                gameScreenElement.classList.remove("is-fullscreen");
+            }
+            syncFullscreenButton();
+            if (gameInstance) gameInstance.scale.refresh();
+        });
+
+        window.addEventListener("resize", () => {
+            if (gameInstance) gameInstance.scale.refresh();
+        });
+        window.addEventListener("orientationchange", () => {
+            window.setTimeout(() => {
+                if (gameInstance) gameInstance.scale.refresh();
+            }, 120);
+        });
+        syncFullscreenButton();
     }
 
     function updateBoard(data) {
