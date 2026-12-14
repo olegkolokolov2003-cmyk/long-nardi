@@ -40,7 +40,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("topBaseY: 43", source)
         self.assertIn("bottomBaseY: 632", source)
         self.assertIn(
-            "pointCenters: [98, 137, 176, 215, 254, 293, 382, 421, 460, 499, 538, 577]",
+            "pointCenters: [97, 135, 173, 210, 248, 286, 381, 419, 457, 495, 533, 570]",
             source
         )
         self.assertNotIn("board-photo.webp", source)
@@ -118,7 +118,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("this.handlePointClick(point)", source)
         self.assertIn("zone.setVisible(false)", source)
         self.assertNotIn("checker.setInteractive(", source)
-        self.assertIn("checker.setDisplaySize(38, 38)", source)
+        self.assertIn("checker.setDisplaySize(33, 33)", source)
         self.assertNotIn("String(count)", source)
         self.assertIn("halo.strokeCircle(0, 0, 12)", source)
         self.assertIn("duration: 820", source)
@@ -263,6 +263,33 @@ class TestBoardAsset(unittest.TestCase):
         self.assertNotIn("570", source)
 
 
+
+    def test_fullscreen_control_and_mobile_desktop_layout_exist(self):
+        html = (Path(__file__).parent / "templates" / "index.html").read_text(
+            encoding="utf-8"
+        )
+        styles = (Path(__file__).parent / "static" / "style.css").read_text(
+            encoding="utf-8"
+        )
+        source = (Path(__file__).parent / "static" / "game.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('id="toggle-fullscreen"', html)
+        self.assertIn('requestFullscreen()', source)
+        self.assertIn('document.exitFullscreen()', source)
+        self.assertIn("#game-screen.is-fullscreen", styles)
+        self.assertIn("100dvh", styles)
+        self.assertIn("orientation: landscape", styles)
+
+    def test_checker_positions_are_centered_on_updated_board_points(self):
+        source = (Path(__file__).parent / "static" / "game.js").read_text()
+        self.assertIn(
+            "pointCenters: [97, 135, 173, 210, 248, 286, 381, 419, 457, 495, 533, 570]",
+            source
+        )
+        self.assertIn("checker.setDisplaySize(33, 33)", source)
+        self.assertIn("width: 512", source)
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -270,8 +297,8 @@ if __name__ == "__main__":
         styles = (Path(__file__).parent / "static" / "style.css").read_text(
             encoding="utf-8"
         )
-        self.assertIn("width: min(920px, calc(100% - 24px));", styles)
-        self.assertIn("width: calc(100% - 8px);", styles)
+        self.assertIn("width: min(840px, calc(100% - 24px));", styles)
+        self.assertIn("width: min(840px, calc(100% - 24px));", styles)
         self.assertIn("aspect-ratio: 1 / 1;", styles)
 
     def test_checker_stacks_use_constant_pitch_for_every_stack_size(self):
