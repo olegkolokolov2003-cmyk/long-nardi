@@ -39,8 +39,12 @@ class TestBoardAsset(unittest.TestCase):
 
         centers = [71.7, 115.575, 159.45, 203.325, 247.2, 291.075,
                    384, 427.875, 471.75, 515.625, 559.5, 603.375]
+        polygon_centers = []
+        for point in points:
+            coordinates = point.attrib["points"].split()
+            polygon_centers.append(float(coordinates[2].split(",")[0]))
         for x in centers:
-            self.assertTrue(any(f'{x:.2f}' in point.attrib.get("points", "") for point in points))
+            self.assertTrue(any(abs(center - x) < 0.02 for center in polygon_centers))
 
     def test_client_uses_combined_routes_and_renders_dice_on_the_board(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
@@ -56,7 +60,7 @@ class TestBoardAsset(unittest.TestCase):
         self.assertIn("alpha: 0.34,", source)
         self.assertIn("angle: 0,", source)
         self.assertIn("const size = isDoubleRoll ? 30 : 42;", source)
-        self.assertIn("Four perfectly aligned playing quadrants", source)
+        self.assertIn('this.load.svg("board-art", "/static/board-realistic.svg?v=20261214-walnut-01"', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('setDisplaySize(size, size)', source)
 
@@ -154,8 +158,8 @@ class TestBoardAsset(unittest.TestCase):
 
     def test_client_loads_hires_checker_and_six_dice_assets(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
-        self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-material-finish-16"', source)
-        self.assertIn('this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-material-finish-16"', source)
+        self.assertIn('this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-walnut-01"', source)
+        self.assertIn('this.load.svg("checker-black", "/static/checker-black.svg?v=20261214-walnut-01"', source)
         self.assertIn('this.load.svg(`die-${value}`', source)
         self.assertIn('resolution: 3.2', source)
         self.assertIn('this.add.image(position.x, y, texture)', source)
