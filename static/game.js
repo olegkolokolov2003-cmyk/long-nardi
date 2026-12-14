@@ -228,7 +228,7 @@
 
             preload() {
                 // Use the actual approved photographic board, not a vector redraw.
-                this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-01");
+                this.load.image("board-art", "/static/board-photo.webp?v=20261214-photo-hq-02");
                 this.load.svg("checker-white", "/static/checker-white.svg?v=20261214-walnut-01", {
                     width: 256,
                     height: 256
