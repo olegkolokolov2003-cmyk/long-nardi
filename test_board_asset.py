@@ -91,7 +91,7 @@ class TestBoardAsset(unittest.TestCase):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
             encoding="utf-8"
         )
-        self.assertIn("if (x > 317.5 && x < 357.5) return;", source)
+        self.assertIn("if (x > 326 && x < 349) return;", source)
 
     def test_bear_off_hit_zones_do_not_overlap_outer_playable_points(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text(
@@ -245,10 +245,10 @@ class TestBoardAsset(unittest.TestCase):
     def test_client_uses_the_same_24_point_coordinate_map(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         expected = (
-            'return { x: 603.375 - (point - 1) * 43.875, y: 570, side: "bottom" };',
-            'return { x: 291 - (point - 7) * 43.875, y: 570, side: "bottom" };',
-            'return { x: 71.7 + (point - 13) * 43.875, y: 105, side: "top" };',
-            'return { x: 384 + (point - 19) * 43.875, y: 105, side: "top" };',
+            "1: 580, 2: 539, 3: 498, 4: 457, 5: 416, 6: 375",
+            "7: 300, 8: 259, 9: 218, 10: 177, 11: 136, 12: 95",
+            "13: 95, 14: 136, 15: 177, 16: 218, 17: 259, 18: 300",
+            "19: 375, 20: 416, 21: 457, 22: 498, 23: 539, 24: 580",
         )
         for mapping in expected:
             self.assertIn(mapping, source)
