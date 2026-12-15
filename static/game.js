@@ -649,7 +649,9 @@
                     onComplete: () => {
                         checker.setPosition(targetX, targetY);
                         checker.setScale(baseScaleX, baseScaleY);
-                        if (contactShadow?.active) contactShadow.destroy();
+                        if (contactShadow?.active) {
+                            contactShadow.setPosition(targetX + 1.1, targetY + 2.8);
+                        }
                         if (onComplete) onComplete();
                     }
                 });
@@ -701,7 +703,10 @@
                         targetPosition.x,
                         targetY,
                         480,
-                        () => ghost.destroy()
+                        () => {
+                            if (ghost.contactShadow?.active) ghost.contactShadow.destroy();
+                            ghost.destroy();
+                        }
                     );
                     break;
                 }
@@ -748,7 +753,10 @@
 
                 const fly = index => {
                     if (index >= targets.length || !ghost.active) {
-                        if (ghost.active) ghost.destroy();
+                        if (ghost.active) {
+                            if (ghost.contactShadow?.active) ghost.contactShadow.destroy();
+                            ghost.destroy();
+                        }
                         if (currentState && boardScene === this) {
                             this.renderState(currentState);
                         }
