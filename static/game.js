@@ -65,11 +65,11 @@
     const BOARD_GEOMETRY = {
         // Calibrated against the photographic board: the checker centers
         // follow the actual printed point axes and stay inside the wooden rails.
-        topBaseY: 34,
-        bottomBaseY: 641,
-        topTriangleTipY: 257,
-        bottomTriangleTipY: 405,
-        stackTravel: { top: 204, bottom: 214 },
+        topBaseY: 22,
+        bottomBaseY: 624,
+        topTriangleTipY: 269,
+        bottomTriangleTipY: 376,
+        stackTravel: { top: 230, bottom: 230 },
         pointCenters: [98, 138, 178, 219, 259, 299, 377, 418, 457, 498, 538, 579],
         centerGapLeft: 322,
         centerGapRight: 353,
