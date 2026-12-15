@@ -270,6 +270,7 @@
                 boardScene = this;
                 this.cameras.main.roundPixels = true;
 
+                this.createCheckerShadowTexture();
                 this.drawBoard();
                 this.createPointZones();
                 this.createOffZones();
@@ -328,6 +329,26 @@
                 }
 
                 this.dynamicObjects = [];
+            }
+
+            createCheckerShadowTexture() {
+                const key = "checker-contact-shadow";
+                if (this.textures.exists(key)) return;
+
+                const texture = this.textures.createCanvas(key, 128, 80);
+                const context = texture.getContext();
+                context.clearRect(0, 0, 128, 80);
+
+                // Soft warm-brown contact shadow, sampled to match the board's
+                // walnut lighting rather than the neutral black shadow in the source renders.
+                const gradient = context.createRadialGradient(64, 40, 3, 64, 40, 40);
+                gradient.addColorStop(0, "rgba(35, 17, 8, 0.48)");
+                gradient.addColorStop(0.48, "rgba(35, 17, 8, 0.26)");
+                gradient.addColorStop(0.78, "rgba(35, 17, 8, 0.09)");
+                gradient.addColorStop(1, "rgba(35, 17, 8, 0)");
+                context.fillStyle = gradient;
+                context.fillRect(0, 0, 128, 80);
+                texture.refresh();
             }
 
             drawBoard() {
@@ -512,19 +533,34 @@
                 updateControls();
             }
 
-            drawChecker(position, y, color, selected, point = null) {
+            drawChecker(position, y, color, selected, point = null, stackIndex = 0) {
                 const texture = color === "white"
                     ? "checker-white"
                     : "checker-black";
+                const depth = 10 + stackIndex * 1.5;
+
+                // The shadow is a separate soft contact layer. It follows the
+                // checker during animation and sits between adjacent pieces.
+                const contactShadow = this.add.image(
+                    position.x + 1.1,
+                    y + 2.8,
+                    "checker-contact-shadow"
+                );
+                contactShadow.setDisplaySize(39, 23);
+                contactShadow.setAlpha(0.82);
+                contactShadow.setDepth(depth - 0.45);
+                this.addDynamic(contactShadow);
 
                 const checker = this.add.image(position.x, y, texture);
-                checker.setDisplaySize(33, 33);
-                checker.setDepth(10);
-                // Input is handled by the full-point overlay, not tiny stacked sprites.
+                checker.setDisplaySize(31.5, 31.5);
+                checker.setDepth(depth);
+                checker.contactShadow = contactShadow;
+                // Warm the ivory slightly so it shares the board's amber light.
+                if (color === "white") checker.setTint(0xffedcf);
                 this.addDynamic(checker);
 
                 if (selected) {
-                    const ring = this.add.container(position.x, y).setDepth(11);
+                    const ring = this.add.container(position.x, y).setDepth(depth + 1);
                     const outline = this.add.graphics();
                     outline.lineStyle(2.2, C.selected, 0.98);
                     outline.strokeCircle(0, 0, 21);
@@ -561,7 +597,8 @@
                         y,
                         color,
                         selected && i === visible - 1,
-                        point
+                        point,
+                        i
                     );
                 }
 
@@ -572,6 +609,7 @@
                 const startY = checker.y;
                 const baseScaleX = checker.scaleX;
                 const baseScaleY = checker.scaleY;
+                const contactShadow = checker.contactShadow;
                 const lift = Math.min(
                     58,
                     Math.max(24, Math.hypot(targetX - startX, targetY - startY) * 0.085)
@@ -602,12 +640,16 @@
                             2 * inverse * t * controlY +
                             t * t * targetY;
                         checker.setPosition(x, y);
+                        if (contactShadow?.active) {
+                            contactShadow.setPosition(x + 1.1, y + 2.8);
+                        }
                         const squash = 1 + Math.sin(Math.PI * t) * 0.035;
                         checker.setScale(baseScaleX * squash, baseScaleY * squash);
                     },
                     onComplete: () => {
                         checker.setPosition(targetX, targetY);
                         checker.setScale(baseScaleX, baseScaleY);
+                        if (contactShadow?.active) contactShadow.destroy();
                         if (onComplete) onComplete();
                     }
                 });
