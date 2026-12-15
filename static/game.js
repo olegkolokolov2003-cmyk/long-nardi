@@ -259,8 +259,8 @@
                 this.load.image("board-art", "/static/34cf91da-bb09-4854-a247-439d5e1f26d3.png?v=20261214-new-board-01");
                 // Photorealistic checker textures: real ivory and ebony grain,
                 // replacing the old glossy vector illustrations.
-                this.load.image("checker-white", "/static/checker-white-real.webp?v=20261215-real-02");
-                this.load.image("checker-black", "/static/checker-black-real.webp?v=20261215-real-02");
+                this.load.image("checker-white", "/static/checker-white.webp?v=20261215-photo-01");
+                this.load.image("checker-black", "/static/checker-black.webp?v=20261215-photo-01");
                 for (let value = 1; value <= 6; value++) {
                     this.load.svg(`die-${value}`, `/static/die-${value}.svg?v=20261214-precision-stack-02`, { width: 512, height: 512 });
                 }
@@ -518,7 +518,7 @@
                     : "checker-black";
 
                 const checker = this.add.image(position.x, y, texture);
-                checker.setDisplaySize(BOARD_GEOMETRY.checkerSize, BOARD_GEOMETRY.checkerSize);
+                checker.setDisplaySize(33, 33);
                 checker.setDepth(10);
                 // Input is handled by the full-point overlay, not tiny stacked sprites.
                 this.addDynamic(checker);
