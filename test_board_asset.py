@@ -37,10 +37,10 @@ class TestBoardAsset(unittest.TestCase):
         )
         self.assertIn('this.add.image(WIDTH / 2, HEIGHT / 2, "board-art")', source)
         self.assertIn("board.setDisplaySize(WIDTH, HEIGHT)", source)
-        self.assertIn("topBaseY: 43", source)
-        self.assertIn("bottomBaseY: 632", source)
+        self.assertIn("topBaseY: 34", source)
+        self.assertIn("bottomBaseY: 641", source)
         self.assertIn(
-            "pointCenters: [97, 135, 173, 210, 248, 286, 381, 419, 457, 495, 533, 570]",
+            "pointCenters: [98, 138, 178, 219, 259, 299, 377, 418, 457, 498, 538, 579]",
             source
         )
         self.assertNotIn("board-photo.webp", source)
@@ -122,8 +122,8 @@ class TestBoardAsset(unittest.TestCase):
         self.assertNotIn("String(count)", source)
         self.assertIn("halo.strokeCircle(0, 0, 12)", source)
         self.assertIn("duration: 820", source)
-        self.assertIn("function getCheckerSpacing(count)", source)
-        self.assertIn("BOARD_GEOMETRY.stackTravel / 14", source)
+        self.assertIn("function getCheckerSpacing(count, side)", source)
+        self.assertIn("BOARD_GEOMETRY.stackTravel[side] / 14", source)
         self.assertNotIn("BOARD_GEOMETRY.stackTravel / (visible - 1)", source)
         self.assertIn("getCheckerStackY(pos.side, visible)", source)
         self.assertIn("const squash = 1 + Math.sin(Math.PI * t) * 0.035;", source)
@@ -251,10 +251,10 @@ class TestBoardAsset(unittest.TestCase):
     def test_client_uses_the_same_24_point_coordinate_map(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         expected = (
-            "1: 570, 2: 533, 3: 495, 4: 457, 5: 419, 6: 381",
-            "7: 286, 8: 248, 9: 210, 10: 173, 11: 135, 12: 97",
-            "13: 97, 14: 135, 15: 173, 16: 210, 17: 248, 18: 286",
-            "19: 381, 20: 419, 21: 457, 22: 495, 23: 533, 24: 570",
+            "1: 579, 2: 538, 3: 498, 4: 457, 5: 418, 6: 377",
+            "7: 299, 8: 259, 9: 219, 10: 178, 11: 138, 12: 98",
+            "13: 98, 14: 138, 15: 178, 16: 219, 17: 259, 18: 299",
+            "19: 377, 20: 418, 21: 457, 22: 498, 23: 538, 24: 579",
         )
         for mapping in expected:
             self.assertIn(mapping, source)
@@ -284,11 +284,13 @@ class TestBoardAsset(unittest.TestCase):
     def test_checker_positions_are_centered_on_updated_board_points(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
         self.assertIn(
-            "pointCenters: [97, 135, 173, 210, 248, 286, 381, 419, 457, 495, 533, 570]",
+            "pointCenters: [98, 138, 178, 219, 259, 299, 377, 418, 457, 498, 538, 579]",
             source
         )
         self.assertIn("checker.setDisplaySize(33, 33)", source)
         self.assertIn("width: 512", source)
+        self.assertIn("579, 538, 498, 457, 418, 377", source)
+        self.assertIn("299, 259, 219, 178, 138, 98", source)
 
 if __name__ == "__main__":
     unittest.main()
@@ -303,7 +305,7 @@ if __name__ == "__main__":
 
     def test_checker_stacks_use_constant_pitch_for_every_stack_size(self):
         source = (Path(__file__).parent / "static" / "game.js").read_text()
-        self.assertIn("return BOARD_GEOMETRY.stackTravel / 14;", source)
+        self.assertIn("return BOARD_GEOMETRY.stackTravel[side] / 14;", source)
         self.assertIn("visible * getCheckerSpacing(visible + 1)", source)
         self.assertNotIn("BOARD_GEOMETRY.stackTravel / (visible - 1)", source)
 
