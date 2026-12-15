@@ -63,26 +63,26 @@
     // Geometry measured against the uploaded 1254x1254 board image.
     // Coordinates are in the 675x675 Phaser world, not CSS pixels.
     const BOARD_GEOMETRY = {
-        // Coordinates calibrated from the current photographic board screenshot.
-        // Stack bases are inset from the printed playing-area edge by half a checker.
-        topBaseY: 38,
-        bottomBaseY: 608,
+        // Calibrated to the actual printed triangle axes in the current board image.
+        // The leftmost point is inset from the left rail; it is not at x=99.
+        topBaseY: 20,
+        bottomBaseY: 625,
         topTriangleTipY: 239,
         bottomTriangleTipY: 376,
-        stackTravel: { top: 214, bottom: 230 },
-        pointCenters: [99, 137, 175, 213, 251, 289, 383, 421, 459, 497, 535, 573],
-        centerGapLeft: 321,
-        centerGapRight: 355,
+        stackTravel: { top: 236, bottom: 230 },
+        pointCenters: [136, 174, 212, 249, 287, 325, 386, 423, 461, 498, 536, 573],
+        centerGapLeft: 326,
+        centerGapRight: 385,
         checkerSize: 33
     };
 
     // Centers of all 24 printed points, in board-number order.
-    // These are shared by drawing, hit-testing, hints and checker animation.
+    // Shared by rendering, hit-testing, hints and checker animation.
     const POINT_X = [
-        573, 535, 497, 459, 421, 383,
-        289, 251, 213, 175, 137, 99,
-        99, 137, 175, 213, 251, 289,
-        383, 421, 459, 497, 535, 573
+        573, 536, 498, 461, 423, 386,
+        325, 287, 249, 212, 174, 136,
+        136, 174, 212, 249, 287, 325,
+        386, 423, 461, 498, 536, 573
     ];
 
     function pointPosition(point) {
